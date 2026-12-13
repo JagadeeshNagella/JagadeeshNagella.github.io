@@ -6,7 +6,7 @@ import { defineConfig, fontProviders } from 'astro/config';
 
 // https://astro.build/config
 export default defineConfig({
-	site: 'https://jagadeesh-nagella-github-io.vercel.app',
+	site: 'https://jagadeeshnagella.is-a.dev',
 	integrations: [mdx(), sitemap()],
 	fonts: [
 		{
