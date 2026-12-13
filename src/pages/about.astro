@@ -1,0 +1,42 @@
+---
+import AboutHeroImage from '../assets/blog-placeholder-about.jpg';
+import Layout from '../layouts/BlogPost.astro';
+---
+
+<Layout
+	title="About"
+	description="Senior Staff Data Engineer building data platforms that AI agents can trust."
+	pubDate={new Date('December 2024')}
+	heroImage={AboutHeroImage}
+>
+	<p>
+		I'm Jagadeesh Nagella — Senior Staff Data Engineer with 17 years across Hadoop, Spark, Kafka,
+		Databricks, AWS, Unity Catalog, and semantic layers. My current focus: building data platforms
+		that AI agents can actually trust.
+	</p>
+
+	<p>
+		My one-line positioning: <strong>"I build data platforms that AI agents can trust."</strong>
+	</p>
+
+	<h2>What I write about</h2>
+	<ul>
+		<li><strong>Semantic layer for agents</strong> — metric views, governed queries, and why LLMs need a contract with your data</li>
+		<li><strong>Multi-agent A2A + MCP</strong> — agent-to-agent orchestration and enterprise MCP servers</li>
+		<li><strong>Agentic data engineering</strong> — pipelines that agents build, monitor, and fix</li>
+		<li><strong>Open lakehouse</strong> — Iceberg, Delta, open formats, and the infra underneath</li>
+		<li><strong>Security & agentic payments</strong> — trust boundaries when money is on the line</li>
+	</ul>
+
+	<h2>What "build in public" means here</h2>
+	<p>
+		Every post ships with a reproducible proof-of-concept: real code, real numbers, public data.
+		No hand-waving. Each POC has a README, a <code>make demo</code>, tests in CI, and a
+		<code>docs/lessons.md</code> that says what surprised me.
+	</p>
+
+	<p>
+		Find me on <a href="https://github.com/JagadeeshNagella" target="_blank">GitHub</a> or
+		<a href="https://www.linkedin.com/in/jagadeeshnagella" target="_blank">LinkedIn</a>.
+	</p>
+</Layout>
