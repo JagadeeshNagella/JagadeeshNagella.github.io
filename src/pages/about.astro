@@ -1,42 +1,56 @@
 ---
-import AboutHeroImage from '../assets/blog-placeholder-about.jpg';
 import Layout from '../layouts/BlogPost.astro';
 ---
 
 <Layout
 	title="About"
-	description="Senior Staff Data Engineer building data platforms that AI agents can trust."
-	pubDate={new Date('December 2024')}
-	heroImage={AboutHeroImage}
+	description="Data and AI infrastructure engineer. Architecture, scalability, production-grade agentic systems."
+	pubDate={new Date('December 2026')}
 >
 	<p>
-		I'm Jagadeesh Nagella — Senior Staff Data Engineer with 17 years across Hadoop, Spark, Kafka,
-		Databricks, AWS, Unity Catalog, and semantic layers. My current focus: building data platforms
-		that AI agents can actually trust.
+		I'm Jagadeesh Nagella. I work at the intersection of data infrastructure and AI systems — designing
+		and building the platforms, pipelines, and trust primitives that intelligent agents run on in production.
 	</p>
 
 	<p>
-		My one-line positioning: <strong>"I build data platforms that AI agents can trust."</strong>
+		The hardest problems in AI aren't in the models. They're in the data — quality, governance,
+		latency, trust. That's the work.
+	</p>
+
+	<h2>What I build</h2>
+	<p>
+		Distributed data systems designed for scale: low-latency pipelines, high-availability lakehouses,
+		semantic layers that give LLMs a governed contract with production data. Architecture decisions
+		that hold under real load, not just demo conditions.
+	</p>
+	<p>
+		Current focus: agentic systems — MCP servers, A2A orchestration, agent-safe query layers,
+		and the observability primitives that make autonomous pipelines debuggable.
 	</p>
 
 	<h2>What I write about</h2>
 	<ul>
-		<li><strong>Semantic layer for agents</strong> — metric views, governed queries, and why LLMs need a contract with your data</li>
+		<li><strong>Semantic layer for agents</strong> — governed queries, metric views, and why LLMs need a contract with your data</li>
 		<li><strong>Multi-agent A2A + MCP</strong> — agent-to-agent orchestration and enterprise MCP servers</li>
-		<li><strong>Agentic data engineering</strong> — pipelines that agents build, monitor, and fix</li>
-		<li><strong>Open lakehouse</strong> — Iceberg, Delta, open formats, and the infra underneath</li>
-		<li><strong>Security & agentic payments</strong> — trust boundaries when money is on the line</li>
+		<li><strong>Agentic data engineering</strong> — pipelines that agents build, monitor, and repair</li>
+		<li><strong>Open lakehouse</strong> — Iceberg, Delta, open formats, and the production infra underneath</li>
+		<li><strong>Security & trust</strong> — trust boundaries, audit trails, and safe agent access to production systems</li>
 	</ul>
 
-	<h2>What "build in public" means here</h2>
+	<h2>Stack</h2>
 	<p>
-		Every post ships with a reproducible proof-of-concept: real code, real numbers, public data.
-		No hand-waving. Each POC has a README, a <code>make demo</code>, tests in CI, and a
-		<code>docs/lessons.md</code> that says what surprised me.
+		Kafka · Iceberg · Databricks · Spark · DuckDB · Unity Catalog · dbt · Airflow ·
+		MCP · A2A · RAG · LLM agents · AWS · Kubernetes
+	</p>
+
+	<h2>Build in public</h2>
+	<p>
+		Every post ships with a reproducible proof-of-concept: real code, public data, runnable results.
+		Each POC has a <code>make demo</code>, tests in CI, and a <code>docs/lessons.md</code>.
 	</p>
 
 	<p>
-		Find me on <a href="https://github.com/JagadeeshNagella" target="_blank">GitHub</a> or
-		<a href="https://www.linkedin.com/in/jagadeeshnagella" target="_blank">LinkedIn</a>.
+		<a href="https://github.com/JagadeeshNagella" target="_blank">GitHub</a> ·
+		<a href="https://www.linkedin.com/in/jagadeeshnagella" target="_blank">LinkedIn</a>
 	</p>
 </Layout>
