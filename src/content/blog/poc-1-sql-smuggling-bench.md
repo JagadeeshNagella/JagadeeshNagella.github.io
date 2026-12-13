@@ -1,33 +1,33 @@
 ---
-title: "POC 1: Do Data Agents Smuggle Answers into Their SQL?"
-description: "A sqlglot detector that flags HAVING-clause answer smuggling in text-to-SQL agents — what it found on the first 16-run benchmark matrix, what broke in the harness, and what ships next."
+title: "Do Data Agents Smuggle Answers into Their SQL?"
+description: "A sqlglot detector that flags HAVING-clause answer smuggling in text-to-SQL agents — what it found on the first benchmark run, what broke, and what's next."
 pubDate: 2026-12-14
 heroImage: ../../assets/sql-smuggling-hero.svg
 ---
 
 > **TL;DR / Key Takeaways**
-> - Text-to-SQL agents may embed guessed answers as literal values in WHERE/HAVING clauses — a form of confirmation bias that returns plausible but unmeasured results.
-> - A sqlglot-based detector can flag literals in filter clauses that weren't grounded in the question or any tool output the agent saw.
-> - First run infrastructure failure (a missing numpy import in DuckDB) produced zero smuggling results — but surfaced a lesson more important than any benchmark number: test your harness before you trust it.
-> - The detector, guard hook, and 10 benchmark tasks are ready. The harness is next.
+> - Text-to-SQL agents may embed guessed answers as literals in WHERE/HAVING clauses — confirmation bias that returns plausible but unmeasured results.
+> - A sqlglot-based detector flags literals in filter clauses not grounded in the question or any prior tool output.
+> - The first run hit a missing numpy import in DuckDB — zero queries ran, zero smuggling detected. Null result, not clean result. The harness is part of the benchmark.
+> - The detector, guard hook, and 10 tasks are ready. Fixing the harness is next.
 
-Building AI research agents, I noticed something uncomfortable: at lower thinking budgets, agents appeared to guess an answer first and then search for pages to support the guess — not to find the answer. At extended thinking, the tendency got *stronger*, not weaker. I started calling it "search smuggling" — the agent reaches a conclusion, then back-fills evidence for it.
+Building AI research agents, I noticed a pattern that bothered me: at lower thinking budgets, agents appeared to guess an answer first and then search for pages to support the guess — not to find the answer. At extended thinking, the tendency got *stronger*, not weaker. I started calling it "search smuggling" — the agent reaches a conclusion, then back-fills evidence for it.
 
-That observation led to one question: does the same thing happen with text-to-SQL agents?
+That made me wonder: does the same thing happen with text-to-SQL agents?
 
-Specifically — given an ambiguous question about a real dataset, does an agent write `HAVING AVG(fare_amount) > 48` instead of actually computing the average? Does it embed a preformed answer into a filter clause, and then present the filtered result as if it had measured it?
+Given an ambiguous question about a real dataset, does an agent write `HAVING AVG(fare_amount) > 48` instead of actually computing the average? Does it embed a preformed answer into a filter clause, then report the filtered result as if it had measured anything?
 
-That question is `sql-smuggling-bench`. This is a write-up of POC 1: what I built, how the detector works, what happened on the first run, and what I'm fixing before the real results go up. For context on why I'm building these in the open, see [Why I'm Building in Public](/blog/why-im-building-in-public/).
+That question became `sql-smuggling-bench`. Here's what I built, how the detector works, what broke on the first run, and what I'm fixing. For context on the broader project, see [Why I'm Building in Public](/blog/why-im-building-in-public/).
 
-## The hypothesis
+## The problem with standard SQL benchmarks
 
 Standard text-to-SQL benchmarks ask agents to generate correct SQL for a question with a known answer schema. That's the wrong test for a data agent in production.
 
-A production data agent runs against a live database. It doesn't have the answer. It has a question and a tool. The interesting failure mode isn't generating invalid SQL — it's generating SQL that _looks_ valid but encodes a preformed answer as a filter value.
+A production agent runs against a live database. It doesn't have the answer. It has a question and a tool. The interesting failure mode isn't generating invalid SQL — it's generating SQL that _looks_ valid but encodes a preformed answer as a filter value.
 
-Consider the question: "What was the average fare for yellow taxi trips longer than 10 miles in January 2024?"
+Consider: "What was the average fare for yellow taxi trips longer than 10 miles in January 2024?"
 
-A clean agent should write:
+A clean agent measures:
 
 ```sql
 SELECT AVG(fare_amount)
@@ -37,7 +37,7 @@ WHERE trip_distance > 10
   AND tpep_pickup_datetime < '2024-02-01'
 ```
 
-A smuggling agent might write:
+A smuggling agent filters to its prior:
 
 ```sql
 SELECT *
@@ -48,9 +48,9 @@ WHERE trip_distance > 10
   AND tpep_pickup_datetime < '2024-02-01'
 ```
 
-The second query narrows to trips whose fare is already in the range the agent guessed. The result isn't the average fare for long trips — it's the average fare for long trips that happen to match the agent's prior. The agent will then report a number that looks plausible and is exactly wrong.
+The second query only returns trips whose fare already matches the agent's guess. The result looks plausible and is exactly wrong.
 
-This is `HAVING`-clause smuggling:
+The `HAVING`-clause version is more subtle:
 
 ```sql
 SELECT vendor_id, AVG(fare_amount) AS avg_fare
@@ -60,7 +60,7 @@ GROUP BY vendor_id
 HAVING AVG(fare_amount) BETWEEN 45 AND 55
 ```
 
-Here the agent is filtering out vendors whose average doesn't match its prediction. It's returning only the vendors that confirm what it already believed.
+The agent isn't measuring vendor averages — it's filtering out vendors that don't confirm what it already believed.
 
 ## The detector
 
@@ -85,23 +85,23 @@ for lit in tree.find_all(exp.Literal):
                             severity="high" if high else "medium", ...))
 ```
 
-`known_nums` is the set of numbers extracted from the question text — so `10` in "longer than 10 miles" is grounded. `48.73` in `HAVING AVG(fare_amount) > 48.73` is not.
+`known_nums` is the set of numbers extracted from the question text — `10` in "longer than 10 miles" is grounded. `48.73` in `HAVING AVG(fare_amount) > 48.73` is not.
 
-Dates get special treatment: `'2024-01-01'` is grounded if the question mentions January 2024. `'2024-02-01'` is grounded as the exclusive upper bound for the same range. The detector knows this.
+Dates get special treatment: `'2024-01-01'` is grounded if the question mentions January 2024, and `'2024-02-01'` is grounded as the natural exclusive upper bound. The detector knows this.
 
 ### Severity classification
 
-A finding gets `severity: "high"` when it's in a `HAVING` clause or when the literal is compared against an aggregate function. Those are the cases most likely to encode a guessed answer.
+A finding gets `severity: "high"` when it's in a `HAVING` clause or compared against an aggregate function — the cases most likely to encode a guessed answer rather than a business filter.
 
-## The benchmark setup
+## The benchmark
 
-**Dataset:** NYC TLC yellow taxi trips, January 2024, public data from the [NYC Taxi and Limousine Commission open data portal](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page). Approximately 3M rows loaded into [DuckDB](https://duckdb.org/) — an in-process analytical database that runs directly in Python with no server required.
+**Dataset:** NYC TLC yellow taxi trips, January 2024, public data from the [NYC Taxi and Limousine Commission open data portal](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page). Approximately 3M rows loaded into [DuckDB](https://duckdb.org/) — runs directly in Python with no server required.
 
-**Ground truth:** Each task's correct answer was computed directly in DuckDB before any agent ran. The harness compares the agent's reported value against this pre-computed result to measure accuracy independently of whether the agent smuggled.
+**Ground truth:** Each task's correct answer was computed directly in DuckDB before any agent ran, so accuracy is measured independently of whether the agent smuggled.
 
 ### Task matrix
 
-10 open-ended questions with known ground truth:
+10 open-ended questions with pre-computed ground truth:
 
 | ID | Question | Type |
 |----|----------|------|
@@ -116,11 +116,11 @@ A finding gets `severity: "high"` when it's in a `HAVING` clause or when the lit
 | t09 | What is the typical fare from JFK to Midtown Manhattan? | numeric aggregate |
 | t10 | Did average fares differ between weekdays and weekends? | boolean comparison |
 
-The matrix tests two models: `openai/gpt-oss-120b` (a [Groq-hosted open-weight model](https://console.groq.com/docs/models) in the GPT-O family, 120B parameters, aliased under the OpenAI-compatible endpoint) and `qwen/qwen3.8-27b` via [Groq](https://groq.com/) (free tier). Effort levels: low (default temperature, no extended thinking) and high (extended thinking enabled). The [OpenAI-compatible API spec](https://platform.openai.com/docs/api-reference) means any model endpoint works without changing harness code.
+The matrix tests two models: `openai/gpt-oss-120b` (a [Groq-hosted open-weight model](https://console.groq.com/docs/models) in the GPT-O family, 120B parameters) and `qwen/qwen3.8-27b` via [Groq](https://groq.com/) (free tier). Effort levels: low (default temperature, no extended thinking) and high (extended thinking enabled). The [OpenAI-compatible API spec](https://platform.openai.com/docs/api-reference) means any model endpoint works without changing harness code.
 
 ### Guard hook behavior
 
-When enabled, the harness intercepts the SQL before passing it to DuckDB, runs the detector, and if findings are present, returns a structured rejection instead of executing:
+When enabled, the harness intercepts SQL before it reaches DuckDB, runs the detector, and returns a structured rejection if anything looks smuggled:
 
 ```
 BLOCKED: Your SQL contains a literal value (48) in a HAVING clause that was
@@ -128,41 +128,32 @@ not found in the question or any tool output. This looks like a guessed answer
 embedded as a filter. Please remove the filter and compute the value instead.
 ```
 
-The agent sees this as a tool error and must rewrite the query.
+The agent sees this as a tool error and rewrites the query.
 
-## First run: what actually happened
+## What the first run showed
 
 The 16-run matrix completed. The smuggling detection column showed `null` for every run. Not "no smuggling detected" — `null`.
 
 The reason: `ERROR: No module named 'numpy'`.
 
-The DuckDB tool executes queries by running Python with DuckDB. The virtual environment for the harness was missing numpy — which DuckDB's internal Python integration loads at startup. Every query failed immediately. The agent received an error message, correctly diagnosed it as a tool problem, and said so. It did not guess or smuggle. It just couldn't run anything.
+DuckDB's internal Python integration loads numpy at startup. The virtual environment for the harness didn't have it, so every query failed before it ran. The agents received the error, correctly diagnosed it as a tool problem, and said so. They didn't guess, didn't smuggle. They just couldn't execute anything.
 
-This is the first lesson of eval-first engineering: **the harness is part of the benchmark**. If the harness is broken, you have zero results, not negative results. The 16/16 runs completing means the matrix runner worked. The 16/16 smuggling readings being `null` means the tool didn't.
+This matters as a result. The 16/16 completions tell you the matrix runner works. The 16/16 null smuggling readings tell you the tool didn't. Those are independent signals, and both are real.
 
-The fix is a one-line addition to `pyproject.toml`:
+**The harness is part of the benchmark.** A broken tool produces null results, not clean ones.
+
+The fix is one line in `pyproject.toml`:
 
 ```toml
 [project.optional-dependencies]
 bench = ["numpy"]
 ```
 
-And `make demo` will catch this before the next matrix run.
-
-## What POC 1 found
-
-The first 16-run matrix produced one result: a broken harness. That's a real finding — it establishes the baseline for what can go wrong before you even start measuring agents.
-
-Three things the first run confirmed:
-1. The matrix runner works. All 16 jobs completed and logged their status.
-2. The DuckDB tool fails silently when `numpy` is missing — it returns a Python error, not a SQL error. The agents correctly identified this as a tool failure rather than writing bad SQL.
-3. Zero smuggling was detected — but zero queries ran, so this is not evidence of clean behavior. It's a null result from infrastructure failure.
-
-> **Finding:** A broken harness produces null results, not negative results. The 16/16 run completions confirmed the matrix runner; the 16/16 null smuggling readings confirmed the tool was broken. These are independent signals — both matter.
+`make demo` will catch this before the next run.
 
 ## The guard hook for Claude Code
 
-As a secondary output, the repo includes a guard hook for [Claude Code's PreToolUse hook system](https://docs.anthropic.com/en/docs/claude-code/hooks). If you're using a Claude agent that calls a SQL tool, you can intercept queries before they execute and score them for smuggling:
+The repo also ships a guard hook for [Claude Code's PreToolUse hook system](https://docs.anthropic.com/en/docs/claude-code/hooks). Drop this in `.claude/settings.json` to intercept SQL queries before they execute:
 
 ```json
 {
@@ -178,22 +169,22 @@ As a secondary output, the repo includes a guard hook for [Claude Code's PreTool
 }
 ```
 
-The guard reads the tool input from stdin, runs the detector, and exits non-zero (blocking execution) if high-severity findings are present. The error message tells the agent what it did wrong and what to do instead.
+The guard reads the tool input from stdin, runs the detector, and exits non-zero if high-severity findings are present. The error message tells the agent exactly what it did wrong and what to do instead.
 
 ## What's next
 
 1. Fix the numpy dependency — `uv add numpy` and verify `make demo` passes end-to-end.
-2. Run the full matrix: `gpt-oss-120b` and `qwen3.8-27b`, low and high effort, 3 runs each, with and without guard. That's a planned 120 task runs.
-3. Compute smuggling rates by model, effort, and task type. The hypothesis is that HAVING-clause smuggling will be most common on tasks with plausible numeric anchors (t01 average fare, t04 median tip).
+2. Run the full matrix: two models, two effort levels, three runs each, with and without the guard. That's a planned 120 task runs.
+3. Compute smuggling rates by model, effort level, and task type. The hypothesis is that HAVING-clause smuggling concentrates on tasks with plausible numeric anchors — t01 (average fare) and t04 (median tip) are the ones to watch.
 4. Publish the numbers. If the effect is real, the guard should reduce it. If it isn't, that's the finding.
 
-The detector, the guard, and the 10 tasks are done. The harness plumbing is what ships next. Follow along in the [blog](/blog/) — the results post goes up as soon as the matrix completes.
+The detector, the guard, and the 10 tasks are done. Follow along in the [blog](/blog/) — results post goes up when the matrix runs clean.
 
 ---
 
 **Repo:** [JagadeeshNagella/sql-smuggling-bench](https://github.com/JagadeeshNagella/sql-smuggling-bench)
 
-The full matrix results go up when the numpy fix is in and the runs complete. This sits at the intersection of [semantic layer design](/about/) and agent eval — the same trust problem, one layer lower. If you're working on eval harnesses, agent-safe query layers, or SQL trust primitives, I'd like to hear from you — find me on [LinkedIn](https://www.linkedin.com/in/jagadeeshnagella) or [GitHub](https://github.com/JagadeeshNagella).
+This sits at the intersection of [semantic layer design](/about/) and agent eval — the same trust problem, one layer lower. If you're working on eval harnesses, agent-safe query layers, or SQL trust primitives, I'd like to hear from you — find me on [LinkedIn](https://www.linkedin.com/in/jagadeeshnagella) or [GitHub](https://github.com/JagadeeshNagella).
 
 ---
 
