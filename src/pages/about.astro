@@ -1,56 +1,82 @@
 ---
-import Layout from '../layouts/BlogPost.astro';
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
 ---
 
-<Layout
-	title="About"
-	description="Data and AI infrastructure engineer. Architecture, scalability, production-grade agentic systems."
-	pubDate={new Date('December 2026')}
->
-	<p>
-		I'm Jagadeesh Nagella. I work at the intersection of data infrastructure and AI systems — designing
-		and building the platforms, pipelines, and trust primitives that intelligent agents run on in production.
-	</p>
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead
+			title="About — Jagadeesh Nagella"
+			description="Data and AI infrastructure engineer. Architecture, scalability, production-grade agentic systems."
+		/>
+		<style>
+			h1 { font-size: 2em; margin-bottom: 0.2em; }
+			.subtitle {
+				font-size: 0.9em;
+				color: rgb(var(--gray));
+				margin-bottom: 2em;
+			}
+			h2 { font-size: 1.1em; margin: 2em 0 0.5em; color: rgb(var(--black)); }
+			p { line-height: 1.7; margin-bottom: 1em; }
+			ul { padding-left: 1.2em; }
+			li { margin-bottom: 0.5em; line-height: 1.6; }
+			.stack { color: rgb(var(--gray-dark)); font-size: 0.95em; line-height: 1.9; }
+			.links a { color: var(--accent); text-decoration: none; font-weight: 500; }
+			.links a:hover { text-decoration: underline; }
+		</style>
+	</head>
+	<body>
+		<Header />
+		<main>
+			<h1>Jagadeesh Nagella</h1>
+			<div class="subtitle">Data infrastructure · AI systems · Distributed architecture</div>
 
-	<p>
-		The hardest problems in AI aren't in the models. They're in the data — quality, governance,
-		latency, trust. That's the work.
-	</p>
+			<p>
+				I work at the intersection of data engineering and AI — designing and building the platforms,
+				pipelines, and trust primitives that intelligent agents depend on in production. The hardest
+				problems in AI aren't in the models. They're in the data: quality, governance, latency, trust.
+			</p>
 
-	<h2>What I build</h2>
-	<p>
-		Distributed data systems designed for scale: low-latency pipelines, high-availability lakehouses,
-		semantic layers that give LLMs a governed contract with production data. Architecture decisions
-		that hold under real load, not just demo conditions.
-	</p>
-	<p>
-		Current focus: agentic systems — MCP servers, A2A orchestration, agent-safe query layers,
-		and the observability primitives that make autonomous pipelines debuggable.
-	</p>
+			<h2>What I build</h2>
+			<p>
+				Distributed data systems built for scale and reliability — low-latency pipelines, high-availability
+				lakehouses, semantic layers that give LLMs a governed contract with production data. Architecture
+				that holds under real load, designed for observability and operational maturity from day one.
+			</p>
+			<p>
+				Current focus: agentic systems — MCP servers, A2A orchestration, agent-safe query layers,
+				and the guardrails that make autonomous pipelines debuggable and trustworthy in production.
+			</p>
 
-	<h2>What I write about</h2>
-	<ul>
-		<li><strong>Semantic layer for agents</strong> — governed queries, metric views, and why LLMs need a contract with your data</li>
-		<li><strong>Multi-agent A2A + MCP</strong> — agent-to-agent orchestration and enterprise MCP servers</li>
-		<li><strong>Agentic data engineering</strong> — pipelines that agents build, monitor, and repair</li>
-		<li><strong>Open lakehouse</strong> — Iceberg, Delta, open formats, and the production infra underneath</li>
-		<li><strong>Security & trust</strong> — trust boundaries, audit trails, and safe agent access to production systems</li>
-	</ul>
+			<h2>Areas</h2>
+			<ul>
+				<li><strong>Semantic layer for agents</strong> — governed queries, metric views, certified data contracts for LLMs</li>
+				<li><strong>Multi-agent A2A + MCP</strong> — agent-to-agent orchestration, enterprise MCP servers, tool access patterns</li>
+				<li><strong>Agentic data engineering</strong> — pipelines that agents build, monitor, repair, and explain</li>
+				<li><strong>Open lakehouse</strong> — Iceberg, Delta, open formats, production infra, catalog interoperability</li>
+				<li><strong>Security &amp; trust</strong> — trust boundaries, audit trails, safe agent access to production systems</li>
+			</ul>
 
-	<h2>Stack</h2>
-	<p>
-		Kafka · Iceberg · Databricks · Spark · DuckDB · Unity Catalog · dbt · Airflow ·
-		MCP · A2A · RAG · LLM agents · AWS · Kubernetes
-	</p>
+			<h2>Stack</h2>
+			<p class="stack">
+				Kafka · Iceberg · Databricks · Spark · DuckDB · Unity Catalog · dbt · Airflow ·
+				MCP · A2A · RAG · LLM agents · AWS · Kubernetes · Python
+			</p>
 
-	<h2>Build in public</h2>
-	<p>
-		Every post ships with a reproducible proof-of-concept: real code, public data, runnable results.
-		Each POC has a <code>make demo</code>, tests in CI, and a <code>docs/lessons.md</code>.
-	</p>
+			<h2>Build in public</h2>
+			<p>
+				Every post ships with a reproducible proof-of-concept: real code, public data, runnable results.
+				Each POC has a <code>make demo</code>, tests in CI, and a <code>docs/lessons.md</code> that
+				documents what was surprising. No hand-waving.
+			</p>
 
-	<p>
-		<a href="https://github.com/JagadeeshNagella" target="_blank">GitHub</a> ·
-		<a href="https://www.linkedin.com/in/jagadeeshnagella" target="_blank">LinkedIn</a>
-	</p>
-</Layout>
+			<p class="links">
+				<a href="https://github.com/JagadeeshNagella" target="_blank">GitHub</a> &nbsp;·&nbsp;
+				<a href="https://www.linkedin.com/in/jagadeeshnagella" target="_blank">LinkedIn</a>
+			</p>
+		</main>
+		<Footer />
+	</body>
+</html>
