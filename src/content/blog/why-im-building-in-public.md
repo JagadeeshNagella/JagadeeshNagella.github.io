@@ -2,7 +2,6 @@
 title: "Why I'm Building in Public"
 description: "17 years of data engineering, the rise of AI agents, and why I'm shipping proofs-of-concept in the open."
 pubDate: 2026-12-14
-draft: true
 ---
 
 I've spent 17 years in data engineering — Hadoop clusters that filled entire racks, Spark jobs that consumed a small nation's electricity budget, Kafka pipelines that handled billions of events a day, and more recently the lakehouse era: Databricks, Unity Catalog, Iceberg, semantic layers, and now AI agents querying all of it.
