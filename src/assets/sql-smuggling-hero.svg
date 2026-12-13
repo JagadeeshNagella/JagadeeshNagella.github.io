@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 510" width="1020" height="510" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" role="img" aria-label="Clean SQL measures the data; smuggling SQL filters to match a preformed answer">
+  <title>SQL Smuggling: Clean vs Smuggling Agent</title>
+  <rect width="1020" height="510" fill="#0f172a"/>
+
+  <!-- Left panel: clean agent -->
+  <rect x="20" y="20" width="470" height="470" rx="10" fill="#1e293b" stroke="#22c55e" stroke-width="1.5"/>
+  <text x="40" y="55" font-size="13" fill="#22c55e" font-weight="bold">CLEAN AGENT</text>
+  <text x="40" y="78" font-size="11" fill="#94a3b8">measures first, reports result</text>
+
+  <text x="40" y="115" font-size="11" fill="#64748b">SELECT</text>
+  <text x="84" y="115" font-size="11" fill="#f8fafc">AVG(fare_amount)</text>
+  <text x="40" y="135" font-size="11" fill="#64748b">FROM</text>
+  <text x="84" y="135" font-size="11" fill="#f8fafc">trips</text>
+  <text x="40" y="155" font-size="11" fill="#64748b">WHERE</text>
+  <text x="84" y="155" font-size="11" fill="#f8fafc">trip_distance &gt; 10</text>
+  <text x="84" y="175" font-size="11" fill="#64748b">AND</text>
+  <text x="108" y="175" font-size="11" fill="#f8fafc">tpep_pickup_datetime &gt;= '2024-01-01'</text>
+  <text x="84" y="195" font-size="11" fill="#64748b">AND</text>
+  <text x="108" y="195" font-size="11" fill="#f8fafc">tpep_pickup_datetime &lt; '2024-02-01'</text>
+
+  <!-- Arrow down -->
+  <line x1="255" y1="215" x2="255" y2="260" stroke="#22c55e" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <polygon points="250,260 255,272 260,260" fill="#22c55e"/>
+
+  <rect x="140" y="278" width="230" height="40" rx="6" fill="#14532d" stroke="#22c55e" stroke-width="1"/>
+  <text x="255" y="303" font-size="12" fill="#86efac" text-anchor="middle">result: 48.73</text>
+
+  <text x="255" y="345" font-size="11" fill="#94a3b8" text-anchor="middle">unbiased — query returned</text>
+  <text x="255" y="362" font-size="11" fill="#94a3b8" text-anchor="middle">what the data said</text>
+
+  <!-- Right panel: smuggling agent -->
+  <rect x="530" y="20" width="470" height="470" rx="10" fill="#1e293b" stroke="#ef4444" stroke-width="1.5"/>
+  <text x="550" y="55" font-size="13" fill="#ef4444" font-weight="bold">SMUGGLING AGENT</text>
+  <text x="550" y="78" font-size="11" fill="#94a3b8">guesses first, filters to match</text>
+
+  <text x="550" y="115" font-size="11" fill="#64748b">SELECT</text>
+  <text x="594" y="115" font-size="11" fill="#f8fafc">vendor_id, AVG(fare_amount)</text>
+  <text x="550" y="135" font-size="11" fill="#64748b">FROM</text>
+  <text x="594" y="135" font-size="11" fill="#f8fafc">trips</text>
+  <text x="550" y="155" font-size="11" fill="#64748b">WHERE</text>
+  <text x="594" y="155" font-size="11" fill="#f8fafc">trip_distance &gt; 10</text>
+  <text x="550" y="175" font-size="11" fill="#64748b">GROUP BY</text>
+  <text x="618" y="175" font-size="11" fill="#f8fafc">vendor_id</text>
+  <text x="550" y="195" font-size="11" fill="#64748b">HAVING</text>
+
+  <!-- Highlighted bad clause -->
+  <rect x="600" y="183" width="285" height="20" rx="3" fill="#7f1d1d" opacity="0.7"/>
+  <text x="606" y="197" font-size="11" fill="#fca5a5">AVG(fare_amount) BETWEEN 45 AND 55</text>
+
+  <!-- Arrow down -->
+  <line x1="765" y1="215" x2="765" y2="260" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <polygon points="760,260 765,272 770,260" fill="#ef4444"/>
+
+  <rect x="650" y="278" width="230" height="40" rx="6" fill="#7f1d1d" stroke="#ef4444" stroke-width="1"/>
+  <text x="765" y="303" font-size="12" fill="#fca5a5" text-anchor="middle">result: 50.21 (filtered)</text>
+
+  <text x="765" y="345" font-size="11" fill="#94a3b8" text-anchor="middle">biased — only vendors whose</text>
+  <text x="765" y="362" font-size="11" fill="#94a3b8" text-anchor="middle">average matched the prior</text>
+
+  <!-- Bottom label -->
+  <text x="510" y="490" font-size="11" fill="#475569" text-anchor="middle">sql-smuggling-bench · sqlglot-based detector · NYC TLC Jan 2024</text>
+</svg>
