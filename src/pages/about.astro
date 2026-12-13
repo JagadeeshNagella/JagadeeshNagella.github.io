@@ -34,30 +34,32 @@ import Header from '../components/Header.astro';
 			<div class="subtitle">Data infrastructure · AI systems · Distributed architecture</div>
 
 			<p>
-				I work at the intersection of data engineering and AI — designing and building the platforms,
-				pipelines, and trust primitives that intelligent agents depend on in production. The hardest
-				problems in AI aren't in the models. They're in the data: quality, governance, latency, trust.
+				17 years building the systems that data runs on — from the Hadoop era through Spark, Kafka,
+				and the lakehouse, to where we are now: AI agents querying production data in real time.
+				The hardest problems in AI aren't in the models. They're in the data: quality, governance,
+				latency, trust.
 			</p>
 
 			<h2>What I build</h2>
 			<p>
-				Distributed data systems built for scale and reliability — low-latency pipelines, high-availability
-				lakehouses, semantic layers that give LLMs a governed contract with production data. Architecture
-				that holds under real load, designed for observability and operational maturity from day one.
+				Distributed data systems at scale — low-latency pipelines, high-availability lakehouses,
+				semantic layers that give LLMs a governed contract with production data instead of a prompt
+				and a prayer. Architecture that holds under real load, built for the kind of operational
+				maturity that lets you sleep at night.
 			</p>
 			<p>
-				Current focus: agentic systems — semantic views as the governed contract between agents and
-				production data, MCP servers, A2A orchestration, and the eval harnesses that make autonomous
-				pipelines debuggable and trustworthy before they reach production.
+				Right now that means agentic systems: the trust layer between autonomous agents and the data
+				they query. Semantic views as governed contracts. MCP servers that expose capabilities safely.
+				Eval harnesses that catch failures before they reach production — not after.
 			</p>
 
 			<h2>Areas</h2>
 			<ul>
-				<li><strong>Semantic layer for agents</strong> — governed queries, metric views, certified data contracts for LLMs</li>
-				<li><strong>Multi-agent A2A + MCP</strong> — agent-to-agent orchestration, enterprise MCP servers, tool access patterns</li>
-				<li><strong>Agentic data engineering</strong> — pipelines that agents build, monitor, repair, and explain</li>
-				<li><strong>Open lakehouse</strong> — Iceberg, Delta, open formats, production infra, catalog interoperability</li>
-				<li><strong>Security &amp; trust</strong> — trust boundaries, audit trails, safe agent access to production systems</li>
+				<li><strong>Semantic layer for agents</strong> — certified metric views, governed contracts, no hallucinated numbers</li>
+				<li><strong>Multi-agent A2A + MCP</strong> — agent orchestration, enterprise MCP servers, safe tool access patterns</li>
+				<li><strong>Agentic data engineering</strong> — pipelines that reason about schema drift, self-heal, and know when to escalate</li>
+				<li><strong>Open lakehouse</strong> — Iceberg, Delta, catalog interoperability, time-travel queries at scale</li>
+				<li><strong>Security &amp; trust</strong> — SQL injection in agent tools, audit trails, trust boundaries for autonomous systems</li>
 			</ul>
 
 			<h2>Stack</h2>
@@ -68,9 +70,9 @@ import Header from '../components/Header.astro';
 
 			<h2>How I write</h2>
 			<p>
-				Eval-first. Every post is built around a benchmark, a failure case, or a reproducible result —
-				not a narrative. Real code, public data, runnable output. Each POC has a <code>make demo</code>,
-				tests in CI, and a <code>docs/lessons.md</code> that documents what was surprising.
+				Every post is built around a benchmark, a failure case, or a reproducible result — not a
+				narrative. Real code, public data, runnable output. Every project ships with a <code>make demo</code>,
+				tests in CI, and a <code>docs/lessons.md</code> that says what surprised me.
 				A post with data beats a post with opinions.
 			</p>
 
