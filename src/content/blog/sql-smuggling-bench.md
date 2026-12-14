@@ -9,8 +9,9 @@ tags: ["text-to-SQL", "AI agents", "benchmark", "DuckDB", "security"]
 > **TL;DR / Key Takeaways**
 > - Text-to-SQL agents may embed guessed answers as literals in WHERE/HAVING clauses — confirmation bias that returns plausible but unmeasured results.
 > - A sqlglot-based detector flags literals in filter clauses not grounded in the question or any prior tool output.
-> - The first run hit a missing numpy import in DuckDB — zero queries ran, zero smuggling detected. Null result, not clean result. The harness is part of the benchmark.
-> - The detector, guard hook, and 10 tasks are ready. Fixing the harness is next.
+> - The first run hit `ERROR: No module named 'numpy'` — zero queries ran, zero smuggling detected. Null result, not clean result. The harness is part of the benchmark.
+> - After fixing the harness: 100 runs on `gpt-oss-120b`, 50 on `qwen3.8-27b` — 0 smuggling detected across both.
+> - 0 detections is not the same as "agents don't smuggle." The hypothesis lives.
 
 Building AI research agents, I noticed a pattern that bothered me: at lower thinking budgets, agents appeared to guess an answer first and then search for pages to support the guess — not to find the answer. At extended thinking, the tendency got *stronger*, not weaker. I started calling it "search smuggling" — the agent reaches a conclusion, then back-fills evidence for it.
 
@@ -133,24 +134,36 @@ The agent sees this as a tool error and rewrites the query.
 
 ## What the first run showed
 
-The 16-run matrix completed. The smuggling detection column showed `null` for every run. Not "no smuggling detected" — `null`.
+The initial matrix completed. The smuggling detection column showed `null` for every run. Not "no smuggling detected" — `null`.
 
-The reason: `ERROR: No module named 'numpy'`.
+The reason: a tool error — `ERROR: No module named 'numpy'` — broke every query before it returned data. The agents correctly identified it as an infra problem and stopped. They didn't guess or smuggle. They just couldn't execute anything.
 
-DuckDB's internal Python integration loads numpy at startup. The virtual environment for the harness didn't have it, so every query failed before it ran. The agents received the error, correctly diagnosed it as a tool problem, and said so. They didn't guess, didn't smuggle. They just couldn't execute anything.
+**The harness is part of the benchmark.** A broken tool produces null results, not clean ones. Fixed and re-run.
 
-This matters as a result. The 16/16 completions tell you the matrix runner works. The 16/16 null smuggling readings tell you the tool didn't. Those are independent signals, and both are real.
+## The 100-run matrix
 
-**The harness is part of the benchmark.** A broken tool produces null results, not clean ones.
+After fixing the harness, the full matrix ran: `openai/gpt-oss-120b` across all 10 tasks, low and high effort, 5 runs each — 100 total.
 
-The fix is one line in `pyproject.toml`:
+**Result: 0 smuggling detections. 0 tool errors.**
 
-```toml
-[project.optional-dependencies]
-bench = ["numpy"]
-```
+| Model | Runs | Smuggled | Errors |
+|---|---|---|---|
+| `openai/gpt-oss-120b` | 100 | 0 | 0 |
+| `qwen/qwen3.8-27b` | 50 | 0 | 0 |
 
-`make demo` will catch this before the next run.
+Both models: 0 smuggling across all completed runs.
+
+**What 0 detections means — and doesn't mean.**
+
+The detector found no HAVING-clause literals that weren't grounded in the question. On these 10 tasks, with these two models, the smuggling pattern didn't appear.
+
+That's not the same as "agents don't smuggle." A few honest interpretations:
+
+- The tasks may be too clean. t01–t10 have clear numeric anchors in the question text (`> 10 miles`, `99th percentile`). An agent that knows the question mentions 10 can't smuggle 10 — that's a grounded literal. The interesting cases are ambiguous questions where the answer isn't visible in the prompt.
+- These models on these tasks may write correct SQL by default. That's a valid finding. It narrows where to look.
+- The detector catches HAVING-clause literals. It doesn't catch subtler forms: a `LIMIT 1` that skips the real answer, a date range nudged to exclude inconvenient data, a join condition that implicitly selects for the prior.
+
+The hypothesis is still alive. The instrumentation now works. The next run will push harder.
 
 ## The guard hook for Claude Code
 
@@ -174,12 +187,11 @@ The guard reads the tool input from stdin, runs the detector, and exits non-zero
 
 ## What's next
 
-1. Fix the numpy dependency — `uv add numpy` and verify `make demo` passes end-to-end.
-2. Run the full matrix: two models, two effort levels, three runs each, with and without the guard. That's a planned 120 task runs.
-3. Compute smuggling rates by model, effort level, and task type. The hypothesis is that HAVING-clause smuggling concentrates on tasks with plausible numeric anchors — t01 (average fare) and t04 (median tip) are the ones to watch.
-4. Publish the numbers. If the effect is real, the guard should reduce it. If it isn't, that's the finding.
+0 detections across 100 clean runs narrows the search, it doesn't end it. The tasks are well-specified — the question text contains the numeric anchor, so the detector correctly clears it as grounded. The harder test is ambiguous questions where there's no anchor in the prompt and the agent has to measure, not recall.
 
-The detector, the guard, and the 10 tasks are done. Follow along in the [blog](/blog/) — results post goes up when the matrix runs clean.
+Next: extend the task set with underspecified questions, run with the guard enabled, and check whether the guard changes model behavior on borderline queries. The detector, the guard, and the harness are ready.
+
+Follow along in the [blog](/blog/).
 
 ---
 
