@@ -10,15 +10,11 @@ For most of those years, the best work stayed inside corporate firewalls. The in
 
 That changes now.
 
-## Real code, shipped regularly
+## What you'll find here
 
-I ship working proofs. Real code. Public data. Reproducible results.
+Some posts ship with working code — a GitHub repo, a `make demo`, tests in CI, a `docs/lessons.md` that says what surprised me. Others are analysis, benchmarks, or opinion backed by data. What they all share: numbers over adjectives, specific over general.
 
-Not a blog post about a thing I might build — an actual artifact: a GitHub repo with a `make demo`, tests running in CI, and a `docs/lessons.md` that says what surprised me. Numbers over adjectives. Specific over general.
-
-If you follow along, you get working code and honest numbers — not marketing.
-
-The posts here are the write-up *after* the code exists, not before.
+If you follow along, you get honest results — not marketing.
 
 ## The five problems I'm actually working on
 
