@@ -41,7 +41,7 @@ The setup: a Claude agent with a single tool — `query(sql)` — running agains
 
 I expect to find the effect. I expect the guard hook to reduce it. I want numbers, not intuitions.
 
-The repo is [`sql-smuggling-bench`](https://github.com/JagadeeshNagella/sql-smuggling-bench). The write-up is [here](/blog/poc-1-sql-smuggling-bench/).
+The repo is [`sql-smuggling-bench`](https://github.com/JagadeeshNagella/sql-smuggling-bench). The write-up is [here](/blog/sql-smuggling-bench/).
 
 ## Why now
 
