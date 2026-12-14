@@ -8,7 +8,7 @@ import Header from '../components/Header.astro';
 
 type Props = CollectionEntry<'blog'>['data'];
 
-const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
+const { title, description, pubDate, updatedDate, heroImage, tags = [] } = Astro.props;
 ---
 
 <html lang="en">
@@ -38,68 +38,216 @@ const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
 			}
 		})} />
 		<style>
-			main {
-				width: calc(100% - 2em);
-				max-width: 100%;
-				margin: 0;
-			}
-			.hero-image {
+			.post-hero {
 				width: 100%;
+				max-height: 480px;
+				overflow: hidden;
+				margin-bottom: 0;
 			}
-			.hero-image img {
+			.post-hero img {
+				width: 100%;
+				height: 480px;
+				object-fit: cover;
+				border-radius: 0;
 				display: block;
+			}
+			.post-header {
+				max-width: 740px;
 				margin: 0 auto;
-				border-radius: 12px;
-				box-shadow: var(--box-shadow);
+				padding: 2.5em 1.5em 0;
 			}
-			.prose {
-				width: 720px;
-				max-width: calc(100% - 2em);
-				margin: auto;
-				padding: 1em;
-				color: rgb(var(--gray-dark));
+			.post-tags {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.5em;
+				margin-bottom: 1.2em;
 			}
-			.title {
-				margin-bottom: 1em;
-				padding: 1em 0;
-				text-align: center;
-				line-height: 1;
+			.post-tags a {
+				font-size: 0.75em;
+				font-weight: 500;
+				text-transform: uppercase;
+				letter-spacing: 0.06em;
+				color: var(--accent);
+				text-decoration: none;
+				background: rgba(13,148,136,0.08);
+				padding: 0.3em 0.8em;
+				border-radius: 2em;
 			}
-			.title h1 {
-				margin: 0 0 0.5em 0;
+			.post-tags a:hover { background: rgba(13,148,136,0.18); }
+			.post-title {
+				font-family: 'Georgia', 'Charter', serif;
+				font-size: 2.6em;
+				font-weight: 700;
+				line-height: 1.18;
+				color: rgb(var(--black));
+				margin: 0 0 0.5em;
+				letter-spacing: -0.02em;
 			}
-			.date {
-				margin-bottom: 0.5em;
+			.post-description {
+				font-size: 1.15em;
+				color: rgb(var(--gray));
+				line-height: 1.5;
+				margin: 0 0 1.5em;
+				font-style: italic;
+			}
+			.post-meta {
+				display: flex;
+				align-items: center;
+				gap: 0.75em;
+				padding: 1.2em 0;
+				border-top: 1px solid rgb(var(--gray-light));
+				border-bottom: 1px solid rgb(var(--gray-light));
+				margin-bottom: 2.5em;
+				font-size: 0.88em;
 				color: rgb(var(--gray));
 			}
-			.last-updated-on {
+			.author-avatar {
+				width: 42px;
+				height: 42px;
+				border-radius: 50%;
+				background: var(--accent);
+				color: white;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				font-weight: 700;
+				font-size: 1em;
+				flex-shrink: 0;
+				font-family: 'Inter', sans-serif;
+			}
+			.meta-text { display: flex; flex-direction: column; gap: 0.15em; }
+			.author-name { font-weight: 600; color: rgb(var(--black)); font-size: 0.95em; }
+			.meta-line { display: flex; gap: 0.4em; align-items: center; }
+			.meta-sep { color: rgb(var(--gray-light)); }
+			.prose {
+				max-width: 740px;
+				margin: 0 auto;
+				padding: 0 1.5em 4em;
+				font-family: 'Georgia', 'Charter', serif;
+				font-size: 1.15em;
+				line-height: 1.85;
+				color: #1a1a1a;
+			}
+			.prose h2 {
+				font-family: 'Inter', sans-serif;
+				font-size: 1.5em;
+				font-weight: 700;
+				margin: 2em 0 0.6em;
+				color: rgb(var(--black));
+				letter-spacing: -0.01em;
+			}
+			.prose h3 {
+				font-family: 'Inter', sans-serif;
+				font-size: 1.2em;
+				font-weight: 600;
+				margin: 1.6em 0 0.5em;
+				color: rgb(var(--black));
+			}
+			.prose p { margin-bottom: 1.6em; }
+			.prose a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+			.prose blockquote {
+				border-left: 3px solid var(--accent);
+				margin: 2em 0;
+				padding: 0.5em 0 0.5em 1.5em;
 				font-style: italic;
+				color: rgb(var(--gray));
+				font-size: 1.1em;
+			}
+			.prose code {
+				font-family: 'SFMono-Regular', 'Consolas', monospace;
+				font-size: 0.85em;
+				background: #f3f4f6;
+				padding: 0.2em 0.45em;
+				border-radius: 4px;
+				color: #c7254e;
+			}
+			.prose pre {
+				background: #0f172a;
+				border-radius: 8px;
+				padding: 1.5em;
+				overflow-x: auto;
+				margin: 1.8em 0;
+			}
+			.prose pre code {
+				background: none;
+				color: #e2e8f0;
+				padding: 0;
+				font-size: 0.88em;
+				line-height: 1.65;
+			}
+			.prose table {
+				border-collapse: collapse;
+				width: 100%;
+				font-size: 0.9em;
+				margin: 1.5em 0;
+				font-family: 'Inter', sans-serif;
+			}
+			.prose th {
+				background: #f9fafb;
+				border: 1px solid #e5e7eb;
+				padding: 0.6em 0.9em;
+				text-align: left;
+				font-weight: 600;
+				font-size: 0.85em;
+				text-transform: uppercase;
+				letter-spacing: 0.04em;
+				color: rgb(var(--gray));
+			}
+			.prose td {
+				border: 1px solid #e5e7eb;
+				padding: 0.6em 0.9em;
+			}
+			.prose tr:nth-child(even) td { background: #fafafa; }
+			.prose img { border-radius: 8px; margin: 1.5em 0; }
+			.prose hr { border: none; border-top: 1px solid #e5e7eb; margin: 3em 0; }
+			.last-updated {
+				font-style: italic;
+				font-size: 0.85em;
+				color: rgb(var(--gray));
+				margin-top: 0.3em;
+			}
+			@media (max-width: 720px) {
+				.post-title { font-size: 1.8em; }
+				.prose { font-size: 1.05em; padding: 0 1em 3em; }
+				.post-header { padding: 1.5em 1em 0; }
+				.post-hero img { height: 240px; }
 			}
 		</style>
 	</head>
-
 	<body>
 		<Header />
 		<main>
-			<article>
-				<div class="hero-image">
-					{heroImage && <Image width={1020} height={510} src={heroImage} alt="" />}
+			{heroImage && (
+				<div class="post-hero">
+					<Image width={1200} height={480} src={heroImage} alt="" />
 				</div>
-				<div class="prose">
-					<div class="title">
-						<div class="date">
+			)}
+			<div class="post-header">
+				{tags.length > 0 && (
+					<div class="post-tags">
+						{tags.map(tag => <a href={`/blog/?tag=${tag}`}>{tag}</a>)}
+					</div>
+				)}
+				<h1 class="post-title">{title}</h1>
+				<p class="post-description">{description}</p>
+				<div class="post-meta">
+					<div class="author-avatar">JN</div>
+					<div class="meta-text">
+						<span class="author-name">Jagadeesh Nagella</span>
+						<div class="meta-line">
 							<FormattedDate date={pubDate} />
 							{updatedDate && (
-								<div class="last-updated-on">
-									Last updated on <FormattedDate date={updatedDate} />
-								</div>
+								<>
+									<span class="meta-sep">·</span>
+									<span class="last-updated">Updated <FormattedDate date={updatedDate} /></span>
+								</>
 							)}
 						</div>
-						<h1>{title}</h1>
-						<hr />
 					</div>
-					<slot />
 				</div>
+			</div>
+			<article class="prose">
+				<slot />
 			</article>
 		</main>
 		<Footer />

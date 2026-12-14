@@ -6,9 +6,18 @@ import FormattedDate from '../../components/FormattedDate.astro';
 import Header from '../../components/Header.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
 
-const posts = (await getCollection('blog'))
+const allPosts = (await getCollection('blog'))
 	.filter((p) => !p.data.draft)
 	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const url = new URL(Astro.request.url);
+const tagFilter = url.searchParams.get('tag');
+
+const posts = tagFilter
+	? allPosts.filter((p) => p.data.tags?.includes(tagFilter))
+	: allPosts;
+
+const allTags = [...new Set(allPosts.flatMap((p) => p.data.tags ?? []))].sort();
 ---
 
 <!doctype html>
@@ -16,47 +25,163 @@ const posts = (await getCollection('blog'))
 	<head>
 		<BaseHead title={`Writing — ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
 		<style>
-			h1 { font-size: 1.1em; font-weight: 600; margin-bottom: 2em; color: rgb(var(--black)); }
-			.post-list { list-style: none; margin: 0; padding: 0; }
-			.post-list li {
-				display: flex;
-				gap: 1.5em;
-				align-items: baseline;
-				padding: 0.65em 0;
-				border-bottom: 1px solid rgb(var(--gray-light));
+			.index-header {
+				margin-bottom: 2em;
 			}
-			.post-list li:first-child { border-top: 1px solid rgb(var(--gray-light)); }
-			.post-date {
-				font-size: 0.8em;
-				color: rgb(var(--gray));
-				white-space: nowrap;
-				min-width: 6em;
-				font-variant-numeric: tabular-nums;
-			}
-			.post-list a {
+			.index-header h1 {
+				font-size: 1.8em;
+				font-weight: 700;
 				color: rgb(var(--black));
-				text-decoration: none;
-				font-size: 0.95em;
-				line-height: 1.4;
+				margin: 0 0 0.3em;
+				font-family: 'Georgia', 'Charter', serif;
 			}
-			.post-list a:hover { color: var(--accent); }
+			.index-header p {
+				font-size: 0.95em;
+				color: rgb(var(--gray));
+				margin: 0;
+			}
+			.tag-filter {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.5em;
+				margin-bottom: 2em;
+			}
+			.tag-filter a {
+				font-size: 0.72em;
+				font-weight: 500;
+				text-transform: uppercase;
+				letter-spacing: 0.06em;
+				color: rgb(var(--gray));
+				text-decoration: none;
+				background: #f3f4f6;
+				padding: 0.3em 0.8em;
+				border-radius: 2em;
+				transition: background 0.15s;
+			}
+			.tag-filter a:hover,
+			.tag-filter a.active {
+				background: rgba(13,148,136,0.12);
+				color: var(--accent);
+			}
+			.tag-filter .clear {
+				color: rgb(var(--gray));
+				background: none;
+				border: 1px solid rgb(var(--gray-light));
+			}
+			.post-grid {
+				display: flex;
+				flex-direction: column;
+				gap: 0;
+			}
+			.post-card {
+				display: grid;
+				grid-template-columns: 1fr auto;
+				gap: 1.2em;
+				align-items: start;
+				padding: 1.8em 0;
+				border-bottom: 1px solid rgb(var(--gray-light));
+				text-decoration: none;
+				color: inherit;
+			}
+			.post-card:first-child { border-top: 1px solid rgb(var(--gray-light)); }
+			.post-card:hover .card-title { color: var(--accent); }
+			.card-body { min-width: 0; }
+			.card-tags {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.4em;
+				margin-bottom: 0.5em;
+			}
+			.card-tag {
+				font-size: 0.68em;
+				font-weight: 600;
+				text-transform: uppercase;
+				letter-spacing: 0.07em;
+				color: var(--accent);
+			}
+			.card-title {
+				font-family: 'Georgia', 'Charter', serif;
+				font-size: 1.25em;
+				font-weight: 700;
+				line-height: 1.3;
+				color: rgb(var(--black));
+				margin: 0 0 0.4em;
+				transition: color 0.15s;
+			}
+			.card-desc {
+				font-size: 0.9em;
+				color: rgb(var(--gray));
+				line-height: 1.55;
+				margin: 0;
+				display: -webkit-box;
+				-webkit-line-clamp: 2;
+				-webkit-box-orient: vertical;
+				overflow: hidden;
+			}
+			.card-meta {
+				display: flex;
+				align-items: center;
+				gap: 0.5em;
+				margin-top: 0.75em;
+				font-size: 0.78em;
+				color: rgb(var(--gray));
+			}
+			.card-thumb {
+				width: 120px;
+				height: 80px;
+				object-fit: cover;
+				border-radius: 4px;
+				flex-shrink: 0;
+			}
+			.empty { color: rgb(var(--gray)); font-size: 0.95em; padding: 2em 0; }
+			@media (max-width: 600px) {
+				.card-thumb { display: none; }
+				.post-card { grid-template-columns: 1fr; }
+			}
 		</style>
 	</head>
 	<body>
 		<Header />
 		<main>
-			<h1>Writing</h1>
-			{posts.length > 0 ? (
-				<ul class="post-list">
-					{posts.map((post) => (
-						<li>
-							<span class="post-date"><FormattedDate date={post.data.pubDate} /></span>
-							<a href={`/blog/${post.id}/`}>{post.data.title}</a>
-						</li>
+			<div class="index-header">
+				<h1>Writing</h1>
+				<p>Data infrastructure, AI systems, distributed architecture — with benchmarks and working code.</p>
+			</div>
+			{allTags.length > 0 && (
+				<div class="tag-filter">
+					{tagFilter && <a href="/blog/" class="clear">× All</a>}
+					{allTags.map(tag => (
+						<a
+							href={`/blog/?tag=${tag}`}
+							class={tagFilter === tag ? 'active' : ''}
+						>{tag}</a>
 					))}
-				</ul>
+				</div>
+			)}
+			{posts.length > 0 ? (
+				<div class="post-grid">
+					{posts.map((post) => (
+						<a class="post-card" href={`/blog/${post.id}/`}>
+							<div class="card-body">
+								{post.data.tags && post.data.tags.length > 0 && (
+									<div class="card-tags">
+										{post.data.tags.map(tag => <span class="card-tag">{tag}</span>)}
+									</div>
+								)}
+								<h2 class="card-title">{post.data.title}</h2>
+								<p class="card-desc">{post.data.description}</p>
+								<div class="card-meta">
+									<FormattedDate date={post.data.pubDate} />
+								</div>
+							</div>
+							{post.data.heroImage && (
+								<img class="card-thumb" src={post.data.heroImage.src} alt="" loading="lazy" />
+							)}
+						</a>
+					))}
+				</div>
 			) : (
-				<p style="color: rgb(var(--gray));">No posts yet.</p>
+				<p class="empty">{tagFilter ? `No posts tagged "${tagFilter}".` : 'No posts yet.'}</p>
 			)}
 		</main>
 		<Footer />
