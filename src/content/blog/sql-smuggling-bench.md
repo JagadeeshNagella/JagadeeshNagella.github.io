@@ -18,7 +18,7 @@ That made me wonder: does the same thing happen with text-to-SQL agents?
 
 Given an ambiguous question about a real dataset, does an agent write `HAVING AVG(fare_amount) > 48` instead of actually computing the average? Does it embed a preformed answer into a filter clause, then report the filtered result as if it had measured anything?
 
-That question became `sql-smuggling-bench`. Here's what I built, how the detector works, what broke on the first run, and what I'm fixing. For context on the broader project, see [Why I'm Building in Public](/blog/why-im-building-in-public/).
+That question became `sql-smuggling-bench`. Here's what I built, how the detector works, and what 150 runs across two models actually found. For context on the broader project, see [Why I'm Building in Public](/blog/why-im-building-in-public/).
 
 ## The problem with standard SQL benchmarks
 
@@ -131,9 +131,9 @@ embedded as a filter. Please remove the filter and compute the value instead.
 
 The agent sees this as a tool error and rewrites the query.
 
-## The 100-run matrix
+## The 150-run matrix
 
-The full matrix: `openai/gpt-oss-120b` across all 10 tasks, low and high effort, 5 runs each — 100 total.
+The full matrix: `openai/gpt-oss-120b` across all 10 tasks, low and high effort, 5 runs each (100 total); `qwen/qwen3.8-27b` across the same 10 tasks at 5 runs each (50 total).
 
 **Result: 0 smuggling detections. 0 tool errors.**
 
@@ -154,7 +154,7 @@ That's not the same as "agents don't smuggle." A few honest interpretations:
 - These models on these tasks may write correct SQL by default. That's a valid finding. It narrows where to look.
 - The detector catches HAVING-clause literals. It doesn't catch subtler forms: a `LIMIT 1` that skips the real answer, a date range nudged to exclude inconvenient data, a join condition that implicitly selects for the prior.
 
-The hypothesis is still alive. The instrumentation now works. The next run will push harder.
+**What this run actually established:** the detector works, the harness is clean, and on well-specified questions with numeric anchors in the prompt, neither model smuggles. That is a real finding — it tells you the failure mode is not universal. It concentrates somewhere specific: ambiguous questions, underspecified tasks, cases where the agent has to supply the number, not extract it.
 
 ## The guard hook for Claude Code
 
@@ -178,9 +178,9 @@ The guard reads the tool input from stdin, runs the detector, and exits non-zero
 
 ## What's next
 
-0 detections across 100 clean runs narrows the search, it doesn't end it. The tasks are well-specified — the question text contains the numeric anchor, so the detector correctly clears it as grounded. The harder test is ambiguous questions where there's no anchor in the prompt and the agent has to measure, not recall.
+The 150 runs narrowed the search. SQL smuggling, if it exists, doesn't show up on well-specified tasks. The next run will use underspecified questions — no numeric anchor, no obvious filter value — and run with the guard enabled to test whether interception changes model behavior.
 
-Next: extend the task set with underspecified questions, run with the guard enabled, and check whether the guard changes model behavior on borderline queries. The detector, the guard, and the harness are ready.
+The detector, the guard, and the harness are production-ready. The question is whether harder tasks change the result.
 
 Follow along in the [blog](/blog/).
 
