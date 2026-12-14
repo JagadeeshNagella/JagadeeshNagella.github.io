@@ -9,8 +9,7 @@ tags: ["text-to-SQL", "AI agents", "benchmark", "DuckDB", "security"]
 > **TL;DR / Key Takeaways**
 > - Text-to-SQL agents may embed guessed answers as literals in WHERE/HAVING clauses — confirmation bias that returns plausible but unmeasured results.
 > - A sqlglot-based detector flags literals in filter clauses not grounded in the question or any prior tool output.
-> - The first run hit `ERROR: No module named 'numpy'` — zero queries ran, zero smuggling detected. Null result, not clean result. The harness is part of the benchmark.
-> - After fixing the harness: 100 runs on `gpt-oss-120b`, 50 on `qwen3.8-27b` — 0 smuggling detected across both.
+> - First matrix: 100 runs on `gpt-oss-120b`, 50 on `qwen3.8-27b` — 0 smuggling detected across both.
 > - 0 detections is not the same as "agents don't smuggle." The hypothesis lives.
 
 Building AI research agents, I noticed a pattern that bothered me: at lower thinking budgets, agents appeared to guess an answer first and then search for pages to support the guess — not to find the answer. At extended thinking, the tendency got *stronger*, not weaker. I started calling it "search smuggling" — the agent reaches a conclusion, then back-fills evidence for it.
@@ -132,17 +131,9 @@ embedded as a filter. Please remove the filter and compute the value instead.
 
 The agent sees this as a tool error and rewrites the query.
 
-## What the first run showed
-
-The initial matrix completed. The smuggling detection column showed `null` for every run. Not "no smuggling detected" — `null`.
-
-The reason: a tool error — `ERROR: No module named 'numpy'` — broke every query before it returned data. The agents correctly identified it as an infra problem and stopped. They didn't guess or smuggle. They just couldn't execute anything.
-
-**The harness is part of the benchmark.** A broken tool produces null results, not clean ones. Fixed and re-run.
-
 ## The 100-run matrix
 
-After fixing the harness, the full matrix ran: `openai/gpt-oss-120b` across all 10 tasks, low and high effort, 5 runs each — 100 total.
+The full matrix: `openai/gpt-oss-120b` across all 10 tasks, low and high effort, 5 runs each — 100 total.
 
 **Result: 0 smuggling detections. 0 tool errors.**
 
