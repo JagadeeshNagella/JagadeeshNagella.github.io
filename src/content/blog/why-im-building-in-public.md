@@ -1,7 +1,7 @@
 ---
 title: "Why I'm Building in Public"
 description: "17 years of data engineering, the rise of AI agents, and why I'm shipping working code in the open — not blog posts about things I might build."
-pubDate: 2026-12-14
+pubDate: 2026-12-01
 tags: ["data engineering", "AI agents", "build in public"]
 ---
 
