@@ -4,17 +4,19 @@ description: "17 years of data engineering, the rise of AI agents, and why I'm s
 pubDate: 2026-12-14
 ---
 
-I've spent 17 years in data engineering — Hadoop clusters that filled entire racks, Spark jobs that consumed a small nation's electricity budget, Kafka pipelines handling billions of events a day, and more recently the lakehouse era: Databricks, Unity Catalog, Iceberg, semantic layers, and now AI agents querying all of it.
+I've spent 17 years in data engineering — from Hadoop clusters through Spark, Kafka, and the lakehouse era, to where we are now: AI agents querying production data in real time.
 
-For most of those 17 years, the best work stayed inside. The interesting problems — why a Genie agent returns subtly wrong numbers, how an MCP server should safely expose metric views to a downstream orchestrator, what "trust" actually means when an A2A workflow is making financial decisions — lived behind a corporate firewall. The internet got the sanitized version.
+For most of those years, the best work stayed inside corporate firewalls. The interesting problems — why a Genie agent returns subtly wrong numbers, how an MCP server should safely expose metric views, what "trust" actually means when an A2A workflow makes financial decisions — the internet got the sanitized version.
 
 That changes now.
 
-## Real code, every two weeks
+## Real code, shipped regularly
 
-Every two weeks I ship a working proof. Real code. Public data. Reproducible results.
+I ship working proofs. Real code. Public data. Reproducible results.
 
 Not a blog post about a thing I might build — an actual artifact: a GitHub repo with a `make demo`, tests running in CI, and a `docs/lessons.md` that says what surprised me. Numbers over adjectives. Specific over general.
+
+If you follow along, you get working code and honest numbers — not marketing.
 
 The posts here are the write-up *after* the code exists, not before.
 
@@ -60,7 +62,7 @@ This blog will never contain my employer's code, data, metrics, or anything rese
 
 ## Follow along
 
-New post every two weeks. GitHub: [`JagadeeshNagella`](https://github.com/JagadeeshNagella). LinkedIn cross-posts on Mondays and Thursdays.
+New posts as the code ships. GitHub: [`JagadeeshNagella`](https://github.com/JagadeeshNagella). LinkedIn cross-posts when there's something worth sharing.
 
 If you're working on semantic layers for agents, MCP server design, or anything at the trust layer between data and AI — [find me](https://www.linkedin.com/in/jagadeeshnagella). I genuinely want to talk.
 
