@@ -2,6 +2,8 @@
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
+import SquiggleRule from '../components/SquiggleRule.astro';
+import AuthorChip from '../components/AuthorChip.astro';
 ---
 
 <!doctype html>
@@ -11,76 +13,123 @@ import Header from '../components/Header.astro';
 			title="About — Jagadeesh Nagella"
 			description="Data and AI infrastructure engineer. Architecture, scalability, production-grade agentic systems."
 		/>
-		<style>
-			h1 { font-size: 2em; margin-bottom: 0.2em; }
-			.subtitle {
-				font-size: 0.9em;
-				color: rgb(var(--gray));
-				margin-bottom: 2em;
-			}
-			h2 { font-size: 1.1em; margin: 2em 0 0.5em; color: rgb(var(--black)); }
-			p { line-height: 1.7; margin-bottom: 1em; }
-			ul { padding-left: 1.2em; }
-			li { margin-bottom: 0.5em; line-height: 1.6; }
-			.stack { color: rgb(var(--gray-dark)); font-size: 0.95em; line-height: 1.9; }
-			.links a { color: var(--accent); text-decoration: none; font-weight: 500; }
-			.links a:hover { text-decoration: underline; }
-		</style>
 	</head>
 	<body>
 		<Header />
 		<main>
-			<h1>Jagadeesh Nagella</h1>
-			<div class="subtitle">Data infrastructure · AI systems · Distributed architecture</div>
+			<section class="hd">
+				<div class="eyebrow">About</div>
+				<h1>Jagadeesh Nagella</h1>
+				<p class="role">Data infrastructure · AI systems · Distributed architecture</p>
+				<AuthorChip variant="compact" />
+			</section>
 
-			<p>
-				17 years building the systems that data runs on — from the Hadoop era through Spark, Kafka,
-				and the lakehouse, to where we are now: AI agents querying production data in real time.
-				The hardest problems in AI aren't in the models. They're in the data: quality, governance,
-				latency, trust.
-			</p>
+			<SquiggleRule />
 
-			<h2>What I build</h2>
-			<p>
-				Distributed data systems at scale — low-latency pipelines, high-availability lakehouses,
-				semantic layers that give LLMs a governed contract with production data instead of a prompt
-				and a prayer. Architecture that holds under real load, built for the kind of operational
-				maturity that lets you sleep at night.
-			</p>
-			<p>
-				Right now that means agentic systems: the trust layer between autonomous agents and the data
-				they query. Semantic views as governed contracts. MCP servers that expose capabilities safely.
-				Eval harnesses that catch failures before they reach production — not after.
-			</p>
+			<section class="body-copy">
+				<p>
+					17 years building the systems that data runs on — from the Hadoop era through Spark, Kafka,
+					and the lakehouse, to where we are now: AI agents querying production data in real time.
+					The hardest problems in AI aren't in the models. They're in the data: quality, governance,
+					latency, trust.
+				</p>
 
-			<h2>Areas</h2>
-			<ul>
-				<li><strong>Semantic layer for agents</strong> — certified metric views, governed contracts, no hallucinated numbers</li>
-				<li><strong>Multi-agent A2A + MCP</strong> — agent orchestration, enterprise MCP servers, safe tool access patterns</li>
-				<li><strong>Agentic data engineering</strong> — pipelines that reason about schema drift, self-heal, and know when to escalate</li>
-				<li><strong>Open lakehouse</strong> — Iceberg, Delta, catalog interoperability, time-travel queries at scale</li>
-				<li><strong>Security &amp; trust</strong> — SQL injection in agent tools, audit trails, trust boundaries for autonomous systems</li>
-			</ul>
+				<h2>What I build</h2>
+				<p>
+					Distributed data systems at scale — low-latency pipelines, high-availability lakehouses,
+					semantic layers that give LLMs a governed contract with production data instead of a prompt
+					and a prayer. Architecture that holds under real load, built for operational maturity.
+				</p>
+				<p>
+					Right now that means agentic systems: the trust layer between autonomous agents and the data
+					they query. Semantic views as governed contracts. MCP servers that expose capabilities safely.
+					Eval harnesses that catch failures before production.
+				</p>
 
-			<h2>Stack</h2>
-			<p class="stack">
-				Kafka · Iceberg · Databricks · Spark · DuckDB · Unity Catalog · dbt · Airflow ·
-				MCP · A2A · RAG · LLM agents · AWS · Kubernetes · Python
-			</p>
+				<h2>Areas</h2>
+				<ul>
+					<li><strong>Semantic layer for agents</strong> — certified metric views, governed contracts, no hallucinated numbers.</li>
+					<li><strong>Multi-agent A2A + MCP</strong> — orchestration, enterprise MCP servers, safe tool access.</li>
+					<li><strong>Agentic data engineering</strong> — pipelines that reason about schema drift, self-heal, escalate.</li>
+					<li><strong>Open lakehouse</strong> — Iceberg, Delta, catalog interoperability, time-travel at scale.</li>
+					<li><strong>Trust &amp; security</strong> — SQL injection in agent tools, audit trails, trust boundaries.</li>
+				</ul>
 
-			<h2>How I write</h2>
-			<p>
-				Every post is built around a benchmark, a failure case, or a reproducible result — not a
-				narrative. When there's code, it ships with a <code>make demo</code>, tests in CI, and a
-				<code>docs/lessons.md</code> that says what surprised me. When there isn't, the numbers
-				do the same job. A post with data beats a post with opinions.
-			</p>
+				<h2>Stack</h2>
+				<p class="stack">
+					Kafka · Iceberg · Databricks · Spark · DuckDB · Unity Catalog · dbt · Airflow ·
+					MCP · A2A · RAG · LLM agents · AWS · Kubernetes · Python
+				</p>
 
-			<p class="links">
-				<a href="https://github.com/JagadeeshNagella" target="_blank">GitHub</a> &nbsp;·&nbsp;
-				<a href="https://www.linkedin.com/in/jagadeeshnagella" target="_blank">LinkedIn</a>
-			</p>
+				<h2>How I write</h2>
+				<p>
+					Every post is built around a benchmark, a failure case, or a reproducible result — not a
+					narrative. When there's code, it ships with a <code>make demo</code>, tests in CI, and a
+					<code>docs/lessons.md</code> that says what surprised me. When there isn't, the numbers
+					do the same job.
+				</p>
+			</section>
+
+			<SquiggleRule />
+
+			<section class="links">
+				<a href="https://github.com/JagadeeshNagella" target="_blank" rel="noopener">GitHub ↗</a>
+				<a href="https://www.linkedin.com/in/jagadeeshnagella" target="_blank" rel="noopener">LinkedIn ↗</a>
+				<a href="/rss.xml">RSS</a>
+			</section>
 		</main>
 		<Footer />
+
+		<style>
+			.hd { max-width: var(--measure); }
+			.hd h1 {
+				font-family: var(--f-display);
+				font-size: var(--step-3);
+				font-weight: 700;
+				letter-spacing: -0.02em;
+				margin: 0.3rem 0 0.4rem;
+				font-variation-settings: "SOFT" 30, "WONK" 1;
+			}
+			.hd .role {
+				font-family: var(--f-mono);
+				font-size: 0.82rem;
+				color: var(--ink-mute);
+				letter-spacing: 0.04em;
+				margin: 0 0 1.4rem;
+			}
+			.body-copy {
+				max-width: var(--measure);
+				font-family: var(--f-body);
+				font-size: var(--step-0);
+				line-height: 1.75;
+			}
+			.body-copy h2 {
+				font-family: var(--f-display);
+				font-size: var(--step-2);
+				margin: 2em 0 0.4em;
+				letter-spacing: -0.015em;
+				font-variation-settings: "SOFT" 50, "WONK" 1;
+			}
+			.body-copy p { margin: 0 0 1.1em; }
+			.body-copy ul { padding-left: 1.3em; margin: 0 0 1.2em; }
+			.body-copy li { margin-bottom: 0.5em; line-height: 1.6; }
+			.stack {
+				font-family: var(--f-mono);
+				font-size: 0.86rem;
+				line-height: 1.9;
+				color: var(--ink-soft);
+				background: var(--paper-2);
+				border-left: 3px solid var(--sage);
+				padding: 0.8rem 1rem;
+			}
+			.links {
+				display: flex;
+				gap: 1.4rem;
+				font-family: var(--f-mono);
+				font-size: 0.86rem;
+			}
+			.links a { color: var(--accent-ink); background: none; }
+			.links a:hover { text-decoration: underline wavy; text-underline-offset: 3px; }
+		</style>
 	</body>
 </html>

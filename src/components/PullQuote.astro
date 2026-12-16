@@ -1,0 +1,41 @@
+---
+interface Props {
+  cite?: string;
+}
+const { cite } = Astro.props;
+---
+<figure class="pullquote">
+  <svg class="mark" viewBox="0 0 40 30" aria-hidden="true">
+    <path d="M12 2 C 4 8, 2 18, 6 28 L 14 28 C 10 20, 12 14, 18 8 Z M30 2 C 22 8, 20 18, 24 28 L 32 28 C 28 20, 30 14, 36 8 Z" fill="var(--accent)" opacity="0.85"/>
+  </svg>
+  <blockquote><slot /></blockquote>
+  {cite && <figcaption>— {cite}</figcaption>}
+</figure>
+<style>
+  .pullquote {
+    margin: 2.2rem 0;
+    padding: 0.2rem 0 0.2rem 1.5rem;
+    border-left: 4px solid var(--accent);
+    position: relative;
+  }
+  .mark { position: absolute; left: -14px; top: -10px; width: 28px; height: 22px; background: var(--paper); padding: 0 2px; }
+  blockquote {
+    margin: 0;
+    border: 0;
+    padding: 0;
+    font-family: var(--f-display);
+    font-weight: 400;
+    font-style: italic;
+    font-size: var(--step-1);
+    line-height: 1.4;
+    color: var(--ink);
+    font-variation-settings: "SOFT" 60, "WONK" 0;
+  }
+  figcaption {
+    margin-top: 0.6rem;
+    font-family: var(--f-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    color: var(--ink-mute);
+  }
+</style>

@@ -1,0 +1,48 @@
+---
+interface Props {
+  label?: string;
+  tone?: "tldr" | "note" | "warn";
+}
+const { label = "TL;DR", tone = "tldr" } = Astro.props;
+---
+<aside class={`callout callout-${tone}`}>
+  <div class="clip" aria-hidden="true">
+    <svg viewBox="0 0 28 28"><path d="M4 10 L4 22 Q4 24 6 24 L22 24 Q24 24 24 22 L24 8 Q24 6 22 6 L10 6 Z M10 6 L4 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="body">
+    <div class="label">{label}</div>
+    <slot />
+  </div>
+</aside>
+<style>
+  .callout {
+    position: relative;
+    display: grid;
+    grid-template-columns: 34px 1fr;
+    gap: 0.9rem;
+    align-items: start;
+    padding: 1.1rem 1.25rem 1rem;
+    margin: 2rem 0;
+    background: var(--accent-wash);
+    border: 1.5px solid var(--accent);
+    border-radius: 6px;
+    font-family: var(--f-body);
+  }
+  .callout-note { background: var(--sage-wash); border-color: var(--sage); color: var(--ink); }
+  .callout-warn { background: #fff3f0; border-color: #c2410c; }
+  .clip { color: var(--accent); width: 28px; height: 28px; margin-top: 2px; }
+  .callout-note .clip { color: var(--sage); }
+  .label {
+    font-family: var(--f-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+    margin-bottom: 0.45rem;
+  }
+  .callout-note .label { color: var(--sage); }
+  .body :global(p) { margin: 0 0 0.6em; line-height: 1.55; }
+  .body :global(p:last-child) { margin-bottom: 0; }
+  .body :global(ul) { margin: 0.3em 0 0.4em 1.1em; padding: 0; }
+  .body :global(li) { margin-bottom: 0.25em; }
+</style>

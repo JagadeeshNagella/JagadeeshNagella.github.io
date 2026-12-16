@@ -4,155 +4,264 @@ import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
+import SquiggleRule from '../components/SquiggleRule.astro';
+import AuthorChip from '../components/AuthorChip.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 
 const posts = (await getCollection('blog'))
 	.filter((p) => !p.data.draft)
 	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-	.slice(0, 8);
+	.slice(0, 6);
+
+const latest = posts[0];
+const rest = posts.slice(1);
 ---
 
 <!doctype html>
 <html lang="en">
 	<head>
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-		<style>
-			.bio {
-				padding: 3.5em 0 2.5em;
-				border-bottom: 1px solid rgb(var(--gray-light));
-				margin-bottom: 2.5em;
-			}
-			.bio h1 {
-				font-size: 1.8em;
-				font-weight: 700;
-				margin-bottom: 0.4em;
-				color: rgb(var(--black));
-			}
-			.bio .role {
-				font-size: 0.95em;
-				color: rgb(var(--gray));
-				margin-bottom: 1.2em;
-				letter-spacing: 0.01em;
-			}
-			.bio p {
-				font-size: 1em;
-				line-height: 1.65;
-				max-width: 580px;
-				color: rgb(var(--gray-dark));
-				margin-bottom: 0;
-			}
-			.bio-links {
-				margin-top: 1.2em;
-				display: flex;
-				gap: 1.4em;
-				font-size: 0.9em;
-			}
-			.bio-links a {
-				color: var(--accent);
-				text-decoration: none;
-				font-weight: 500;
-			}
-			.bio-links a:hover { text-decoration: underline; }
-
-			.section-label {
-				font-size: 0.72em;
-				font-weight: 600;
-				text-transform: uppercase;
-				letter-spacing: 0.1em;
-				color: rgb(var(--gray));
-				margin-bottom: 1em;
-			}
-			.building {
-				margin-bottom: 2.5em;
-				padding-bottom: 2.5em;
-				border-bottom: 1px solid rgb(var(--gray-light));
-			}
-			.building a {
-				font-weight: 600;
-				color: rgb(var(--black));
-				text-decoration: none;
-			}
-			.building a:hover { color: var(--accent); }
-			.building .poc-desc {
-				font-size: 0.88em;
-				color: rgb(var(--gray));
-				margin: 0.2em 0 0;
-			}
-
-			.post-list { list-style: none; margin: 0; padding: 0; }
-			.post-list li {
-				display: flex;
-				gap: 1.5em;
-				align-items: baseline;
-				padding: 0.65em 0;
-				border-bottom: 1px solid rgb(var(--gray-light));
-			}
-			.post-list li:first-child { border-top: 1px solid rgb(var(--gray-light)); }
-			.post-date {
-				font-size: 0.8em;
-				color: rgb(var(--gray));
-				white-space: nowrap;
-				min-width: 6em;
-				font-variant-numeric: tabular-nums;
-			}
-			.post-list a {
-				color: rgb(var(--black));
-				text-decoration: none;
-				font-size: 0.95em;
-				line-height: 1.4;
-			}
-			.post-list a:hover { color: var(--accent); }
-			.all-posts {
-				margin-top: 1.2em;
-				font-size: 0.88em;
-			}
-			.all-posts a { color: var(--accent); font-weight: 500; text-decoration: none; }
-			.all-posts a:hover { text-decoration: underline; }
-		</style>
 	</head>
 	<body>
 		<Header />
 		<main>
-			<section class="bio">
-				<h1>Jagadeesh Nagella</h1>
-				<div class="role">Kafka · Iceberg · Databricks · DuckDB · Spark · MCP · A2A · LLM agents · RAG · semantic layer · distributed systems · low latency · high availability</div>
-				<p>
-					The hardest problems in AI aren't in the models — they're in the data. I build the infrastructure that intelligent systems run on: platforms, pipelines, and the trust layer between agents and production data.
-				</p>
-				<div class="bio-links">
-					<a href="https://github.com/JagadeeshNagella" target="_blank">GitHub</a>
-					<a href="https://www.linkedin.com/in/jagadeeshnagella" target="_blank">LinkedIn</a>
-					<a href="/blog">Writing</a>
-					<a href="/about">About</a>
-					<a href="/rss.xml">RSS</a>
+			<section class="hero">
+				<div class="hero-copy">
+					<div class="eyebrow reveal">A sketchbook from a data engineer</div>
+					<h1 class="reveal d1">
+						<span class="line">The hardest problems in AI</span>
+						<span class="line">aren't in the <em>models</em>.</span>
+						<span class="line">They're in the <span class="hl">data</span>.</span>
+					</h1>
+					<p class="hero-deck reveal d2">
+						Field notes on data platforms, pipelines, and the trust layer between AI agents and production data. Benchmarks over opinions. Working code over diagrams.
+					</p>
+					<div class="hero-actions reveal d3">
+						<a href="/blog" class="btn">Read the writing</a>
+						<a href="/rss.xml" class="btn ghost">Subscribe · RSS</a>
+					</div>
+					<SquiggleRule />
+					<AuthorChip variant="compact" />
 				</div>
+				<aside class="hero-sketch reveal d2" aria-hidden="true">
+					<svg viewBox="0 0 300 320">
+						<defs>
+							<pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse">
+								<circle cx="2" cy="2" r="0.8" fill="var(--ink-mute)" opacity="0.4"/>
+							</pattern>
+						</defs>
+						<rect x="0" y="0" width="300" height="320" fill="url(#dots)"/>
+						<g>
+							<rect x="20" y="30" width="80" height="48" rx="4" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.6"/>
+							<text x="60" y="52" text-anchor="middle" font-family="DM Mono" font-size="10" fill="var(--ink)">source</text>
+							<text x="60" y="66" text-anchor="middle" font-family="DM Mono" font-size="9" fill="var(--ink-mute)">kafka · s3</text>
+						</g>
+						<path d="M100 54 Q 130 40, 160 54" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+						<path d="M155 50 L162 54 L155 58" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+						<g>
+							<rect x="160" y="30" width="110" height="48" rx="4" fill="var(--sage-wash)" stroke="var(--ink)" stroke-width="1.6"/>
+							<text x="215" y="52" text-anchor="middle" font-family="DM Mono" font-size="10" fill="var(--ink)">transform</text>
+							<text x="215" y="66" text-anchor="middle" font-family="DM Mono" font-size="9" fill="var(--ink-mute)">iceberg · dbt</text>
+						</g>
+						<path d="M215 78 Q 215 110, 215 142" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+						<path d="M211 136 L215 144 L219 136" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+						<g>
+							<rect x="150" y="145" width="130" height="52" rx="4" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="2"/>
+							<text x="215" y="168" text-anchor="middle" font-family="DM Mono" font-size="11" fill="var(--accent-ink)" font-weight="500">semantic layer</text>
+							<text x="215" y="184" text-anchor="middle" font-family="DM Mono" font-size="9" fill="var(--accent-ink)">certified · governed</text>
+						</g>
+						<g>
+							<circle cx="60" cy="220" r="28" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.6"/>
+							<text x="60" y="218" text-anchor="middle" font-family="DM Mono" font-size="10" fill="var(--ink)">agent</text>
+							<text x="60" y="232" text-anchor="middle" font-family="DM Mono" font-size="9" fill="var(--ink-mute)">LLM</text>
+						</g>
+						<path d="M92 215 Q 125 195, 150 180" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 3"/>
+						<path d="M146 177 L150 180 L148 184" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+						<text x="150" y="275" text-anchor="middle" font-family="Fraunces" font-style="italic" font-size="13" fill="var(--ink-mute)">the trust layer</text>
+						<path d="M90 285 Q 150 295, 210 282" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round"/>
+					</svg>
+				</aside>
 			</section>
 
-			<section class="building">
-				<div class="section-label">Currently building</div>
-				<div>
-					<a href="https://github.com/JagadeeshNagella/sql-smuggling-bench" target="_blank">sql-smuggling-bench</a>
-					<p class="poc-desc">The missing eval layer for agent-engineered data pipelines — catches guessed values smuggled into SQL before they reach production. DuckDB · OpenAI-compat · Groq</p>
-				</div>
-			</section>
+			<SquiggleRule />
 
-			{posts.length > 0 && (
-				<section>
-					<div class="section-label">Writing</div>
-					<ul class="post-list">
-						{posts.map((post) => (
+			{latest && (
+				<section class="featured">
+					<div class="eyebrow">Latest</div>
+					<a class="featured-card" href={`/blog/${latest.id}/`}>
+						<h2>{latest.data.title}</h2>
+						<p>{latest.data.description}</p>
+						<div class="featured-meta">
+							<FormattedDate date={latest.data.pubDate} />
+							<span class="arrow">read →</span>
+						</div>
+					</a>
+				</section>
+			)}
+
+			{rest.length > 0 && (
+				<section class="archive">
+					<div class="eyebrow">More from the sketchbook</div>
+					<ul>
+						{rest.map(p => (
 							<li>
-								<span class="post-date"><FormattedDate date={post.data.pubDate} /></span>
-								<a href={`/blog/${post.id}/`}>{post.data.title}</a>
+								<a href={`/blog/${p.id}/`}>
+									<span class="idx-date"><FormattedDate date={p.data.pubDate} /></span>
+									<span class="idx-title">{p.data.title}</span>
+								</a>
 							</li>
 						))}
 					</ul>
-					<div class="all-posts">
-						<a href="/blog">All posts</a>
-					</div>
+					<a class="all" href="/blog">All posts →</a>
 				</section>
 			)}
 		</main>
 		<Footer />
+
+		<style>
+			.hero {
+				display: grid;
+				grid-template-columns: 1.3fr 1fr;
+				gap: 3rem;
+				align-items: center;
+				padding: 2rem 0 3rem;
+			}
+			.hero-copy { min-width: 0; }
+			.hero h1 {
+				font-family: var(--f-display);
+				font-size: var(--step-4);
+				font-weight: 700;
+				line-height: 1.02;
+				letter-spacing: -0.025em;
+				margin: 0.4rem 0 1.2rem;
+				font-variation-settings: "SOFT" 30, "WONK" 1;
+				color: var(--ink);
+			}
+			.hero h1 .line { display: block; }
+			.hero h1 em {
+				font-style: italic;
+				font-weight: 500;
+				font-variation-settings: "SOFT" 100, "WONK" 0;
+				color: var(--ink-soft);
+			}
+			.hero h1 .hl {
+				color: var(--accent-ink);
+				background-image: linear-gradient(transparent 58%, var(--accent-wash) 58%, var(--accent-wash) 92%, transparent 92%);
+				padding: 0 0.1em;
+			}
+			.hero-deck {
+				font-family: var(--f-body);
+				font-size: var(--step-1);
+				line-height: 1.5;
+				color: var(--ink-soft);
+				max-width: 42ch;
+				margin: 0 0 1.5rem;
+			}
+			.hero-actions {
+				display: flex;
+				gap: 0.8rem;
+				flex-wrap: wrap;
+				margin-bottom: 1rem;
+			}
+			.btn {
+				font-family: var(--f-mono);
+				font-size: 0.82rem;
+				padding: 0.65rem 1rem;
+				background: var(--ink);
+				color: var(--paper);
+				border: 1.5px solid var(--ink);
+				border-radius: 4px;
+				transition: transform 0.15s;
+			}
+			.btn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--accent); color: var(--paper); }
+			.btn.ghost { background: transparent; color: var(--ink); }
+			.btn.ghost:hover { background: var(--accent-wash); color: var(--accent-ink); }
+			.hero-sketch svg {
+				width: 100%;
+				height: auto;
+				max-width: 380px;
+				margin: 0 auto;
+				display: block;
+			}
+			@media (max-width: 860px) {
+				.hero { grid-template-columns: 1fr; gap: 1.5rem; }
+				.hero-sketch { order: -1; }
+			}
+
+			.featured { margin: 1.5rem 0 3rem; }
+			.featured-card {
+				display: block;
+				padding: 2rem 2rem 1.6rem;
+				margin-top: 0.8rem;
+				background: var(--paper-2);
+				border: 2px solid var(--ink);
+				border-radius: 8px;
+				position: relative;
+				color: var(--ink);
+				box-shadow: 6px 6px 0 var(--accent);
+				transition: transform 0.15s, box-shadow 0.15s;
+				background-image: none;
+			}
+			.featured-card:hover { transform: translate(-2px, -2px); box-shadow: 10px 10px 0 var(--accent); }
+			.featured-card h2 {
+				font-family: var(--f-display);
+				font-size: var(--step-2);
+				margin: 0 0 0.4em;
+				letter-spacing: -0.02em;
+			}
+			.featured-card p {
+				font-size: var(--step-0);
+				color: var(--ink-soft);
+				margin: 0 0 1em;
+			}
+			.featured-meta {
+				display: flex;
+				justify-content: space-between;
+				font-family: var(--f-mono);
+				font-size: 0.78rem;
+				color: var(--ink-mute);
+				padding-top: 0.6rem;
+				border-top: 1px dashed var(--rule);
+			}
+			.featured-meta .arrow { color: var(--accent-ink); }
+
+			.archive ul { list-style: none; padding: 0; margin: 1rem 0 0; }
+			.archive li { border-bottom: 1px dashed var(--rule); }
+			.archive li:first-child { border-top: 1px dashed var(--rule); }
+			.archive a {
+				display: grid;
+				grid-template-columns: 7rem 1fr;
+				gap: 1.2rem;
+				padding: 0.8rem 0;
+				background: none;
+				color: var(--ink);
+				align-items: baseline;
+			}
+			.archive a:hover { color: var(--accent-ink); }
+			.idx-date {
+				font-family: var(--f-mono);
+				font-size: 0.78rem;
+				color: var(--ink-mute);
+				letter-spacing: 0.02em;
+			}
+			.idx-title {
+				font-family: var(--f-display);
+				font-size: var(--step-1);
+				font-weight: 500;
+				letter-spacing: -0.01em;
+				font-variation-settings: "SOFT" 40, "WONK" 1;
+			}
+			.all {
+				display: inline-block;
+				margin-top: 1rem;
+				font-family: var(--f-mono);
+				font-size: 0.82rem;
+				color: var(--accent-ink);
+				background: none;
+			}
+			@media (max-width: 640px) {
+				.archive a { grid-template-columns: 1fr; gap: 0.1rem; }
+			}
+		</style>
 	</body>
 </html>

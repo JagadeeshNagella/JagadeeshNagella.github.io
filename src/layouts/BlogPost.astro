@@ -5,251 +5,286 @@ import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
+import SquiggleRule from '../components/SquiggleRule.astro';
+import TableOfContents from '../components/TableOfContents.astro';
+import AuthorChip from '../components/AuthorChip.astro';
 
-type Props = CollectionEntry<'blog'>['data'];
+type Heading = { depth: number; slug: string; text: string };
+type PostData = CollectionEntry<'blog'>['data'];
+type Props = PostData & {
+  headings?: Heading[];
+  readingTime?: number;
+};
 
-const { title, description, pubDate, updatedDate, heroImage, tags = [] } = Astro.props;
+const {
+  title,
+  description,
+  pubDate,
+  updatedDate,
+  heroImage,
+  tags = [],
+  headings = [],
+  readingTime = 0,
+} = Astro.props;
 ---
 
 <html lang="en">
-	<head>
-		<BaseHead title={title} description={description} />
-		<script type="application/ld+json" set:html={JSON.stringify({
-			"@context": "https://schema.org",
-			"@type": "BlogPosting",
-			"headline": title,
-			"description": description,
-			"datePublished": pubDate.toISOString(),
-			...(updatedDate ? { "dateModified": updatedDate.toISOString() } : {}),
-			"author": {
-				"@type": "Person",
-				"name": "Jagadeesh Nagella",
-				"url": new URL("/about/", Astro.site).toString()
-			},
-			"publisher": {
-				"@type": "Organization",
-				"name": "Jagadeesh Nagella",
-				"url": new URL("/", Astro.site).toString()
-			},
-			"url": Astro.url.toString(),
-			"mainEntityOfPage": {
-				"@type": "WebPage",
-				"@id": Astro.url.toString()
-			}
-		})} />
-		<style>
-			.post-hero {
-				width: 100%;
-				max-height: 480px;
-				overflow: hidden;
-				margin-bottom: 0;
-			}
-			.post-hero img {
-				width: 100%;
-				height: 480px;
-				object-fit: cover;
-				border-radius: 0;
-				display: block;
-			}
-			.post-header {
-				max-width: 740px;
-				margin: 0 auto;
-				padding: 2.5em 1.5em 0;
-			}
-			.post-tags {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 0.5em;
-				margin-bottom: 1.2em;
-			}
-			.post-tags a {
-				font-size: 0.75em;
-				font-weight: 500;
-				text-transform: uppercase;
-				letter-spacing: 0.06em;
-				color: var(--accent);
-				text-decoration: none;
-				background: rgba(13,148,136,0.08);
-				padding: 0.3em 0.8em;
-				border-radius: 2em;
-			}
-			.post-tags a:hover { background: rgba(13,148,136,0.18); }
-			.post-title {
-				font-family: 'Georgia', 'Charter', serif;
-				font-size: 2.6em;
-				font-weight: 700;
-				line-height: 1.18;
-				color: rgb(var(--black));
-				margin: 0 0 0.5em;
-				letter-spacing: -0.02em;
-			}
-			.post-description {
-				font-size: 1.15em;
-				color: rgb(var(--gray));
-				line-height: 1.5;
-				margin: 0 0 1.5em;
-				font-style: italic;
-			}
-			.post-meta {
-				display: flex;
-				align-items: center;
-				gap: 0.75em;
-				padding: 1.2em 0;
-				border-top: 1px solid rgb(var(--gray-light));
-				border-bottom: 1px solid rgb(var(--gray-light));
-				margin-bottom: 2.5em;
-				font-size: 0.88em;
-				color: rgb(var(--gray));
-			}
-			.author-avatar {
-				width: 42px;
-				height: 42px;
-				border-radius: 50%;
-				background: var(--accent);
-				color: white;
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				font-weight: 700;
-				font-size: 1em;
-				flex-shrink: 0;
-				font-family: 'Inter', sans-serif;
-			}
-			.meta-text { display: flex; flex-direction: column; gap: 0.15em; }
-			.author-name { font-weight: 600; color: rgb(var(--black)); font-size: 0.95em; }
-			.meta-line { display: flex; gap: 0.4em; align-items: center; }
-			.meta-sep { color: rgb(var(--gray-light)); }
-			.prose {
-				max-width: 740px;
-				margin: 0 auto;
-				padding: 0 1.5em 4em;
-				font-family: 'Georgia', 'Charter', serif;
-				font-size: 1.15em;
-				line-height: 1.85;
-				color: #1a1a1a;
-			}
-			.prose h2 {
-				font-family: 'Inter', sans-serif;
-				font-size: 1.5em;
-				font-weight: 700;
-				margin: 2em 0 0.6em;
-				color: rgb(var(--black));
-				letter-spacing: -0.01em;
-			}
-			.prose h3 {
-				font-family: 'Inter', sans-serif;
-				font-size: 1.2em;
-				font-weight: 600;
-				margin: 1.6em 0 0.5em;
-				color: rgb(var(--black));
-			}
-			.prose p { margin-bottom: 1.6em; }
-			.prose a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
-			.prose blockquote {
-				border-left: 3px solid var(--accent);
-				margin: 2em 0;
-				padding: 0.5em 0 0.5em 1.5em;
-				font-style: italic;
-				color: rgb(var(--gray));
-				font-size: 1.1em;
-			}
-			.prose code {
-				font-family: 'SFMono-Regular', 'Consolas', monospace;
-				font-size: 0.85em;
-				background: #f3f4f6;
-				padding: 0.2em 0.45em;
-				border-radius: 4px;
-				color: #c7254e;
-			}
-			.prose pre {
-				background: #0f172a;
-				border-radius: 8px;
-				padding: 1.5em;
-				overflow-x: auto;
-				margin: 1.8em 0;
-			}
-			.prose pre code {
-				background: none;
-				color: #e2e8f0;
-				padding: 0;
-				font-size: 0.88em;
-				line-height: 1.65;
-			}
-			.prose table {
-				border-collapse: collapse;
-				width: 100%;
-				font-size: 0.9em;
-				margin: 1.5em 0;
-				font-family: 'Inter', sans-serif;
-			}
-			.prose th {
-				background: #f9fafb;
-				border: 1px solid #e5e7eb;
-				padding: 0.6em 0.9em;
-				text-align: left;
-				font-weight: 600;
-				font-size: 0.85em;
-				text-transform: uppercase;
-				letter-spacing: 0.04em;
-				color: rgb(var(--gray));
-			}
-			.prose td {
-				border: 1px solid #e5e7eb;
-				padding: 0.6em 0.9em;
-			}
-			.prose tr:nth-child(even) td { background: #fafafa; }
-			.prose img { border-radius: 8px; margin: 1.5em 0; }
-			.prose hr { border: none; border-top: 1px solid #e5e7eb; margin: 3em 0; }
-			.last-updated {
-				font-style: italic;
-				font-size: 0.85em;
-				color: rgb(var(--gray));
-				margin-top: 0.3em;
-			}
-			@media (max-width: 720px) {
-				.post-title { font-size: 1.8em; }
-				.prose { font-size: 1.05em; padding: 0 1em 3em; }
-				.post-header { padding: 1.5em 1em 0; }
-				.post-hero img { height: 240px; }
-			}
-		</style>
-	</head>
-	<body>
-		<Header />
-		<main>
-			{heroImage && (
-				<div class="post-hero">
-					<Image width={1200} height={480} src={heroImage} alt="" />
-				</div>
-			)}
-			<div class="post-header">
-				{tags.length > 0 && (
-					<div class="post-tags">
-						{tags.map(tag => <a href={`/blog/?tag=${tag}`}>{tag}</a>)}
-					</div>
-				)}
-				<h1 class="post-title">{title}</h1>
-				<p class="post-description">{description}</p>
-				<div class="post-meta">
-					<div class="author-avatar">JN</div>
-					<div class="meta-text">
-						<span class="author-name">Jagadeesh Nagella</span>
-						<div class="meta-line">
-							<FormattedDate date={pubDate} />
-							{updatedDate && (
-								<>
-									<span class="meta-sep">·</span>
-									<span class="last-updated">Updated <FormattedDate date={updatedDate} /></span>
-								</>
-							)}
-						</div>
-					</div>
-				</div>
-			</div>
-			<article class="prose">
-				<slot />
-			</article>
-		</main>
-		<Footer />
-	</body>
+  <head>
+    <BaseHead title={title} description={description} />
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      "headline": title,
+      "description": description,
+      "datePublished": pubDate.toISOString(),
+      ...(updatedDate ? { "dateModified": updatedDate.toISOString() } : {}),
+      "author": { "@type": "Person", "name": "Jagadeesh Nagella", "url": new URL("/about/", Astro.site).toString() },
+      "publisher": { "@type": "Organization", "name": "Jagadeesh Nagella", "url": new URL("/", Astro.site).toString() },
+      "url": Astro.url.toString(),
+      "mainEntityOfPage": { "@type": "WebPage", "@id": Astro.url.toString() }
+    })} />
+  </head>
+  <body>
+    <Header />
+    <main class="post-main">
+      <header class="post-head">
+        {tags.length > 0 && (
+          <div class="tags">
+            {tags.map(tag => <a href={`/blog/?tag=${encodeURIComponent(tag)}`}>#{tag}</a>)}
+          </div>
+        )}
+        <h1 class="post-title reveal">{title}</h1>
+        <p class="deck reveal d1">{description}</p>
+
+        <div class="meta reveal d2">
+          <AuthorChip variant="compact" />
+          <div class="meta-right">
+            <FormattedDate date={pubDate} />
+            {readingTime > 0 && <>
+              <span class="dot">·</span>
+              <span>{readingTime} min read</span>
+            </>}
+            {updatedDate && <>
+              <span class="dot">·</span>
+              <span class="upd">updated <FormattedDate date={updatedDate} /></span>
+            </>}
+          </div>
+        </div>
+      </header>
+
+      {heroImage && (
+        <figure class="hero reveal d3">
+          <Image width={1600} height={900} src={heroImage} alt="" />
+          <span class="corner tl"></span>
+          <span class="corner tr"></span>
+          <span class="corner bl"></span>
+          <span class="corner br"></span>
+        </figure>
+      )}
+
+      <div class="layout">
+        <aside class="toc-rail">
+          <TableOfContents headings={headings} />
+        </aside>
+        <article class="prose">
+          <slot />
+          <SquiggleRule />
+          <AuthorChip variant="full">
+            <p>I write benchmarks and field notes from the data side of AI — platforms, pipelines, and the trust layer between agents and production data. New post every two weeks.</p>
+            <div class="chip-links">
+              <a href="/rss.xml">Subscribe via RSS</a>
+              <a href="https://github.com/JagadeeshNagella" target="_blank" rel="noopener">GitHub</a>
+              <a href="https://www.linkedin.com/in/jagadeeshnagella" target="_blank" rel="noopener">LinkedIn</a>
+            </div>
+          </AuthorChip>
+        </article>
+      </div>
+    </main>
+    <Footer />
+
+    <style>
+      .post-main {
+        max-width: 72rem;
+        padding-top: clamp(1.5rem, 3vw, 2.5rem);
+      }
+      .post-head {
+        max-width: var(--measure);
+        margin: 0 auto 2rem;
+      }
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.9rem;
+        margin-bottom: 1rem;
+        font-family: var(--f-mono);
+        font-size: 0.78rem;
+        letter-spacing: 0.04em;
+      }
+      .tags a { color: var(--accent-ink); background: none; }
+      .tags a:hover { text-decoration: underline wavy; text-underline-offset: 3px; }
+      .post-title {
+        font-family: var(--f-display);
+        font-size: var(--step-4);
+        font-weight: 700;
+        line-height: 1.02;
+        letter-spacing: -0.02em;
+        margin: 0.3rem 0 0.8rem;
+        font-variation-settings: "SOFT" 30, "WONK" 1;
+        color: var(--ink);
+      }
+      .deck {
+        font-family: var(--f-display);
+        font-weight: 400;
+        font-style: italic;
+        font-size: var(--step-1);
+        line-height: 1.35;
+        color: var(--ink-soft);
+        margin: 0 0 1.8rem;
+        font-variation-settings: "SOFT" 80, "WONK" 0;
+        max-width: 55ch;
+      }
+      .meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1rem 0 1.2rem;
+        border-top: 2px solid var(--ink);
+        border-bottom: 1px dashed var(--rule);
+      }
+      .meta-right {
+        font-family: var(--f-mono);
+        font-size: 0.78rem;
+        color: var(--ink-mute);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+      .meta-right .dot { opacity: 0.6; }
+      .meta-right .upd { color: var(--sage); }
+
+      .hero {
+        margin: 0 auto 3rem;
+        position: relative;
+        max-width: 72rem;
+      }
+      .hero img {
+        width: 100%;
+        height: auto;
+        display: block;
+        border-radius: 8px;
+        box-shadow: var(--shadow-paper);
+        border: 1px solid var(--rule);
+      }
+      .corner { position: absolute; width: 16px; height: 16px; border: 2px solid var(--accent); background: var(--paper); }
+      .corner.tl { top: -5px; left: -5px; border-right: 0; border-bottom: 0; transform: rotate(-4deg); }
+      .corner.tr { top: -5px; right: -5px; border-left: 0; border-bottom: 0; transform: rotate(3deg); }
+      .corner.bl { bottom: -5px; left: -5px; border-right: 0; border-top: 0; transform: rotate(5deg); }
+      .corner.br { bottom: -5px; right: -5px; border-left: 0; border-top: 0; transform: rotate(-3deg); }
+
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, var(--measure)) 16rem;
+        gap: 4rem;
+        max-width: 72rem;
+        margin: 0 auto;
+        align-items: start;
+      }
+      .toc-rail { position: relative; padding-top: 0.6rem; }
+      @media (max-width: 960px) {
+        .layout { grid-template-columns: 1fr; gap: 2rem; }
+        .toc-rail { display: none; }
+      }
+
+      .prose {
+        font-family: var(--f-body);
+        font-size: var(--step-0);
+        line-height: 1.75;
+        color: var(--ink);
+        max-width: var(--measure);
+      }
+      .prose :global(h2) {
+        font-family: var(--f-display);
+        font-size: var(--step-2);
+        margin: 2.4em 0 0.5em;
+        letter-spacing: -0.015em;
+        font-variation-settings: "SOFT" 50, "WONK" 1;
+        position: relative;
+        padding-top: 0.6rem;
+      }
+      .prose :global(h2::before) {
+        content: "";
+        position: absolute;
+        top: 0; left: 0;
+        width: 48px; height: 6px;
+        background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 6'><path d='M2 3 Q 8 1, 14 3 T 26 3 T 38 3 T 46 3' stroke='%23ea580c' stroke-width='1.5' fill='none' stroke-linecap='round'/></svg>") center/48px 6px no-repeat;
+      }
+      .prose :global(h3) {
+        font-family: var(--f-display);
+        font-size: var(--step-1);
+        margin: 1.8em 0 0.4em;
+        color: var(--ink-soft);
+      }
+      .prose :global(p) { margin: 0 0 1.25em; }
+      .prose :global(a) {
+        color: var(--ink);
+        background-image: linear-gradient(transparent 62%, var(--accent-wash) 62%, var(--accent-wash) 92%, transparent 92%);
+      }
+      .prose :global(a:hover) { color: var(--accent-ink); }
+      .prose :global(ul), .prose :global(ol) { padding-left: 1.4em; margin: 0 0 1.25em; }
+      .prose :global(li) { margin-bottom: 0.4em; }
+      .prose :global(blockquote) {
+        position: relative;
+        margin: 2em 0;
+        padding: 0.3em 0 0.3em 1.4em;
+        border-left: 4px solid var(--accent);
+        font-family: var(--f-display);
+        font-style: italic;
+        font-weight: 400;
+        font-size: var(--step-1);
+        line-height: 1.4;
+        color: var(--ink);
+        font-variation-settings: "SOFT" 60, "WONK" 0;
+      }
+      .prose :global(blockquote::before) {
+        content: "";
+        position: absolute;
+        left: -8px; top: -14px;
+        width: 22px; height: 18px;
+        background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 18'><path d='M4 2 C 1 6 1 12 4 16 L 8 16 C 6 12 7 8 11 4 Z M14 2 C 11 6 11 12 14 16 L 18 16 C 16 12 17 8 21 4 Z' fill='%23ea580c' opacity='0.85'/></svg>") var(--paper) center/22px 18px no-repeat;
+        padding: 0 2px;
+      }
+      .prose :global(hr) {
+        border: 0;
+        height: 14px;
+        margin: 2.4rem 0;
+        background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14'><path d='M2 7 Q 12 1, 22 7 T 42 7 T 62 7 T 82 7 T 102 7 T 122 7 T 142 7 T 162 7 T 182 7 T 198 7' stroke='%23ea580c' stroke-width='1.6' fill='none' stroke-linecap='round'/></svg>") center/200px 14px repeat-x;
+      }
+      .prose :global(pre) { margin: 1.8em 0; }
+      .prose :global(img) {
+        border-radius: 6px;
+        box-shadow: var(--shadow-paper);
+        border: 1px solid var(--rule);
+        margin: 1.5em 0;
+      }
+      .prose :global(h2), .prose :global(h3) { scroll-margin-top: 5rem; }
+
+      .chip-links {
+        display: flex;
+        gap: 1rem;
+        margin-top: 0.6rem;
+        font-family: var(--f-mono);
+        font-size: 0.78rem;
+      }
+      .chip-links a { color: var(--accent-ink); background: none; }
+      .chip-links a:hover { text-decoration: underline wavy; text-underline-offset: 3px; }
+
+      @media (max-width: 640px) {
+        .meta { flex-direction: column; align-items: flex-start; gap: 0.6rem; }
+        .meta-right { justify-content: flex-start; }
+      }
+    </style>
+  </body>
 </html>
