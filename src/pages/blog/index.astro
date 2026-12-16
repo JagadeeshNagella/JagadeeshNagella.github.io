@@ -18,6 +18,7 @@ const posts = tagFilter
 	: allPosts;
 
 const allTags = [...new Set(allPosts.flatMap((p) => p.data.tags ?? []))].sort();
+const totalCount = allPosts.length;
 ---
 
 <!doctype html>
@@ -29,9 +30,12 @@ const allTags = [...new Set(allPosts.flatMap((p) => p.data.tags ?? []))].sort();
 		<Header />
 		<main>
 			<header class="idx-head">
-				<div class="eyebrow">The archive</div>
-				<h1>Writing</h1>
-				<p>Field notes from the data side of AI — benchmarks, failure cases, and working code.</p>
+				<div class="meta-rail">
+					<span class="eyebrow"><span class="dot"></span>The archive</span>
+					<span class="count">{totalCount} piece{totalCount === 1 ? '' : 's'}</span>
+				</div>
+				<h1>Writing.</h1>
+				<p>Benchmarks, failure cases, and working code from the data side of AI.</p>
 			</header>
 
 			{allTags.length > 0 && (
@@ -47,26 +51,29 @@ const allTags = [...new Set(allPosts.flatMap((p) => p.data.tags ?? []))].sort();
 
 			{posts.length > 0 ? (
 				<ul class="post-list">
-					{posts.map(post => (
+					{posts.map((post, i) => (
 						<li>
-							<a class="post-card" href={`/blog/${post.id}/`}>
-								<div class="card-meta">
-									<FormattedDate date={post.data.pubDate} />
-									{post.data.tags && post.data.tags.length > 0 && (
-										<span class="mini-tags">
-											{post.data.tags.slice(0, 3).map(t => <span>#{t}</span>)}
-										</span>
-									)}
+							<a class="post-row" href={`/blog/${post.id}/`}>
+								<span class="row-n">{String(totalCount - allPosts.indexOf(post)).padStart(2, '0')}</span>
+								<div class="row-body">
+									<h2>{post.data.title}</h2>
+									<p>{post.data.description}</p>
+									<div class="row-meta">
+										<FormattedDate date={post.data.pubDate} />
+										{post.data.tags && post.data.tags.length > 0 && (
+											<span class="row-tags">
+												{post.data.tags.slice(0, 3).map(t => <span>#{t}</span>)}
+											</span>
+										)}
+									</div>
 								</div>
-								<h2>{post.data.title}</h2>
-								<p>{post.data.description}</p>
-								<span class="read">Read <span class="arrow">→</span></span>
+								<span class="row-arr" aria-hidden="true">→</span>
 							</a>
 						</li>
 					))}
 				</ul>
 			) : (
-				<p class="empty">{tagFilter ? `No posts tagged "${tagFilter}".` : 'No posts yet.'}</p>
+				<p class="empty">{tagFilter ? `Nothing tagged "${tagFilter}" yet.` : 'Nothing yet.'}</p>
 			)}
 		</main>
 		<Footer />
@@ -75,30 +82,47 @@ const allTags = [...new Set(allPosts.flatMap((p) => p.data.tags ?? []))].sort();
 			main {
 				max-width: var(--shell);
 				margin: 0 auto;
-				padding: clamp(3rem, 6vw, 4.5rem) clamp(1rem, 4vw, 2rem) 2rem;
+				padding: clamp(3rem, 6vw, 5rem) clamp(1rem, 4vw, 2rem) 2rem;
 			}
-			.idx-head { max-width: 42em; margin-bottom: 2rem; }
+			.idx-head { max-width: 46rem; margin-bottom: 2rem; }
+			.meta-rail {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				gap: 1rem;
+				margin-bottom: 1rem;
+				font-family: var(--f-ui);
+				font-size: 0.72rem;
+				color: var(--ink-mute);
+				letter-spacing: 0.12em;
+				text-transform: uppercase;
+			}
+			.count { color: var(--ink-mute); }
 			.idx-head h1 {
 				font-family: var(--f-display);
-				font-size: var(--step-3);
-				font-weight: 400;
-				letter-spacing: -0.02em;
-				margin: 0.3em 0 0.4em;
+				font-size: var(--step-4);
+				font-weight: 600;
+				letter-spacing: -0.03em;
+				line-height: 0.98;
+				margin: 0 0 0.4em;
 			}
 			.idx-head p {
 				font-family: var(--f-display);
 				font-style: italic;
+				font-weight: 400;
 				font-size: var(--step-1);
 				color: var(--ink-soft);
 				margin: 0;
+				max-width: 42ch;
 			}
+
 			.tag-filter {
 				display: flex;
 				flex-wrap: wrap;
 				gap: 0.4rem;
 				margin: 0 0 2.5rem;
 				font-family: var(--f-ui);
-				font-size: 0.78rem;
+				font-size: 0.76rem;
 			}
 			.pill {
 				padding: 0.35rem 0.8rem;
@@ -107,65 +131,81 @@ const allTags = [...new Set(allPosts.flatMap((p) => p.data.tags ?? []))].sort();
 				color: var(--ink-soft);
 				background: var(--paper);
 				text-decoration: none;
-				transition: border-color 0.15s, color 0.15s;
+				transition: border-color 0.15s, color 0.15s, background 0.15s;
 			}
-			.pill:hover { border-color: var(--accent); color: var(--accent); }
+			.pill:hover { border-color: var(--accent); color: var(--accent-ink); }
 			.pill.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 
-			.post-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); }
-			.post-card {
-				display: flex;
-				flex-direction: column;
-				gap: 0.7rem;
-				padding: 1.6rem 1.6rem 1.4rem;
-				background: var(--paper-2);
-				border: 1px solid var(--rule);
-				border-radius: 10px;
+			.post-list { list-style: none; padding: 0; margin: 0; }
+			.post-list li { border-top: 1px solid var(--rule); }
+			.post-list li:last-child { border-bottom: 1px solid var(--rule); }
+			.post-row {
+				display: grid;
+				grid-template-columns: 3rem 1fr auto;
+				gap: 1.4rem;
+				padding: 1.6rem 0.4rem 1.6rem 0;
 				color: var(--ink);
 				text-decoration: none;
-				transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
-				height: 100%;
+				transition: color 0.15s, padding 0.15s, background 0.2s;
+				align-items: baseline;
 			}
-			.post-card:hover { border-color: var(--ink); transform: translateY(-2px); box-shadow: var(--shadow-soft); }
-			.card-meta {
+			.post-row:hover {
+				background: color-mix(in srgb, var(--accent-wash) 60%, transparent);
+				padding-left: 0.6rem;
+			}
+			.row-n {
+				font-family: var(--f-ui);
+				font-size: 0.78rem;
+				color: var(--ink-mute);
+				letter-spacing: 0.08em;
+				align-self: flex-start;
+				padding-top: 0.25rem;
+			}
+			.post-row:hover .row-n { color: var(--accent); }
+			.row-body { min-width: 0; }
+			.row-body h2 {
+				font-family: var(--f-display);
+				font-size: var(--step-2);
+				font-weight: 500;
+				letter-spacing: -0.015em;
+				line-height: 1.1;
+				margin: 0 0 0.35em;
+				color: var(--ink);
+			}
+			.post-row:hover h2 { color: var(--accent-ink); }
+			.row-body p {
+				font-size: 0.98rem;
+				color: var(--ink-soft);
+				line-height: 1.5;
+				margin: 0 0 0.6em;
+				max-width: 60ch;
+			}
+			.row-meta {
 				display: flex;
-				justify-content: space-between;
 				align-items: center;
-				gap: 0.8rem;
+				gap: 1rem;
 				font-family: var(--f-ui);
 				font-size: 0.72rem;
 				color: var(--ink-mute);
 				letter-spacing: 0.02em;
 			}
-			.mini-tags { display: inline-flex; gap: 0.5rem; color: var(--accent); }
-			.post-card h2 {
-				font-family: var(--f-display);
-				font-size: var(--step-2);
-				font-weight: 400;
-				line-height: 1.1;
-				letter-spacing: -0.015em;
-				margin: 0;
-			}
-			.post-card p {
-				color: var(--ink-soft);
-				font-size: 0.96rem;
-				line-height: 1.55;
-				margin: 0;
-				display: -webkit-box;
-				-webkit-line-clamp: 3;
-				-webkit-box-orient: vertical;
-				overflow: hidden;
-			}
-			.read {
-				margin-top: auto;
-				padding-top: 0.5rem;
+			.row-tags { display: inline-flex; gap: 0.6rem; color: var(--accent); }
+			.row-arr {
 				font-family: var(--f-ui);
-				font-size: 0.78rem;
 				color: var(--accent);
+				opacity: 0.4;
+				font-size: 1.2rem;
+				align-self: center;
+				transition: opacity 0.15s, transform 0.2s;
 			}
-			.read .arrow { display: inline-block; transition: transform 0.2s; }
-			.post-card:hover .read .arrow { transform: translateX(4px); }
+			.post-row:hover .row-arr { opacity: 1; transform: translateX(4px); }
 			.empty { color: var(--ink-mute); font-style: italic; padding: 2rem 0; }
+
+			@media (max-width: 640px) {
+				.post-row { grid-template-columns: 2.4rem 1fr; }
+				.row-arr { display: none; }
+				.row-body h2 { font-size: var(--step-1); }
+			}
 		</style>
 	</body>
 </html>

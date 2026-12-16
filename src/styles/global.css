@@ -1,54 +1,65 @@
 /*
-  Editorial Letter — cream paper, bordeaux accent, Instrument Serif.
-  Inspired by long-form editorial pages (Maggie Appleton, Paul Graham updated).
+  Riso Dossier — print-poster aesthetic.
+  Cream paper, true-black ink, risograph orange accent, cobalt blue secondary,
+  subtle paper grain. Not a Google Fonts default anywhere.
 */
 
 :root {
-  --paper: #f6f2e9;
-  --paper-2: #eee8d8;
-  --ink: #111111;
-  --ink-soft: #2a2924;
-  --ink-mute: #6b655a;
-  --rule: #d9d1be;
+  /* Palette */
+  --paper: #efeae0;
+  --paper-2: #e6dfd0;
+  --card:  #f6f1e5;
+  --ink:   #101016;
+  --ink-soft: #2a2a33;
+  --ink-mute: #6a6660;
+  --rule:  #d4ccb9;
 
-  --accent: #8b2635;         /* bordeaux */
-  --accent-ink: #671a26;
-  --accent-wash: #fef3c7;    /* warm yellow highlight */
+  --accent:      #ff5e3a;   /* riso orange */
+  --accent-ink:  #c73410;
+  --accent-wash: #ffe2d6;
+
+  --cobalt:      #2b3bc9;   /* riso blue */
+  --cobalt-wash: #e4e7fb;
 
   --sage: #4b6b53;
-  --sage-wash: #e7ede0;
 
-  --f-display: "Instrument Serif", "Playfair Display", Georgia, serif;
-  --f-body: "Source Serif 4", "Source Serif Pro", Charter, Georgia, serif;
-  --f-ui: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+  /* Typography — Fontshare, distinctive, not Google-common */
+  --f-display: "Boska", "Canela", "PP Editorial", Georgia, serif;
+  --f-body:    "Satoshi", "Inter Tight", system-ui, sans-serif;
+  --f-ui:      "Supply Mono", "JetBrains Mono", ui-monospace, monospace;
 
+  --step--2: clamp(0.72rem, 0.68rem + 0.15vw, 0.78rem);
   --step--1: clamp(0.82rem, 0.78rem + 0.2vw, 0.9rem);
-  --step-0:  clamp(1.04rem, 0.98rem + 0.3vw, 1.14rem);
-  --step-1:  clamp(1.22rem, 1.1rem + 0.6vw, 1.45rem);
+  --step-0:  clamp(1.02rem, 0.96rem + 0.3vw, 1.12rem);
+  --step-1:  clamp(1.2rem, 1.08rem + 0.6vw, 1.42rem);
   --step-2:  clamp(1.55rem, 1.3rem + 1.1vw, 2rem);
-  --step-3:  clamp(2.05rem, 1.65rem + 2vw, 3.1rem);
-  --step-4:  clamp(2.6rem, 2rem + 3.2vw, 4.4rem);
+  --step-3:  clamp(2.05rem, 1.65rem + 2vw, 3.15rem);
+  --step-4:  clamp(2.8rem, 2.1rem + 3.4vw, 4.8rem);
+  --step-5:  clamp(3.4rem, 2.4rem + 4.5vw, 6.2rem);
 
-  --measure: 65ch;
+  --measure: 64ch;
   --rail: 15rem;
   --shell: 76rem;
 
-  --shadow-soft: 0 1px 0 rgba(0,0,0,0.04), 0 18px 48px -32px rgba(17,17,17,0.22);
+  --shadow-soft: 0 1px 0 rgba(0,0,0,0.04), 0 18px 48px -32px rgba(16,16,22,0.28);
+  --ring-offset: 2px;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #0f0e0c;
-    --paper-2: #16140f;
-    --ink: #f2ede1;
-    --ink-soft: #ddd5c2;
-    --ink-mute: #9a907b;
-    --rule: #2a251c;
-    --accent: #e2958f;
-    --accent-ink: #f0b8b4;
-    --accent-wash: #2d2416;
-    --sage: #9bb6a4;
-    --sage-wash: #1a221c;
+    --paper: #0c0c10;
+    --paper-2: #14141a;
+    --card:  #15151c;
+    --ink:   #efe9d9;
+    --ink-soft: #d6d1be;
+    --ink-mute: #938d7d;
+    --rule:  #26262f;
+    --accent: #ff7a5a;
+    --accent-ink: #ffb097;
+    --accent-wash: #2a1a12;
+    --cobalt: #8f99ff;
+    --cobalt-wash: #171a30;
+    --sage: #9ab49f;
   }
 }
 
@@ -66,60 +77,77 @@ body {
   background: var(--paper);
   font-family: var(--f-body);
   font-size: var(--step-0);
-  line-height: 1.68;
-  font-feature-settings: "ss01", "ss02", "liga", "kern";
-  text-rendering: optimizeLegibility;
+  line-height: 1.6;
+  font-feature-settings: "ss01", "ss02", "ss03", "kern";
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  position: relative;
 }
 
-::selection { background: var(--ink); color: var(--paper); }
+/* Riso grain overlay — subtle, GPU-cheap */
+body::before {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  opacity: 0.12;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.05 0 0 0 0 0.05 0 0 0 0 0.05 0 0 0 0.9 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  background-size: 200px 200px;
+}
+@media (prefers-color-scheme: dark) {
+  body::before { mix-blend-mode: screen; opacity: 0.08; }
+}
+
+::selection { background: var(--accent); color: var(--paper); }
 
 a {
   color: var(--ink);
   text-decoration: underline;
   text-decoration-color: var(--rule);
-  text-decoration-thickness: 1px;
+  text-decoration-thickness: 1.2px;
   text-underline-offset: 3px;
   transition: text-decoration-color 0.15s, color 0.15s;
 }
-a:hover { color: var(--accent); text-decoration-color: var(--accent); }
+a:hover { color: var(--accent-ink); text-decoration-color: var(--accent); }
 
 h1, h2, h3, h4, h5 {
   font-family: var(--f-display);
-  font-weight: 400;
+  font-weight: 500;
   color: var(--ink);
-  line-height: 1.06;
-  letter-spacing: -0.015em;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
   margin: 0 0 0.6em;
 }
-h1 { font-size: var(--step-4); }
+h1 { font-size: var(--step-4); font-weight: 600; }
 h2 { font-size: var(--step-2); }
 h3 { font-size: var(--step-1); font-style: italic; color: var(--ink-soft); }
 
 p { margin: 0 0 1.1em; }
-strong, b { font-weight: 600; color: var(--ink); }
+strong, b { font-weight: 700; color: var(--ink); }
 em { font-style: italic; }
 
 code {
   font-family: var(--f-ui);
-  font-size: 0.88em;
+  font-size: 0.86em;
   background: var(--paper-2);
   color: var(--accent-ink);
-  padding: 0.1em 0.4em;
-  border-radius: 3px;
+  padding: 0.1em 0.42em;
   border: 1px solid var(--rule);
+  border-radius: 3px;
 }
 pre {
   font-family: var(--f-ui);
-  font-size: 0.9em;
+  font-size: 0.88em;
   line-height: 1.6;
-  background: #111;
-  color: #e9e3cf;
+  background: #0d0d11;
+  color: #ece6d3;
   padding: 1.1rem 1.3rem;
   border-radius: 6px;
   overflow-x: auto;
   margin: 1.8em 0;
-  border: 1px solid #0a0a0a;
+  border: 1px solid #000;
 }
 pre > code { background: transparent; border: 0; color: inherit; padding: 0; font-size: 1em; }
 
@@ -131,10 +159,11 @@ blockquote {
   padding: 0 0 0 1.4rem;
   border-left: 3px solid var(--accent);
   font-family: var(--f-display);
+  font-style: italic;
+  font-weight: 400;
   font-size: var(--step-1);
   line-height: 1.35;
   color: var(--ink);
-  font-style: italic;
 }
 
 hr {
@@ -142,37 +171,48 @@ hr {
   height: 1px;
   background: var(--rule);
   margin: 3rem auto;
-  max-width: 6rem;
+  max-width: 5rem;
 }
 
 table {
   width: 100%;
   border-collapse: collapse;
   font-family: var(--f-ui);
-  font-size: 0.88em;
+  font-size: 0.86em;
   margin: 1.6em 0;
 }
 th, td { padding: 0.6em 0.8em; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
 th {
-  font-family: var(--f-ui);
   font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-size: 0.72em;
+  letter-spacing: 0.1em;
+  font-size: 0.68em;
   color: var(--ink-mute);
   border-bottom: 1.5px solid var(--ink);
 }
 
 .eyebrow {
   font-family: var(--f-ui);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   text-transform: uppercase;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.26em;
   color: var(--ink-mute);
+}
+.eyebrow .dot {
+  display: inline-block;
+  width: 0.4rem; height: 0.4rem;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-right: 0.5rem;
+  transform: translateY(-1px);
 }
 
 .hl {
   background: linear-gradient(transparent 60%, var(--accent-wash) 60%, var(--accent-wash) 94%, transparent 94%);
+  padding: 0 0.08em;
+}
+.hl-blue {
+  background: linear-gradient(transparent 60%, var(--cobalt-wash) 60%, var(--cobalt-wash) 94%, transparent 94%);
   padding: 0 0.08em;
 }
 
@@ -191,4 +231,4 @@ th {
   @keyframes rise { to { opacity: 1; transform: none; } }
 }
 
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: var(--ring-offset); border-radius: 2px; }

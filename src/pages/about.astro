@@ -17,9 +17,9 @@ import AuthorChip from '../components/AuthorChip.astro';
 		<Header />
 		<main>
 			<section class="hd">
-				<div class="eyebrow">About</div>
-				<h1>Jagadeesh Nagella</h1>
-				<p class="role">Data infrastructure · AI systems · Distributed architecture</p>
+				<div class="eyebrow"><span class="dot"></span>About</div>
+				<h1>I build the systems <span class="italic">data actually runs on.</span></h1>
+				<p class="role">Staff data engineer. 17 years. Hadoop → Spark → Kafka → the lakehouse → now AI agents touching production data.</p>
 				<AuthorChip variant="compact" />
 			</section>
 
@@ -27,32 +27,31 @@ import AuthorChip from '../components/AuthorChip.astro';
 
 			<section class="body-copy">
 				<p>
-					17 years building the systems that data runs on — Hadoop, Spark, Kafka,
-					the lakehouse, and now AI agents querying production data in real time.
-					The hardest problems in AI aren't in the models. They're in the data:
-					quality, governance, latency, trust.
+					The hardest problems in AI are not in the models. They sit one layer down:
+					data quality, governance, latency, and the question of whether an autonomous
+					agent should be allowed to touch a production table at all.
 				</p>
 
-				<h2>What I build</h2>
+				<h2>What I work on</h2>
 				<p>
-					Low-latency pipelines. High-availability lakehouses. Semantic layers
-					that give LLMs a governed contract with production data instead of
-					a prompt and a prayer. Architecture that holds under real load.
+					Low-latency pipelines. Highly available lakehouses. Semantic layers
+					that give LLMs a governed contract with production data instead of a
+					prompt and a prayer. Architecture that holds under real load.
 				</p>
 				<p>
-					Right now that means agentic systems: the trust layer between
+					Right now that means agentic systems — the trust layer between
 					autonomous agents and the data they query. Semantic views as
 					governed contracts. MCP servers that expose capabilities safely.
-					Eval harnesses that catch failures before production.
+					Eval harnesses that catch failures before they ship.
 				</p>
 
 				<h2>Focus areas</h2>
 				<ul>
-					<li><strong>Semantic layer for agents</strong> — certified metric views, governed contracts, no hallucinated numbers.</li>
-					<li><strong>Multi-agent A2A + MCP</strong> — orchestration, enterprise MCP servers, safe tool access.</li>
-					<li><strong>Agentic data engineering</strong> — pipelines that reason about schema drift, self-heal, escalate.</li>
-					<li><strong>Open lakehouse</strong> — Iceberg, Delta, catalog interoperability, time-travel at scale.</li>
-					<li><strong>Trust &amp; security</strong> — SQL injection in agent tools, audit trails, trust boundaries.</li>
+					<li><strong>Semantic layer for agents.</strong> Certified metric views and governed contracts, so an LLM cannot invent a number.</li>
+					<li><strong>Multi-agent A2A + MCP.</strong> Orchestration, enterprise MCP servers, safe tool access boundaries.</li>
+					<li><strong>Agentic data engineering.</strong> Pipelines that notice schema drift, self-heal, and know when to escalate.</li>
+					<li><strong>Open lakehouse.</strong> Iceberg, Delta, catalog interoperability, time-travel at scale.</li>
+					<li><strong>Trust &amp; security.</strong> SQL injection in agent tools, audit trails, autonomy boundaries.</li>
 				</ul>
 
 				<h2>Stack</h2>
@@ -63,10 +62,10 @@ import AuthorChip from '../components/AuthorChip.astro';
 
 				<h2>How I write</h2>
 				<p>
-					Every post is built around a benchmark, a failure case, or a reproducible result.
-					When there's code, it ships with a <code>make demo</code>, tests in CI, and a
-					<code>docs/lessons.md</code> that says what surprised me. When there isn't,
-					the numbers do the same job.
+					Each piece starts from a benchmark, a failure case, or a result I could reproduce.
+					When there is code, it ships with a <code>make demo</code>, tests in CI, and a
+					<code>docs/lessons.md</code> that says what surprised me. When there is not,
+					the numbers are the point.
 				</p>
 			</section>
 
@@ -75,6 +74,7 @@ import AuthorChip from '../components/AuthorChip.astro';
 			<section class="links">
 				<a href="https://github.com/JagadeeshNagella" target="_blank" rel="noopener">GitHub ↗</a>
 				<a href="https://www.linkedin.com/in/jagadeeshnagella" target="_blank" rel="noopener">LinkedIn ↗</a>
+				<a href="https://dev.to/jagadeeshnagella" target="_blank" rel="noopener">dev.to ↗</a>
 				<a href="/rss.xml">RSS</a>
 			</section>
 		</main>
@@ -86,46 +86,55 @@ import AuthorChip from '../components/AuthorChip.astro';
 				margin: 0 auto;
 				padding: clamp(3rem, 6vw, 4.5rem) clamp(1rem, 4vw, 2rem) 2rem;
 			}
+			.hd .eyebrow { display: inline-flex; align-items: center; }
 			.hd h1 {
 				font-family: var(--f-display);
 				font-size: var(--step-3);
-				font-weight: 400;
+				font-weight: 600;
 				letter-spacing: -0.02em;
-				margin: 0.3rem 0 0.4rem;
+				line-height: 1.05;
+				margin: 0.5rem 0 0.4rem;
 			}
+			.hd h1 .italic { font-style: italic; font-weight: 500; color: var(--ink-soft); }
 			.hd .role {
-				font-family: var(--f-ui);
-				font-size: 0.82rem;
-				color: var(--ink-mute);
-				letter-spacing: 0.02em;
+				font-family: var(--f-body);
+				font-size: 0.98rem;
+				color: var(--ink-soft);
+				line-height: 1.5;
 				margin: 0 0 1.4rem;
+				max-width: 42ch;
 			}
 			.body-copy {
 				font-family: var(--f-body);
 				font-size: var(--step-0);
-				line-height: 1.75;
+				line-height: 1.72;
+				color: var(--ink-soft);
 			}
 			.body-copy h2 {
 				font-family: var(--f-display);
 				font-size: var(--step-2);
-				font-weight: 400;
+				font-weight: 600;
+				color: var(--ink);
 				margin: 2em 0 0.4em;
 				letter-spacing: -0.015em;
 			}
 			.body-copy p { margin: 0 0 1.15em; }
-			.body-copy ul { padding-left: 1.2em; margin: 0 0 1.2em; }
+			.body-copy ul { padding-left: 1.3em; margin: 0 0 1.2em; }
 			.body-copy li { margin-bottom: 0.5em; line-height: 1.6; }
+			.body-copy li::marker { color: var(--accent); }
+			.body-copy strong { color: var(--ink); }
 			.stack {
 				font-family: var(--f-ui);
 				font-size: 0.86rem;
 				line-height: 1.9;
 				color: var(--ink-soft);
 				background: var(--paper-2);
-				border-left: 3px solid var(--sage);
-				padding: 0.8rem 1rem;
+				border-left: 3px solid var(--cobalt);
+				padding: 0.9rem 1.1rem;
 			}
 			.links {
 				display: flex;
+				flex-wrap: wrap;
 				gap: 1.4rem;
 				font-family: var(--f-ui);
 				font-size: 0.86rem;

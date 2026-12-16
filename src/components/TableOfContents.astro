@@ -6,10 +6,15 @@ const items = headings.filter(h => h.depth === 2 || h.depth === 3);
 ---
 {items.length > 2 && (
   <nav class="toc" aria-label="Table of contents">
-    <div class="toc-label">On this page</div>
+    <div class="toc-label"><span class="dot"></span>On this page</div>
     <ol>
-      {items.map(h => (
-        <li class={`d${h.depth}`}><a href={`#${h.slug}`} data-slug={h.slug}>{h.text}</a></li>
+      {items.map((h, i) => (
+        <li class={`d${h.depth}`}>
+          <a href={`#${h.slug}`} data-slug={h.slug}>
+            <span class="n">{String(i + 1).padStart(2, '0')}</span>
+            <span class="t">{h.text}</span>
+          </a>
+        </li>
       ))}
     </ol>
   </nav>
@@ -19,37 +24,48 @@ const items = headings.filter(h => h.depth === 2 || h.depth === 3);
     position: sticky;
     top: 5rem;
     font-family: var(--f-ui);
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     line-height: 1.5;
-    padding-left: 1.2rem;
+    padding-left: 1rem;
     border-left: 1px solid var(--rule);
     max-height: calc(100vh - 7rem);
     overflow: auto;
   }
   .toc-label {
-    font-size: 0.68rem;
-    letter-spacing: 0.22em;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.66rem;
+    letter-spacing: 0.26em;
     text-transform: uppercase;
     color: var(--ink-mute);
-    margin-bottom: 0.9rem;
+    margin-bottom: 1rem;
   }
-  .toc ol { list-style: none; margin: 0; padding: 0; counter-reset: toc; }
-  .toc li { margin: 0.4rem 0; counter-increment: toc; }
+  .toc-label .dot {
+    width: 0.4rem; height: 0.4rem;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .toc ol { list-style: none; margin: 0; padding: 0; }
+  .toc li { margin: 0.45rem 0; }
   .toc li.d3 { padding-left: 1rem; }
   .toc a {
+    display: grid;
+    grid-template-columns: 1.8rem 1fr;
+    gap: 0.4rem;
+    align-items: baseline;
     color: var(--ink-soft);
     text-decoration: none;
-    display: block;
-    padding-left: 0.6rem;
-    margin-left: -0.6rem;
+    padding-left: 0.55rem;
+    margin-left: -0.55rem;
     border-left: 2px solid transparent;
     transition: color 0.15s, border-color 0.15s;
   }
-  .toc a:hover { color: var(--accent); }
-  .toc a.active {
-    color: var(--ink);
-    border-left-color: var(--accent);
-  }
+  .toc a .n { color: var(--ink-mute); font-size: 0.66rem; letter-spacing: 0.1em; }
+  .toc a:hover { color: var(--accent-ink); }
+  .toc a:hover .n { color: var(--accent); }
+  .toc a.active { color: var(--ink); border-left-color: var(--accent); }
+  .toc a.active .n { color: var(--accent); }
 </style>
 <script>
   const links = document.querySelectorAll<HTMLAnchorElement>('.toc a[data-slug]');

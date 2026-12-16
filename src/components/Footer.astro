@@ -4,19 +4,30 @@ const year = new Date().getFullYear();
 <footer class="site-foot">
   <div class="inner">
     <div class="col sign">
-      <span class="eyebrow">End of page</span>
-      <p>Benchmarks, failure cases, and working code on data platforms + AI agents. New letter roughly every two weeks.</p>
+      <span class="eyebrow"><span class="dot"></span>End of page</span>
+      <p>Benchmarks and failure cases from the data side of AI. New pieces land when there is something worth saying — rarely scheduled, never filler.</p>
     </div>
     <div class="col links">
-      <a href="/blog">Writing</a>
-      <a href="/about">About</a>
-      <a href="/rss.xml">RSS</a>
-      <a href="https://github.com/JagadeeshNagella" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://www.linkedin.com/in/jagadeeshnagella" target="_blank" rel="noopener">LinkedIn</a>
+      <div class="col-group">
+        <span class="col-head">Read</span>
+        <a href="/blog">Writing</a>
+        <a href="/about">About</a>
+        <a href="/rss.xml">RSS</a>
+      </div>
+      <div class="col-group">
+        <span class="col-head">Elsewhere</span>
+        <a href="https://github.com/JagadeeshNagella" target="_blank" rel="noopener">GitHub ↗</a>
+        <a href="https://www.linkedin.com/in/jagadeeshnagella" target="_blank" rel="noopener">LinkedIn ↗</a>
+        <a href="https://dev.to/jagadeeshnagella" target="_blank" rel="noopener">dev.to ↗</a>
+      </div>
     </div>
   </div>
   <div class="base">
-    © {year} Jagadeesh Nagella · Built with Astro · Set in Instrument Serif &amp; Source Serif
+    <span>© {year} Jagadeesh Nagella</span>
+    <span class="sep">•</span>
+    <span>Set in Boska &amp; Satoshi</span>
+    <span class="sep">•</span>
+    <span>Built with Astro</span>
   </div>
 </footer>
 <style>
@@ -31,10 +42,10 @@ const year = new Date().getFullYear();
     margin: 0 auto;
     display: grid;
     grid-template-columns: 1.4fr 1fr;
-    gap: 2rem;
+    gap: 2.5rem;
     align-items: start;
   }
-  .sign .eyebrow { display: block; margin-bottom: 0.4rem; }
+  .sign .eyebrow { display: inline-flex; align-items: center; margin-bottom: 0.6rem; }
   .sign p {
     font-family: var(--f-display);
     font-size: var(--step-1);
@@ -42,21 +53,28 @@ const year = new Date().getFullYear();
     line-height: 1.4;
     color: var(--ink-soft);
     margin: 0;
-    max-width: 38ch;
+    max-width: 40ch;
   }
   .links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem 1.4rem;
-    justify-content: flex-end;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.6rem;
     font-family: var(--f-ui);
     font-size: 0.82rem;
   }
-  .links a {
+  .col-group { display: flex; flex-direction: column; gap: 0.4rem; }
+  .col-head {
+    font-size: 0.66rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    margin-bottom: 0.3rem;
+  }
+  .col-group a {
     color: var(--ink-soft);
     text-decoration: none;
   }
-  .links a:hover { color: var(--accent); }
+  .col-group a:hover { color: var(--accent); }
   .base {
     max-width: var(--shell);
     margin: 2.5rem auto 0;
@@ -66,9 +84,13 @@ const year = new Date().getFullYear();
     font-size: 0.72rem;
     color: var(--ink-mute);
     letter-spacing: 0.02em;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 0.5rem;
+    align-items: center;
   }
+  .base .sep { opacity: 0.5; }
   @media (max-width: 640px) {
     .inner { grid-template-columns: 1fr; }
-    .links { justify-content: flex-start; }
   }
 </style>

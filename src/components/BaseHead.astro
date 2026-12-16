@@ -17,8 +17,8 @@ const { title, description, image = FallbackImage } = Astro.props;
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <meta name="color-scheme" content="light dark" />
-<meta name="theme-color" content="#f6f2e9" media="(prefers-color-scheme: light)" />
-<meta name="theme-color" content="#0f0e0c" media="(prefers-color-scheme: dark)" />
+<meta name="theme-color" content="#efeae0" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0c0c10" media="(prefers-color-scheme: dark)" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="icon" href="/favicon.ico" />
 <link rel="sitemap" href="/sitemap-index.xml" />
@@ -30,11 +30,11 @@ const { title, description, image = FallbackImage } = Astro.props;
 />
 <meta name="generator" content={Astro.generator} />
 
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="preconnect" href="https://api.fontshare.com" />
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />
 <link
   rel="stylesheet"
-  href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..600&family=IBM+Plex+Mono:wght@400;500&display=swap"
+  href="https://api.fontshare.com/v2/css?f[]=boska@400,500,600,700,400i,500i,600i&f[]=satoshi@400,500,700,900,400i,500i&f[]=supply-mono@400,500&display=swap"
 />
 
 <link rel="canonical" href={canonicalURL} />
