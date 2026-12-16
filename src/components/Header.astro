@@ -5,12 +5,11 @@ const isActive = (href: string) => path === href || (href !== "/" && path.starts
 <header class="site">
   <div class="inner">
     <a href="/" class="brand" aria-label="Home">
-      <span class="brand-name">Pipeline&nbsp;Sketchbook</span>
-      <svg class="brand-rule" viewBox="0 0 160 10" aria-hidden="true">
-        <path d="M2 5 Q 14 1, 26 5 T 50 5 T 74 5 T 98 5 T 122 5 T 146 5 T 158 5"
-              stroke="var(--accent)" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-      </svg>
-      <span class="brand-by">by Jagadeesh Nagella</span>
+      <span class="brand-mark" aria-hidden="true">JN</span>
+      <span class="brand-text">
+        <span class="name">Jagadeesh Nagella</span>
+        <span class="role">Field notes on data + AI</span>
+      </span>
     </a>
     <nav aria-label="Primary">
       <a href="/" class={isActive("/") ? "on" : ""}>Home</a>
@@ -25,13 +24,13 @@ const isActive = (href: string) => path === href || (href !== "/" && path.starts
     position: sticky;
     top: 0;
     z-index: 20;
-    background: color-mix(in srgb, var(--paper) 92%, transparent);
-    backdrop-filter: saturate(140%) blur(6px);
-    -webkit-backdrop-filter: saturate(140%) blur(6px);
-    border-bottom: 1.5px solid var(--rule);
+    background: color-mix(in srgb, var(--paper) 90%, transparent);
+    backdrop-filter: saturate(140%) blur(8px);
+    -webkit-backdrop-filter: saturate(140%) blur(8px);
+    border-bottom: 1px solid var(--rule);
   }
   .inner {
-    max-width: var(--measure-wide);
+    max-width: var(--shell);
     margin: 0 auto;
     padding: 0.9rem clamp(1rem, 4vw, 2rem);
     display: flex;
@@ -41,49 +40,62 @@ const isActive = (href: string) => path === href || (href !== "/" && path.starts
   }
   .brand {
     display: inline-flex;
-    flex-direction: column;
-    gap: 0;
-    line-height: 1;
+    gap: 0.7rem;
+    align-items: center;
     text-decoration: none;
-    background: none;
-  }
-  .brand-name {
-    font-family: var(--f-display);
-    font-weight: 700;
-    font-size: 1.15rem;
     color: var(--ink);
-    font-variation-settings: "SOFT" 60, "WONK" 1;
-    letter-spacing: -0.01em;
   }
-  .brand-rule { width: 110px; height: 8px; margin: 2px 0 2px -4px; }
-  .brand-by {
-    font-family: var(--f-mono);
+  .brand-mark {
+    width: 32px; height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--f-display);
+    font-size: 0.9rem;
+    font-weight: 500;
+    border-radius: 50%;
+    letter-spacing: 0.02em;
+  }
+  .brand-text { display: inline-flex; flex-direction: column; line-height: 1.1; }
+  .name {
+    font-family: var(--f-display);
+    font-size: 1.05rem;
+    color: var(--ink);
+    letter-spacing: -0.005em;
+  }
+  .role {
+    font-family: var(--f-ui);
     font-size: 0.68rem;
     letter-spacing: 0.12em;
     color: var(--ink-mute);
     text-transform: uppercase;
+    margin-top: 2px;
   }
-  nav { display: flex; align-items: center; gap: 0.3rem; font-family: var(--f-mono); font-size: 0.82rem; }
+  nav { display: flex; align-items: center; gap: 0.1rem; font-family: var(--f-ui); font-size: 0.82rem; }
   nav a {
     color: var(--ink-soft);
     padding: 0.4rem 0.75rem;
-    background: none;
+    text-decoration: none;
+    border-radius: 3px;
     position: relative;
   }
+  nav a:hover { color: var(--accent); }
   nav a.on { color: var(--ink); }
   nav a.on::after {
     content: "";
     position: absolute;
-    left: 0.6rem; right: 0.6rem; bottom: 0.1rem;
-    height: 6px;
-    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 6'><path d='M2 3 Q 10 1, 18 3 T 34 3 T 50 3 T 58 3' stroke='%23ea580c' stroke-width='1.5' fill='none' stroke-linecap='round'/></svg>") center/60px 6px repeat-x;
+    left: 0.75rem; right: 0.75rem; bottom: 0.1rem;
+    height: 2px;
+    background: var(--accent);
+    border-radius: 2px;
   }
-  nav a:hover { color: var(--accent-ink); }
   nav .ext { color: var(--ink-mute); }
   @media (max-width: 640px) {
-    .brand-by { display: none; }
+    .role { display: none; }
     .inner { gap: 0.6rem; }
-    nav { font-size: 0.75rem; }
-    nav a { padding: 0.35rem 0.4rem; }
+    nav { font-size: 0.78rem; }
+    nav a { padding: 0.3rem 0.5rem; }
   }
 </style>

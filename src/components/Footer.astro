@@ -4,16 +4,8 @@ const year = new Date().getFullYear();
 <footer class="site-foot">
   <div class="inner">
     <div class="col sign">
-      <div class="mark" aria-hidden="true">
-        <svg viewBox="0 0 160 40">
-          <path d="M4 32 C 20 6, 38 6, 50 20 S 80 36, 100 18 S 140 8, 156 28"
-                fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
-        </svg>
-      </div>
-      <div class="sign-text">
-        <strong>Pipeline Sketchbook</strong>
-        <span>Data engineering + AI agents, drawn in the margins.</span>
-      </div>
+      <span class="eyebrow">End of page</span>
+      <p>Benchmarks, failure cases, and working code on data platforms + AI agents. New letter roughly every two weeks.</p>
     </div>
     <div class="col links">
       <a href="/blog">Writing</a>
@@ -24,59 +16,56 @@ const year = new Date().getFullYear();
     </div>
   </div>
   <div class="base">
-    © {year} Jagadeesh Nagella · Views are my own · Built with Astro
+    © {year} Jagadeesh Nagella · Built with Astro · Set in Instrument Serif &amp; Source Serif
   </div>
 </footer>
 <style>
   .site-foot {
     margin-top: 6rem;
-    border-top: 2px solid var(--ink);
-    background: var(--paper-2);
+    border-top: 1px solid var(--rule);
     padding: 3rem 1rem 2rem;
-    font-family: var(--f-body);
+    background: var(--paper);
   }
   .inner {
-    max-width: var(--measure-wide);
+    max-width: var(--shell);
     margin: 0 auto;
     display: grid;
-    grid-template-columns: 1.6fr 1fr;
+    grid-template-columns: 1.4fr 1fr;
     gap: 2rem;
     align-items: start;
   }
-  .sign { display: flex; gap: 0.9rem; align-items: center; }
-  .mark { width: 72px; height: 20px; flex-shrink: 0; }
-  .mark svg { width: 100%; height: 100%; }
-  .sign-text { line-height: 1.4; }
-  .sign-text strong {
-    display: block;
+  .sign .eyebrow { display: block; margin-bottom: 0.4rem; }
+  .sign p {
     font-family: var(--f-display);
-    font-size: 1.1rem;
-    color: var(--ink);
-    font-variation-settings: "SOFT" 60, "WONK" 1;
-  }
-  .sign-text span {
-    font-size: 0.86rem;
-    color: var(--ink-mute);
+    font-size: var(--step-1);
+    font-style: italic;
+    line-height: 1.4;
+    color: var(--ink-soft);
+    margin: 0;
+    max-width: 38ch;
   }
   .links {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem 1.2rem;
+    gap: 0.4rem 1.4rem;
     justify-content: flex-end;
-    font-family: var(--f-mono);
-    font-size: 0.8rem;
+    font-family: var(--f-ui);
+    font-size: 0.82rem;
   }
-  .links a { color: var(--ink-soft); background: none; }
-  .links a:hover { color: var(--accent-ink); }
+  .links a {
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+  .links a:hover { color: var(--accent); }
   .base {
-    max-width: var(--measure-wide);
+    max-width: var(--shell);
     margin: 2.5rem auto 0;
     padding-top: 1.2rem;
-    border-top: 1px dashed var(--rule);
-    font-family: var(--f-mono);
+    border-top: 1px solid var(--rule);
+    font-family: var(--f-ui);
     font-size: 0.72rem;
     color: var(--ink-mute);
-    letter-spacing: 0.04em;
+    letter-spacing: 0.02em;
   }
   @media (max-width: 640px) {
     .inner { grid-template-columns: 1fr; }

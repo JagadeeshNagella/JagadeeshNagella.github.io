@@ -2,7 +2,6 @@
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
-import SquiggleRule from '../components/SquiggleRule.astro';
 import AuthorChip from '../components/AuthorChip.astro';
 ---
 
@@ -24,29 +23,30 @@ import AuthorChip from '../components/AuthorChip.astro';
 				<AuthorChip variant="compact" />
 			</section>
 
-			<SquiggleRule />
+			<hr />
 
 			<section class="body-copy">
 				<p>
-					17 years building the systems that data runs on — from the Hadoop era through Spark, Kafka,
-					and the lakehouse, to where we are now: AI agents querying production data in real time.
-					The hardest problems in AI aren't in the models. They're in the data: quality, governance,
-					latency, trust.
+					17 years building the systems that data runs on — Hadoop, Spark, Kafka,
+					the lakehouse, and now AI agents querying production data in real time.
+					The hardest problems in AI aren't in the models. They're in the data:
+					quality, governance, latency, trust.
 				</p>
 
 				<h2>What I build</h2>
 				<p>
-					Distributed data systems at scale — low-latency pipelines, high-availability lakehouses,
-					semantic layers that give LLMs a governed contract with production data instead of a prompt
-					and a prayer. Architecture that holds under real load, built for operational maturity.
+					Low-latency pipelines. High-availability lakehouses. Semantic layers
+					that give LLMs a governed contract with production data instead of
+					a prompt and a prayer. Architecture that holds under real load.
 				</p>
 				<p>
-					Right now that means agentic systems: the trust layer between autonomous agents and the data
-					they query. Semantic views as governed contracts. MCP servers that expose capabilities safely.
+					Right now that means agentic systems: the trust layer between
+					autonomous agents and the data they query. Semantic views as
+					governed contracts. MCP servers that expose capabilities safely.
 					Eval harnesses that catch failures before production.
 				</p>
 
-				<h2>Areas</h2>
+				<h2>Focus areas</h2>
 				<ul>
 					<li><strong>Semantic layer for agents</strong> — certified metric views, governed contracts, no hallucinated numbers.</li>
 					<li><strong>Multi-agent A2A + MCP</strong> — orchestration, enterprise MCP servers, safe tool access.</li>
@@ -63,14 +63,14 @@ import AuthorChip from '../components/AuthorChip.astro';
 
 				<h2>How I write</h2>
 				<p>
-					Every post is built around a benchmark, a failure case, or a reproducible result — not a
-					narrative. When there's code, it ships with a <code>make demo</code>, tests in CI, and a
-					<code>docs/lessons.md</code> that says what surprised me. When there isn't, the numbers
-					do the same job.
+					Every post is built around a benchmark, a failure case, or a reproducible result.
+					When there's code, it ships with a <code>make demo</code>, tests in CI, and a
+					<code>docs/lessons.md</code> that says what surprised me. When there isn't,
+					the numbers do the same job.
 				</p>
 			</section>
 
-			<SquiggleRule />
+			<hr />
 
 			<section class="links">
 				<a href="https://github.com/JagadeeshNagella" target="_blank" rel="noopener">GitHub ↗</a>
@@ -81,24 +81,26 @@ import AuthorChip from '../components/AuthorChip.astro';
 		<Footer />
 
 		<style>
-			.hd { max-width: var(--measure); }
+			main {
+				max-width: var(--measure);
+				margin: 0 auto;
+				padding: clamp(3rem, 6vw, 4.5rem) clamp(1rem, 4vw, 2rem) 2rem;
+			}
 			.hd h1 {
 				font-family: var(--f-display);
 				font-size: var(--step-3);
-				font-weight: 700;
+				font-weight: 400;
 				letter-spacing: -0.02em;
 				margin: 0.3rem 0 0.4rem;
-				font-variation-settings: "SOFT" 30, "WONK" 1;
 			}
 			.hd .role {
-				font-family: var(--f-mono);
+				font-family: var(--f-ui);
 				font-size: 0.82rem;
 				color: var(--ink-mute);
-				letter-spacing: 0.04em;
+				letter-spacing: 0.02em;
 				margin: 0 0 1.4rem;
 			}
 			.body-copy {
-				max-width: var(--measure);
 				font-family: var(--f-body);
 				font-size: var(--step-0);
 				line-height: 1.75;
@@ -106,15 +108,15 @@ import AuthorChip from '../components/AuthorChip.astro';
 			.body-copy h2 {
 				font-family: var(--f-display);
 				font-size: var(--step-2);
+				font-weight: 400;
 				margin: 2em 0 0.4em;
 				letter-spacing: -0.015em;
-				font-variation-settings: "SOFT" 50, "WONK" 1;
 			}
-			.body-copy p { margin: 0 0 1.1em; }
-			.body-copy ul { padding-left: 1.3em; margin: 0 0 1.2em; }
+			.body-copy p { margin: 0 0 1.15em; }
+			.body-copy ul { padding-left: 1.2em; margin: 0 0 1.2em; }
 			.body-copy li { margin-bottom: 0.5em; line-height: 1.6; }
 			.stack {
-				font-family: var(--f-mono);
+				font-family: var(--f-ui);
 				font-size: 0.86rem;
 				line-height: 1.9;
 				color: var(--ink-soft);
@@ -125,11 +127,11 @@ import AuthorChip from '../components/AuthorChip.astro';
 			.links {
 				display: flex;
 				gap: 1.4rem;
-				font-family: var(--f-mono);
+				font-family: var(--f-ui);
 				font-size: 0.86rem;
 			}
-			.links a { color: var(--accent-ink); background: none; }
-			.links a:hover { text-decoration: underline wavy; text-underline-offset: 3px; }
+			.links a { color: var(--accent); text-decoration: none; }
+			.links a:hover { text-decoration: underline; }
 		</style>
 	</body>
 </html>

@@ -17,13 +17,13 @@ const items = headings.filter(h => h.depth === 2 || h.depth === 3);
 <style>
   .toc {
     position: sticky;
-    top: 4.5rem;
-    font-family: var(--f-mono);
+    top: 5rem;
+    font-family: var(--f-ui);
     font-size: 0.78rem;
     line-height: 1.5;
-    border-left: 1.5px dashed var(--rule);
-    padding-left: 1rem;
-    max-height: calc(100vh - 6rem);
+    padding-left: 1.2rem;
+    border-left: 1px solid var(--rule);
+    max-height: calc(100vh - 7rem);
     overflow: auto;
   }
   .toc-label {
@@ -31,25 +31,24 @@ const items = headings.filter(h => h.depth === 2 || h.depth === 3);
     letter-spacing: 0.22em;
     text-transform: uppercase;
     color: var(--ink-mute);
-    margin-bottom: 0.7rem;
+    margin-bottom: 0.9rem;
   }
-  .toc ol { list-style: none; margin: 0; padding: 0; }
-  .toc li { margin: 0.3rem 0; }
-  .toc li.d3 { padding-left: 0.9rem; }
+  .toc ol { list-style: none; margin: 0; padding: 0; counter-reset: toc; }
+  .toc li { margin: 0.4rem 0; counter-increment: toc; }
+  .toc li.d3 { padding-left: 1rem; }
   .toc a {
     color: var(--ink-soft);
-    background: none;
-    border-left: 2px solid transparent;
-    padding-left: 0.5rem;
-    margin-left: -0.5rem;
+    text-decoration: none;
     display: block;
+    padding-left: 0.6rem;
+    margin-left: -0.6rem;
+    border-left: 2px solid transparent;
     transition: color 0.15s, border-color 0.15s;
   }
-  .toc a:hover { color: var(--accent-ink); }
+  .toc a:hover { color: var(--accent); }
   .toc a.active {
-    color: var(--accent-ink);
+    color: var(--ink);
     border-left-color: var(--accent);
-    font-weight: 500;
   }
 </style>
 <script>
