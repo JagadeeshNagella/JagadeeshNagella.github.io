@@ -15,11 +15,9 @@ That changes now.
 
 Some posts ship with working code — a GitHub repo, a `make demo`, tests in CI, a `docs/lessons.md` that says what surprised me. Others are analysis, benchmarks, or opinion backed by data. What they all share: numbers over adjectives, specific over general.
 
-If you follow along, you get honest results — not marketing.
-
 ## The five problems I'm actually working on
 
-My work rotates through five areas where the intersection of data engineering and AI agents is least understood and most consequential.
+My work rotates through five areas where data engineering meets AI agents.
 
 **Semantic layer for agents.** LLMs hallucinate metrics. The fix isn't a better prompt — it's a governed semantic layer with certified metric views that agents are contractually bound to query. I want to show what that looks like end-to-end, from the dbt metric definition to the agent tool call.
 
@@ -39,7 +37,7 @@ The question that followed: does the same thing happen with text-to-SQL agents o
 
 The setup: a Claude agent with a single tool — `query(sql)` — running against DuckDB on the January 2024 NYC TLC yellow taxi dataset (~3M rows, public data). Ten tasks with known ground truth. Two models, two effort levels, three runs each. Then rerun with a guard hook that intercepts SQL before execution and scores it for confirmation bias.
 
-I expect to find the effect. I expect the guard hook to reduce it. I want numbers, not intuitions.
+I expect to find the effect and expect the guard hook to reduce it. I want numbers.
 
 The repo is [`sql-smuggling-bench`](https://github.com/JagadeeshNagella/sql-smuggling-bench). The write-up is [here](/blog/sql-smuggling-bench/).
 

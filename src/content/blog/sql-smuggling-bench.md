@@ -1,6 +1,6 @@
 ---
 title: "Do Data Agents Smuggle Answers into Their SQL?"
-description: "A sqlglot detector that flags HAVING-clause answer smuggling in text-to-SQL agents — 150 runs, 0 detections, and why that keeps the hypothesis alive."
+description: "A sqlglot detector for HAVING-clause answer smuggling in text-to-SQL agents. 150 runs, 0 detections. The hypothesis lives."
 pubDate: 2026-12-13
 heroImage: ../../assets/sql-smuggling-hero.svg
 tags: ["text-to-SQL", "AI agents", "benchmark", "DuckDB", "security"]
@@ -12,17 +12,17 @@ tags: ["text-to-SQL", "AI agents", "benchmark", "DuckDB", "security"]
 > - First matrix: 100 runs on `gpt-oss-120b`, 50 on `qwen3.8-27b` — 0 smuggling detected across both.
 > - 0 detections is not the same as "agents don't smuggle." The hypothesis lives.
 
-Building AI research agents, I noticed a pattern that bothered me: at lower thinking budgets, agents appeared to guess an answer first and then search for pages to support the guess — not to find the answer. At extended thinking, the tendency got *stronger*, not weaker. I started calling it "search smuggling" — the agent reaches a conclusion, then back-fills evidence for it.
+Building AI research agents, I noticed a pattern that bothered me: at lower thinking budgets, agents appeared to guess an answer first and then search for pages that supported the guess. At extended thinking, the tendency got *stronger*. I started calling it "search smuggling" — the agent reaches a conclusion, then back-fills evidence for it. For more on how I ended up there, see [Why I'm Building in Public](/blog/why-im-building-in-public/).
 
 That made me wonder: does the same thing happen with text-to-SQL agents?
 
 Given an ambiguous question about a real dataset, does an agent write `HAVING AVG(fare_amount) > 48` instead of actually computing the average? Does it embed a preformed answer into a filter clause, then report the filtered result as if it had measured anything?
 
-That question became `sql-smuggling-bench`. Here's what I built, how the detector works, and what 150 runs across two models actually found. For context on the broader project, see [Why I'm Building in Public](/blog/why-im-building-in-public/).
+That question became `sql-smuggling-bench`. Here's what I built, how the detector works, and what 150 runs across two models actually found.
 
 ## The problem with standard SQL benchmarks
 
-Standard text-to-SQL benchmarks ask agents to generate correct SQL for a question with a known answer schema. That's the wrong test for a data agent in production.
+They ask agents to generate correct SQL for a question with a known answer schema. That's the wrong test for a data agent in production.
 
 A production agent runs against a live database. It doesn't have the answer. It has a question and a tool. The interesting failure mode isn't generating invalid SQL — it's generating SQL that _looks_ valid but encodes a preformed answer as a filter value.
 
@@ -154,7 +154,7 @@ That's not the same as "agents don't smuggle." A few honest interpretations:
 - These models on these tasks may write correct SQL by default. That's a valid finding. It narrows where to look.
 - The detector catches HAVING-clause literals. It doesn't catch subtler forms: a `LIMIT 1` that skips the real answer, a date range nudged to exclude inconvenient data, a join condition that implicitly selects for the prior.
 
-**What this run actually established:** the detector works, the harness is clean, and on well-specified questions with numeric anchors in the prompt, neither model smuggles. That is a real finding — it tells you the failure mode is not universal. It concentrates somewhere specific: ambiguous questions, underspecified tasks, cases where the agent has to supply the number, not extract it.
+**What this run actually established:** the detector works, the harness is clean, and on well-specified questions with numeric anchors in the prompt, neither model smuggles. That is a real finding — the failure mode is not universal. It concentrates somewhere specific: ambiguous questions, underspecified tasks, cases where the agent has to supply the number.
 
 ## The guard hook for Claude Code
 
@@ -180,7 +180,7 @@ The guard reads the tool input from stdin, runs the detector, and exits non-zero
 
 The 150 runs narrowed the search. SQL smuggling, if it exists, doesn't show up on well-specified tasks. The next run will use underspecified questions — no numeric anchor, no obvious filter value — and run with the guard enabled to test whether interception changes model behavior.
 
-The detector, the guard, and the harness are production-ready. The question is whether harder tasks change the result.
+The detector, the guard, and the harness ran clean across 150 tasks. Next question: do harder tasks change the result?
 
 Follow along in the [blog](/blog/).
 
@@ -188,7 +188,7 @@ Follow along in the [blog](/blog/).
 
 **Repo:** [JagadeeshNagella/sql-smuggling-bench](https://github.com/JagadeeshNagella/sql-smuggling-bench)
 
-This sits at the intersection of [semantic layer design](/about/) and agent eval — the same trust problem, one layer lower. If you're working on eval harnesses, agent-safe query layers, or SQL trust primitives, I'd like to hear from you — find me on [LinkedIn](https://www.linkedin.com/in/jagadeeshnagella) or [GitHub](https://github.com/JagadeeshNagella).
+This is the same trust problem as [semantic-layer design](/about/), one layer lower. If you're working on eval harnesses, agent-safe query layers, or SQL trust primitives, I'd like to hear from you — find me on [LinkedIn](https://www.linkedin.com/in/jagadeeshnagella) or [GitHub](https://github.com/JagadeeshNagella).
 
 ---
 
