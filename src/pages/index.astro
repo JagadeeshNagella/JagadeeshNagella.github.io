@@ -13,14 +13,26 @@ const posts = (await getCollection('blog'))
 const latest = posts[0];
 const rest = posts.slice(1, 8);
 
-// Named topics the site covers — appear below the hero as a measurement rail.
+// Current-trending pillars, each with a concrete note.
 const beats = [
-	{ k: 'Agentic AI', n: 'autonomous agents on production data' },
-	{ k: 'LLM evals', n: 'deterministic harnesses, judge models' },
-	{ k: 'Semantic layer', n: 'metric contracts LLMs can query' },
-	{ k: 'MCP + A2A', n: 'tool access, agent orchestration' },
-	{ k: 'Retrieval & RAG', n: 'hybrid search, context engineering' },
-	{ k: 'Open lakehouse', n: 'Iceberg, catalogs, trust at scale' },
+	{ k: 'Agentic AI',       n: 'orchestration, tool use, autonomy limits' },
+	{ k: 'LLM evals',        n: 'deterministic harnesses, judge models, red-teaming' },
+	{ k: 'Semantic layer',   n: 'metric contracts, governed views for LLMs' },
+	{ k: 'MCP + A2A',        n: 'tool access, agent-to-agent protocols' },
+	{ k: 'Retrieval & RAG',  n: 'hybrid search, reranking, context engineering' },
+	{ k: 'Inference serving', n: 'p99 latency, streaming, prompt caching' },
+	{ k: 'Open lakehouse',   n: 'Iceberg, catalogs, open table formats' },
+	{ k: 'Observability',    n: 'traces, LLM-Ops, regression gates' },
+	{ k: 'Trust layer',      n: 'guardrails, data contracts, policy' },
+];
+
+// Keywords ticker — current vocab the site reads for.
+const vocab = [
+	'agentic', 'LLM evals', 'MCP', 'A2A', 'semantic layer', 'RAG', 'reranking',
+	'hybrid search', 'context engineering', 'judge models', 'function calling',
+	'structured outputs', 'prompt caching', 'streaming', 'p99 latency',
+	'SLMs', 'distillation', 'lakehouse', 'Iceberg', 'data contracts',
+	'LLM-Ops', 'guardrails', 'red-teaming', 'autonomy boundaries',
 ];
 ---
 
@@ -33,43 +45,42 @@ const beats = [
 		<Header />
 		<main>
 			<section class="hero">
-				<div class="hero-rule" aria-hidden="true">
-					<span class="loc">Bay Area · Est. 2024</span>
-					<span class="serial">Vol. 01 / No. {String(posts.length).padStart(2, '0')}</span>
+				<div class="prompt-line">
+					<span class="prompt"><span class="arr">▸</span><span class="user">jn</span>@<span class="path">trust-layer</span>:~$ cat /thesis.md</span>
+					<span class="meta mg-label">build/log · bay area · est. 2024</span>
 				</div>
 
 				<h1 class="hero-title">
-					<span class="row">The hardest</span>
-					<span class="row">problems in AI</span>
-					<span class="row italic">aren't in the <em>models</em>.</span>
-					<span class="row accent">They're in the <span class="hl">data</span>.</span>
+					<span class="row">The hardest problems in AI</span>
+					<span class="row">aren't in the <span class="hl">models</span>.</span>
+					<span class="row accent">They're in the <span class="hl-accent">data</span>.<span class="cursor" aria-hidden="true"></span></span>
 				</h1>
 
-				<div class="deck-wrap">
-					<span class="tick" aria-hidden="true">—</span>
-					<p class="deck">
-						Jagadeesh Nagella writes about agentic AI, LLM evals, and the trust layer between autonomous agents and production data. Benchmarks over opinions. Working code over diagrams.
-					</p>
-				</div>
+				<p class="deck">
+					Field notes on <em>agentic AI</em> and the data platforms it runs on.
+					Benchmarks on LLM evals, semantic layers, retrieval, and the trust layer
+					between autonomous agents and production data.
+					<span class="deck-sub">Benchmarks over opinions. Working code over diagrams.</span>
+				</p>
 
-				<div class="proof-receipt" role="group" aria-label="Latest benchmark results">
-					<div class="cell"><span class="n">150</span><span class="l">Runs</span></div>
-					<div class="cell accent"><span class="n">0</span><span class="l">Smuggled</span></div>
-					<div class="cell"><span class="n">0</span><span class="l">Errors</span></div>
-					<div class="cell cobalt"><span class="n">2</span><span class="l">Models</span></div>
+				<div class="vocab" aria-label="Keywords">
+					{vocab.map(v => <span class="chip">{v}</span>)}
 				</div>
 
 				<div class="actions">
 					<a href="/blog" class="btn">Read the writing <span class="arr" aria-hidden="true">→</span></a>
-					<a href="/rss.xml" class="btn ghost">RSS</a>
-					<a href="/about" class="btn text">About the author</a>
+					<a href="/about" class="btn ghost">About</a>
+					<a href="/rss.xml" class="btn text">rss</a>
 				</div>
 			</section>
 
 			<section class="beats" aria-label="Topics">
 				<div class="section-head">
-					<h2 class="section-title">The beat.</h2>
-					<p class="section-sub">What the archive rotates through.</p>
+					<div class="sh-l">
+						<span class="mg-label">01 / beats</span>
+						<h2 class="section-title">What this notebook covers.</h2>
+					</div>
+					<span class="mg-label sh-r">{String(beats.length).padStart(2,'0')} pillars</span>
 				</div>
 				<ul class="beats-grid">
 					{beats.map((b, i) => (
@@ -77,6 +88,7 @@ const beats = [
 							<span class="beats-n">{String(i + 1).padStart(2, '0')}</span>
 							<span class="beats-k">{b.k}</span>
 							<span class="beats-note">{b.n}</span>
+							<span class="beats-mark" aria-hidden="true">→</span>
 						</li>
 					))}
 				</ul>
@@ -85,29 +97,22 @@ const beats = [
 			{latest && (
 				<section class="featured">
 					<div class="section-head">
-						<h2 class="section-title">Latest dispatch.</h2>
+						<div class="sh-l">
+							<span class="mg-label">02 / latest</span>
+							<h2 class="section-title">Latest dispatch.</h2>
+						</div>
 						<FormattedDate date={latest.data.pubDate} />
 					</div>
 					<a class="featured-card" href={`/blog/${latest.id}/`}>
-						<div class="fc-left">
-							<h3 class="fc-title">{latest.data.title}</h3>
-							<p class="fc-deck">{latest.data.description}</p>
-							<div class="fc-meta">
-								{latest.data.tags && latest.data.tags.slice(0, 4).map(t => (
-									<span class="result-chip"><span class="v">#</span>{t}</span>
-								))}
-							</div>
-							<span class="read">Read the piece <span class="arr" aria-hidden="true">→</span></span>
+						<div class="fc-meta">
+							<span class="chip">dispatch</span>
+							{latest.data.tags && latest.data.tags.slice(0, 3).map(t => (
+								<span class="chip"><span class="k">#</span>{t}</span>
+							))}
 						</div>
-						<div class="fc-right" aria-hidden="true">
-							<div class="ticket">
-								<div class="ticket-row"><span class="tk-k">RUNS</span><span class="tk-v">150</span></div>
-								<div class="ticket-row"><span class="tk-k">SMUGGLED</span><span class="tk-v accent">0</span></div>
-								<div class="ticket-row"><span class="tk-k">MODELS</span><span class="tk-v">2</span></div>
-								<div class="ticket-row small"><span class="tk-k">DATASET</span><span class="tk-v">NYC TLC · 3M rows</span></div>
-								<div class="ticket-row small"><span class="tk-k">LICENSE</span><span class="tk-v">MIT</span></div>
-							</div>
-						</div>
+						<h3 class="fc-title">{latest.data.title}</h3>
+						<p class="fc-deck">{latest.data.description}</p>
+						<span class="read">Read the piece <span class="arr" aria-hidden="true">→</span></span>
 					</a>
 				</section>
 			)}
@@ -115,14 +120,17 @@ const beats = [
 			{rest.length > 0 && (
 				<section class="archive">
 					<div class="section-head">
-						<h2 class="section-title">Previously.</h2>
+						<div class="sh-l">
+							<span class="mg-label">03 / previously</span>
+							<h2 class="section-title">The archive.</h2>
+						</div>
 						<a class="all" href="/blog">Full archive <span class="arr" aria-hidden="true">→</span></a>
 					</div>
 					<ul>
 						{rest.map(p => (
 							<li>
 								<a href={`/blog/${p.id}/`}>
-									<span class="idx-date"><FormattedDate date={p.data.pubDate} /></span>
+									<span class="idx-date tabular"><FormattedDate date={p.data.pubDate} /></span>
 									<span class="idx-title">{p.data.title}</span>
 									<span class="idx-tags">
 										{p.data.tags?.slice(0, 2).map(t => <span>#{t}</span>)}
@@ -136,10 +144,11 @@ const beats = [
 			)}
 
 			<section class="cta">
+				<div class="cta-prompt"><span class="arr">▸</span> get in touch</div>
 				<p>
-					Working on semantic layers for agents, MCP server design, or anything at the trust layer between data and AI?
-					<a href="https://www.linkedin.com/in/jagadeeshnagella" target="_blank" rel="noopener">Find me on LinkedIn<span class="mk" aria-hidden="true">↗</span></a> or
-					<a href="https://github.com/JagadeeshNagella" target="_blank" rel="noopener">GitHub<span class="mk" aria-hidden="true">↗</span></a>.
+					Working on agentic AI, LLM evals, MCP server design, or the trust layer between data and AI?
+					<a href="https://www.linkedin.com/in/jagadeeshnagella" target="_blank" rel="noopener">Find me on LinkedIn<span class="mk">↗</span></a>
+					or <a href="https://github.com/JagadeeshNagella" target="_blank" rel="noopener">GitHub<span class="mk">↗</span></a>.
 				</p>
 			</section>
 		</main>
@@ -153,276 +162,238 @@ const beats = [
 			}
 
 			/* — HERO — */
-			.hero { max-width: 60rem; }
-			.hero-rule {
+			.hero { max-width: 62rem; margin-bottom: 4.5rem; }
+			.prompt-line {
 				display: flex;
 				justify-content: space-between;
 				align-items: center;
 				gap: 1rem;
-				padding: 0 0 0.9rem;
-				margin: 0 0 2.2rem;
-				border-bottom: 1px solid var(--rule);
-				font-family: var(--f-ui);
-				font-size: 0.68rem;
-				letter-spacing: 0.26em;
-				text-transform: uppercase;
-				color: var(--ink-mute);
-				font-variant-numeric: tabular-nums;
+				padding: 0 0 1rem;
+				margin: 0 0 2rem;
+				border-bottom: 1px solid var(--border);
 			}
-			.loc { color: var(--ink-soft); }
-			.serial { color: var(--ink); }
+			.meta { font-variant-numeric: tabular-nums; }
 
 			.hero-title {
 				font-family: var(--f-display);
 				font-weight: 600;
 				font-size: var(--step-5);
-				line-height: 0.96;
-				letter-spacing: -0.032em;
+				line-height: 0.98;
+				letter-spacing: -0.04em;
 				margin: 0 0 1.6rem;
 				color: var(--ink);
 			}
 			.hero-title .row { display: block; }
-			.hero-title .italic { font-style: italic; font-weight: 500; color: var(--ink-soft); }
-			.hero-title em { font-style: italic; }
-
-			.deck-wrap {
-				display: flex;
-				gap: 1rem;
-				margin-bottom: 0.4rem;
-				max-width: 46rem;
-			}
-			.tick {
-				font-family: var(--f-display);
+			.hero-title .hl { color: var(--ink-soft); }
+			.hero-title .hl-accent {
 				color: var(--accent);
-				font-size: var(--step-2);
-				line-height: 1;
-				flex-shrink: 0;
+				position: relative;
 			}
+			.hero-title .hl-accent::after {
+				content: "";
+				position: absolute;
+				left: 0; right: 0; bottom: 6%;
+				height: 10%;
+				background: color-mix(in srgb, var(--accent) 25%, transparent);
+				z-index: -1;
+			}
+
 			.deck {
 				font-family: var(--f-body);
 				font-weight: 400;
 				font-size: var(--step-1);
-				line-height: 1.48;
+				line-height: 1.5;
 				color: var(--ink-soft);
-				margin: 0;
-				max-width: 44ch;
+				margin: 0 0 1.8rem;
+				max-width: 54ch;
+			}
+			.deck em { color: var(--accent-ink); font-style: normal; font-weight: 500; }
+			.deck .deck-sub {
+				display: block;
+				margin-top: 0.6rem;
+				font-family: var(--f-mono);
+				font-size: 0.8rem;
+				color: var(--ink-mute);
+				letter-spacing: 0.02em;
 			}
 
-			.actions {
+			/* Vocab — wrapping chip cluster, no auto-scroll */
+			.vocab {
 				display: flex;
-				gap: 0.55rem;
 				flex-wrap: wrap;
-				margin-top: 0.4rem;
+				gap: 0.35rem;
+				margin: 0 0 1.8rem;
+				max-width: 56rem;
 			}
+
+			.actions { display: flex; gap: 0.55rem; flex-wrap: wrap; }
 			.btn {
-				font-family: var(--f-ui);
+				font-family: var(--f-mono);
 				font-size: 0.82rem;
 				padding: 0.75rem 1.15rem;
-				background: var(--ink);
-				color: var(--paper);
-				border: 1px solid var(--ink);
-				border-radius: 999px;
+				background: var(--accent);
+				color: var(--bg);
+				border: 1px solid var(--accent);
+				border-radius: 3px;
 				text-decoration: none;
 				display: inline-flex;
 				align-items: center;
 				gap: 0.5rem;
-				transition: background 0.15s, color 0.15s, transform 0.15s, border-color 0.15s;
-				letter-spacing: 0.04em;
+				transition: background 0.15s, color 0.15s, transform 0.15s, box-shadow 0.15s;
+				letter-spacing: 0.02em;
+				font-weight: 500;
 			}
 			.btn .arr { transition: transform 0.2s; }
-			.btn:hover { background: var(--accent); border-color: var(--accent); color: var(--paper); transform: translateY(-1px); }
+			.btn:hover { background: var(--accent-ink); border-color: var(--accent-ink); transform: translateY(-1px); box-shadow: 0 0 0 4px var(--accent-wash); }
 			.btn:hover .arr { transform: translateX(3px); }
-			.btn.ghost { background: transparent; color: var(--ink); }
-			.btn.ghost:hover { background: var(--accent); color: var(--paper); }
+			.btn.ghost { background: transparent; color: var(--ink); border-color: var(--border-strong); }
+			.btn.ghost:hover { border-color: var(--accent); color: var(--accent); box-shadow: none; background: var(--accent-wash); }
 			.btn.text {
 				background: transparent;
-				color: var(--ink-soft);
+				color: var(--ink-mute);
 				border-color: transparent;
-				padding-left: 0.4rem;
-				padding-right: 0.4rem;
-				text-decoration: underline;
-				text-decoration-color: var(--rule);
+				padding: 0.5rem 0.4rem;
 				border-radius: 0;
 			}
-			.btn.text:hover { background: transparent; color: var(--accent-ink); text-decoration-color: var(--accent); }
+			.btn.text:hover { color: var(--accent); box-shadow: none; transform: none; background: transparent; }
 
 			/* — SECTION HEADS — */
 			.section-head {
 				display: flex;
 				justify-content: space-between;
-				align-items: baseline;
+				align-items: flex-end;
 				gap: 1rem;
 				margin: 0 0 1.4rem;
-				padding: 0 0 0.6rem;
-				border-bottom: 1px solid var(--rule);
+				padding: 0 0 0.7rem;
+				border-bottom: 1px solid var(--border);
 			}
+			.sh-l { display: flex; flex-direction: column; gap: 0.3rem; }
 			.section-title {
 				font-family: var(--f-display);
 				font-size: var(--step-2);
-				font-weight: 500;
-				letter-spacing: -0.02em;
+				font-weight: 600;
+				letter-spacing: -0.025em;
 				color: var(--ink);
 				margin: 0;
 			}
-			.section-sub {
-				font-family: var(--f-display);
-				font-style: italic;
-				color: var(--ink-mute);
-				font-size: var(--step-0);
-				margin: 0;
-			}
-			.section-head :global(time) {
-				font-family: var(--f-ui);
-				font-size: 0.72rem;
-				letter-spacing: 0.1em;
+			.sh-r, .section-head :global(time) {
+				font-family: var(--f-mono);
+				font-size: 0.7rem;
+				letter-spacing: 0.08em;
 				color: var(--ink-mute);
 				text-transform: uppercase;
 				font-variant-numeric: tabular-nums;
 			}
 
 			/* — BEATS — */
-			.beats { margin: 5rem 0 4.5rem; }
+			.beats { margin: 0 0 4.5rem; }
 			.beats-grid {
 				list-style: none;
 				margin: 0;
 				padding: 0;
 				display: grid;
 				grid-template-columns: repeat(3, minmax(0, 1fr));
-				gap: 0;
-				border-top: 1px solid var(--rule);
+				gap: 1px;
+				background: var(--border);
+				border: 1px solid var(--border);
 			}
 			.beats-grid li {
 				display: grid;
-				grid-template-columns: 2rem 1fr;
+				grid-template-columns: 2.4rem 1fr auto;
 				grid-template-rows: auto auto;
 				gap: 0.1rem 0.9rem;
-				padding: 1.1rem 1rem 1.1rem 0.4rem;
-				border-bottom: 1px solid var(--rule);
-				border-right: 1px dashed var(--rule);
-				transition: background 0.2s;
+				padding: 1.2rem 1.2rem 1.2rem 0.5rem;
+				background: var(--bg);
+				transition: background 0.2s, color 0.2s;
+				position: relative;
 			}
-			.beats-grid li:nth-child(3n) { border-right: 0; }
-			.beats-grid li:hover { background: color-mix(in srgb, var(--accent-wash) 55%, transparent); }
+			.beats-grid li:hover { background: var(--surface); }
 			.beats-n {
 				grid-row: 1 / span 2;
-				font-family: var(--f-ui);
-				font-size: 0.68rem;
-				letter-spacing: 0.1em;
+				font-family: var(--f-mono);
+				font-size: 0.7rem;
+				letter-spacing: 0.08em;
 				color: var(--accent);
-				padding-top: 0.2rem;
+				padding-top: 0.25rem;
 				font-variant-numeric: tabular-nums;
 			}
 			.beats-k {
 				font-family: var(--f-display);
 				font-size: var(--step-1);
-				font-weight: 500;
+				font-weight: 600;
 				color: var(--ink);
-				letter-spacing: -0.015em;
+				letter-spacing: -0.02em;
 				line-height: 1.1;
 			}
 			.beats-note {
-				font-family: var(--f-ui);
-				font-size: 0.72rem;
+				font-family: var(--f-mono);
+				font-size: 0.74rem;
 				color: var(--ink-mute);
-				letter-spacing: 0.06em;
-				text-transform: uppercase;
+				letter-spacing: 0.02em;
+				grid-column: 2;
 			}
+			.beats-mark {
+				grid-row: 1 / span 2;
+				align-self: center;
+				color: var(--accent);
+				opacity: 0;
+				transition: opacity 0.2s, transform 0.2s;
+				font-family: var(--f-mono);
+			}
+			.beats-grid li:hover .beats-mark { opacity: 1; transform: translateX(3px); }
 
 			/* — FEATURED — */
 			.featured { margin: 0 0 4.5rem; }
 			.featured-card {
-				display: grid;
-				grid-template-columns: 1fr 15rem;
-				gap: 2.4rem;
-				padding: 2.2rem 2.4rem 2rem;
-				background: var(--card);
-				border: 1px solid var(--rule);
-				border-radius: 8px;
+				display: block;
+				padding: 2rem 2.2rem 1.8rem;
+				background: var(--surface);
+				border: 1px solid var(--border);
 				color: var(--ink);
 				text-decoration: none;
-				transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+				transition: border-color 0.2s, transform 0.2s;
+				border-radius: 4px;
 			}
 			.featured-card:hover {
-				border-color: var(--ink);
+				border-color: var(--accent);
 				transform: translateY(-2px);
-				box-shadow: var(--shadow-soft);
+			}
+			.fc-meta {
+				display: flex;
+				gap: 0.4rem;
+				flex-wrap: wrap;
+				margin-bottom: 1.2rem;
 			}
 			.fc-title {
 				font-family: var(--f-display);
 				font-size: var(--step-3);
 				font-weight: 600;
-				letter-spacing: -0.022em;
+				letter-spacing: -0.028em;
 				line-height: 1.02;
 				margin: 0 0 0.55em;
 				color: var(--ink);
 			}
 			.fc-deck {
-				font-family: var(--f-display);
-				font-style: italic;
+				font-family: var(--f-body);
 				font-size: var(--step-0);
 				color: var(--ink-soft);
-				line-height: 1.42;
-				margin: 0 0 1.1em;
-				max-width: 56ch;
-			}
-			.fc-meta {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 0.35rem;
-				margin-bottom: 1.1em;
+				line-height: 1.5;
+				margin: 0 0 1.2em;
+				max-width: 58ch;
 			}
 			.read {
-				font-family: var(--f-ui);
-				font-size: 0.82rem;
+				font-family: var(--f-mono);
+				font-size: 0.8rem;
 				color: var(--accent);
-				letter-spacing: 0.06em;
+				letter-spacing: 0.04em;
 			}
 			.read .arr { display: inline-block; transition: transform 0.2s; }
 			.featured-card:hover .read .arr { transform: translateX(4px); }
-			.fc-right {
-				align-self: stretch;
-				display: flex;
-				align-items: center;
-			}
-			.ticket {
-				width: 100%;
-				border: 1px dashed var(--ink);
-				padding: 0.9rem 1rem;
-				background: var(--paper);
-				font-family: var(--f-ui);
-				position: relative;
-			}
-			.ticket::before, .ticket::after {
-				content: "";
-				position: absolute;
-				width: 10px; height: 10px;
-				border-radius: 50%;
-				background: var(--paper-2);
-				border: 1px dashed var(--ink);
-				top: 50%;
-				transform: translateY(-50%);
-			}
-			.ticket::before { left: -6px; }
-			.ticket::after { right: -6px; }
-			.ticket-row {
-				display: flex;
-				align-items: baseline;
-				justify-content: space-between;
-				gap: 0.6rem;
-				padding: 0.28rem 0;
-				border-bottom: 1px dotted var(--rule);
-				font-variant-numeric: tabular-nums;
-			}
-			.ticket-row:last-child { border-bottom: 0; }
-			.tk-k { font-size: 0.6rem; letter-spacing: 0.22em; color: var(--ink-mute); text-transform: uppercase; }
-			.tk-v { font-size: 1.1rem; color: var(--ink); font-weight: 500; }
-			.tk-v.accent { color: var(--accent-ink); }
-			.ticket-row.small .tk-v { font-size: 0.72rem; font-weight: 400; color: var(--ink-soft); letter-spacing: 0.02em; }
 
 			/* — ARCHIVE — */
 			.archive { margin: 0 0 4.5rem; }
 			.all {
-				font-family: var(--f-ui);
+				font-family: var(--f-mono);
 				font-size: 0.78rem;
 				color: var(--accent);
 				text-decoration: none;
@@ -432,42 +403,42 @@ const beats = [
 			.all .arr { display: inline-block; transition: transform 0.2s; }
 			.all:hover .arr { transform: translateX(3px); }
 			.archive ul { list-style: none; padding: 0; margin: 0; }
-			.archive li { border-bottom: 1px solid var(--rule); }
+			.archive li { border-bottom: 1px solid var(--border); }
 			.archive a {
 				display: grid;
 				grid-template-columns: 7rem 1fr auto auto;
 				gap: 1.4rem;
-				padding: 1.2rem 0;
+				padding: 1.3rem 0;
 				color: var(--ink);
 				text-decoration: none;
 				align-items: baseline;
-				transition: color 0.15s, padding 0.15s;
+				transition: color 0.15s, padding 0.15s, background 0.2s;
 			}
-			.archive a:hover { color: var(--accent); padding-left: 0.4rem; }
+			.archive a:hover { padding-left: 0.6rem; background: var(--surface); }
 			.idx-date {
-				font-family: var(--f-ui);
+				font-family: var(--f-mono);
 				font-size: 0.74rem;
 				color: var(--ink-mute);
-				letter-spacing: 0.06em;
-				font-variant-numeric: tabular-nums;
+				letter-spacing: 0.04em;
 			}
 			.idx-title {
 				font-family: var(--f-display);
 				font-size: var(--step-1);
-				letter-spacing: -0.018em;
+				letter-spacing: -0.02em;
 				line-height: 1.2;
-				font-weight: 500;
+				font-weight: 600;
 			}
+			.archive a:hover .idx-title { color: var(--accent); }
 			.idx-tags {
-				font-family: var(--f-ui);
+				font-family: var(--f-mono);
 				font-size: 0.72rem;
-				color: var(--accent);
+				color: var(--ink-mute);
 				display: inline-flex;
 				gap: 0.5rem;
-				opacity: 0.8;
 			}
+			.archive a:hover .idx-tags { color: var(--accent); }
 			.idx-arr {
-				font-family: var(--f-ui);
+				font-family: var(--f-mono);
 				color: var(--accent);
 				opacity: 0.4;
 				transition: opacity 0.15s, transform 0.2s;
@@ -476,39 +447,42 @@ const beats = [
 
 			/* — CTA — */
 			.cta {
-				padding: 2.2rem 2.4rem;
-				background: var(--paper-2);
-				border: 1px solid var(--rule);
-				border-radius: 8px;
-				margin-top: 0;
+				padding: 2rem 2.2rem;
+				background: var(--surface);
+				border: 1px solid var(--border);
+				border-radius: 4px;
 			}
+			.cta-prompt {
+				font-family: var(--f-mono);
+				font-size: 0.74rem;
+				color: var(--accent);
+				letter-spacing: 0.1em;
+				text-transform: uppercase;
+				margin-bottom: 0.9rem;
+			}
+			.cta-prompt .arr { margin-right: 0.3em; }
 			.cta p {
 				font-family: var(--f-display);
 				font-size: var(--step-1);
-				font-style: italic;
-				line-height: 1.38;
+				font-weight: 500;
+				line-height: 1.35;
 				color: var(--ink);
 				margin: 0;
-				max-width: 52ch;
+				max-width: 54ch;
+				letter-spacing: -0.015em;
 			}
-			.cta a { color: var(--accent-ink); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; font-style: italic; white-space: nowrap; }
-			.cta a .mk { font-size: 0.8em; margin-left: 0.1em; }
+			.cta a { color: var(--accent); text-decoration: underline; text-decoration-color: var(--accent); white-space: nowrap; }
+			.cta a .mk { font-size: 0.75em; margin-left: 0.1em; }
 
 			@media (max-width: 960px) {
 				.beats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-				.beats-grid li:nth-child(3n) { border-right: 1px dashed var(--rule); }
-				.beats-grid li:nth-child(2n) { border-right: 0; }
-				.featured-card { grid-template-columns: 1fr; padding: 1.8rem 1.8rem 1.6rem; }
-				.fc-right { max-width: 22rem; }
 			}
 			@media (max-width: 640px) {
 				.beats-grid { grid-template-columns: 1fr; }
-				.beats-grid li { border-right: 0; }
-				.hero-rule { font-size: 0.6rem; letter-spacing: 0.18em; }
+				.prompt-line { flex-direction: column; align-items: flex-start; gap: 0.3rem; }
 				.archive a { grid-template-columns: 1fr; gap: 0.3rem; padding: 1rem 0; }
 				.archive .idx-arr, .archive .idx-tags { display: none; }
 				.cta { padding: 1.5rem 1.6rem; }
-				.cta p { font-size: var(--step-0); }
 			}
 		</style>
 	</body>

@@ -4,47 +4,50 @@ const year = new Date().getFullYear();
 <footer class="site-foot">
   <div class="inner">
     <div class="col sign">
-      <p class="sign-line">Benchmarks and failure cases <span class="em">— agentic AI, LLM evals, semantic layers, RAG, MCP, and the lakehouse underneath.</span></p>
+      <p class="sign-line">
+        <span class="prompt"><span class="arr">▸</span><span class="user">jn</span>@<span class="path">trust-layer</span>:~$</span>
+        <span class="echo">benchmarks on agentic AI, LLM evals, retrieval, MCP, and the lakehouse underneath.</span>
+      </p>
       <p class="sign-sub">New pieces land when there's something worth saying.</p>
     </div>
     <div class="col links">
       <div class="col-group">
-        <span class="col-head">Read</span>
-        <a href="/blog">Writing</a>
-        <a href="/about">About</a>
-        <a href="/rss.xml">RSS feed</a>
+        <span class="col-head">read</span>
+        <a href="/blog">writing</a>
+        <a href="/about">about</a>
+        <a href="/rss.xml">rss feed</a>
       </div>
       <div class="col-group">
-        <span class="col-head">Elsewhere</span>
-        <a href="https://github.com/JagadeeshNagella" target="_blank" rel="noopener">GitHub<span class="mk">↗</span></a>
-        <a href="https://www.linkedin.com/in/jagadeeshnagella" target="_blank" rel="noopener">LinkedIn<span class="mk">↗</span></a>
+        <span class="col-head">elsewhere</span>
+        <a href="https://github.com/JagadeeshNagella" target="_blank" rel="noopener">github<span class="mk">↗</span></a>
+        <a href="https://www.linkedin.com/in/jagadeeshnagella" target="_blank" rel="noopener">linkedin<span class="mk">↗</span></a>
         <a href="https://dev.to/jagadeeshnagella" target="_blank" rel="noopener">dev.to<span class="mk">↗</span></a>
       </div>
     </div>
   </div>
   <div class="base">
-    <span class="mono">© {year} · Jagadeesh Nagella</span>
+    <span>© {year} · Jagadeesh Nagella</span>
     <span class="sep" aria-hidden="true">·</span>
-    <span class="mono">Set in Boska &amp; Satoshi</span>
+    <span>Set in Geist &amp; JetBrains Mono</span>
     <span class="sep" aria-hidden="true">·</span>
-    <span class="mono">Built with Astro</span>
+    <span>Built with Astro</span>
     <span class="sep" aria-hidden="true">·</span>
-    <span class="mono">Hosted on GitHub Pages</span>
+    <span>Hosted on GitHub Pages</span>
   </div>
 </footer>
 <style>
   .site-foot {
     margin-top: 6rem;
-    border-top: 1px solid var(--rule);
+    border-top: 1px solid var(--border);
     padding: 3.5rem 1rem 2rem;
-    background: var(--paper);
+    background: var(--bg);
     position: relative;
   }
   .site-foot::before {
     content: "";
     position: absolute;
     top: -1px; left: 50%; transform: translateX(-50%);
-    width: 72px; height: 3px;
+    width: 56px; height: 3px;
     background: var(--accent);
   }
   .inner {
@@ -57,20 +60,20 @@ const year = new Date().getFullYear();
   }
   .sign-line {
     font-family: var(--f-display);
-    font-size: var(--step-2);
-    font-weight: 500;
-    line-height: 1.12;
+    font-size: var(--step-1);
+    font-weight: 400;
+    line-height: 1.45;
     color: var(--ink);
     margin: 0 0 0.9rem;
-    max-width: 24ch;
-    letter-spacing: -0.02em;
+    max-width: 44ch;
   }
-  .sign-line .em { font-style: italic; color: var(--ink-soft); font-weight: 400; }
+  .sign-line .prompt { display: block; margin-bottom: 0.4rem; font-size: 0.76rem; }
+  .sign-line .echo { color: var(--ink-soft); }
   .sign-sub {
     font-family: var(--f-body);
-    font-size: 0.98rem;
+    font-size: 0.94rem;
     line-height: 1.5;
-    color: var(--ink-soft);
+    color: var(--ink-mute);
     margin: 0;
     max-width: 38ch;
   }
@@ -78,7 +81,7 @@ const year = new Date().getFullYear();
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 1.6rem;
-    font-family: var(--f-ui);
+    font-family: var(--f-mono);
     font-size: 0.82rem;
   }
   .col-group { display: flex; flex-direction: column; gap: 0.5rem; }
@@ -89,7 +92,7 @@ const year = new Date().getFullYear();
     color: var(--ink-mute);
     margin-bottom: 0.4rem;
     padding-bottom: 0.3rem;
-    border-bottom: 1px solid var(--rule);
+    border-bottom: 1px solid var(--border);
   }
   .col-group a {
     color: var(--ink-soft);
@@ -100,14 +103,14 @@ const year = new Date().getFullYear();
     transition: color 0.15s, transform 0.15s;
   }
   .col-group a .mk { font-size: 0.75em; opacity: 0.6; }
-  .col-group a:hover { color: var(--accent-ink); transform: translateX(2px); }
+  .col-group a:hover { color: var(--accent); transform: translateX(2px); }
   .col-group a:hover .mk { opacity: 1; color: var(--accent); }
   .base {
     max-width: var(--shell);
     margin: 3rem auto 0;
     padding-top: 1.2rem;
-    border-top: 1px solid var(--rule);
-    font-family: var(--f-ui);
+    border-top: 1px solid var(--border);
+    font-family: var(--f-mono);
     font-size: 0.7rem;
     color: var(--ink-mute);
     letter-spacing: 0.04em;
@@ -115,11 +118,11 @@ const year = new Date().getFullYear();
     flex-wrap: wrap;
     gap: 0.3rem 0.7rem;
     align-items: center;
+    font-variant-numeric: tabular-nums;
   }
-  .base .mono { font-variant-numeric: tabular-nums; }
-  .base .sep { opacity: 0.5; }
+  .base .sep { opacity: 0.4; color: var(--accent); }
   @media (max-width: 720px) {
     .inner { grid-template-columns: 1fr; gap: 2.4rem; }
-    .sign-line { font-size: var(--step-1); }
+    .sign-line { font-size: var(--step-0); }
   }
 </style>

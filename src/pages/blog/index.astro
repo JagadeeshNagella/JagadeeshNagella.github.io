@@ -30,19 +30,19 @@ const totalCount = allPosts.length;
 		<Header />
 		<main>
 			<header class="idx-head">
-				<div class="meta-rule" aria-hidden="true">
-					<span class="mg-label">Archive</span>
-					<span class="count num-tabular">{String(totalCount).padStart(2, '0')} {totalCount === 1 ? 'piece' : 'pieces'}</span>
+				<div class="prompt-line">
+					<span class="prompt"><span class="arr">▸</span><span class="user">jn</span>@<span class="path">writing</span>:~$ ls -la posts/</span>
+					<span class="mg-label tabular">{String(totalCount).padStart(2,'0')} pieces</span>
 				</div>
 				<h1>Writing<span class="stop">.</span></h1>
 				<p>Benchmarks and failure cases on agentic AI, LLM evals, semantic layers, retrieval, and the lakehouse underneath.</p>
 			</header>
 
 			{allTags.length > 0 && (
-				<div class="tag-filter">
-					<a href="/blog/" class={!tagFilter ? "pill on" : "pill"}>All</a>
+				<div class="tag-filter" role="group" aria-label="Filter by tag">
+					<a href="/blog/" class={!tagFilter ? "chip on" : "chip"}>all</a>
 					{allTags.map(tag => (
-						<a href={`/blog/?tag=${encodeURIComponent(tag)}`} class={tagFilter === tag ? "pill on" : "pill"}>
+						<a href={`/blog/?tag=${encodeURIComponent(tag)}`} class={tagFilter === tag ? "chip on" : "chip"}>
 							#{tag}
 						</a>
 					))}
@@ -51,10 +51,10 @@ const totalCount = allPosts.length;
 
 			{posts.length > 0 ? (
 				<ul class="post-list">
-					{posts.map((post, i) => (
+					{posts.map((post) => (
 						<li>
 							<a class="post-row" href={`/blog/${post.id}/`}>
-								<span class="row-n">{String(totalCount - allPosts.indexOf(post)).padStart(2, '0')}</span>
+								<span class="row-n tabular">{String(totalCount - allPosts.indexOf(post)).padStart(2, '0')}</span>
 								<div class="row-body">
 									<h2>{post.data.title}</h2>
 									<p>{post.data.description}</p>
@@ -62,7 +62,7 @@ const totalCount = allPosts.length;
 										<FormattedDate date={post.data.pubDate} />
 										{post.data.tags && post.data.tags.length > 0 && (
 											<span class="row-tags">
-												{post.data.tags.slice(0, 3).map(t => <span>#{t}</span>)}
+												{post.data.tags.slice(0, 3).map(t => <span class="chip">#{t}</span>)}
 											</span>
 										)}
 									</div>
@@ -82,41 +82,34 @@ const totalCount = allPosts.length;
 			main {
 				max-width: var(--shell);
 				margin: 0 auto;
-				padding: clamp(3rem, 6vw, 5rem) clamp(1rem, 4vw, 2rem) 2rem;
+				padding: clamp(2.6rem, 5vw, 4.4rem) clamp(1rem, 4vw, 2rem) 2rem;
 			}
-			.idx-head { max-width: 50rem; margin-bottom: 2.4rem; }
-			.meta-rule {
+			.idx-head { max-width: 52rem; margin-bottom: 2rem; }
+			.prompt-line {
 				display: flex;
 				justify-content: space-between;
 				align-items: center;
 				gap: 1rem;
-				margin-bottom: 1.2rem;
-				padding: 0 0 0.7rem;
-				border-bottom: 1px solid var(--rule);
-				font-family: var(--f-ui);
-				font-size: 0.68rem;
-				letter-spacing: 0.26em;
-				text-transform: uppercase;
-				color: var(--ink-mute);
+				padding: 0 0 1rem;
+				margin: 0 0 1.4rem;
+				border-bottom: 1px solid var(--border);
 			}
-			.count { color: var(--ink); }
-			.idx-head .stop { color: var(--accent); }
 			.idx-head h1 {
 				font-family: var(--f-display);
 				font-size: var(--step-4);
 				font-weight: 600;
-				letter-spacing: -0.03em;
+				letter-spacing: -0.038em;
 				line-height: 0.98;
 				margin: 0 0 0.4em;
 			}
+			.idx-head h1 .stop { color: var(--accent); }
 			.idx-head p {
-				font-family: var(--f-display);
-				font-style: italic;
-				font-weight: 400;
+				font-family: var(--f-body);
 				font-size: var(--step-1);
 				color: var(--ink-soft);
 				margin: 0;
-				max-width: 42ch;
+				max-width: 54ch;
+				line-height: 1.5;
 			}
 
 			.tag-filter {
@@ -124,77 +117,70 @@ const totalCount = allPosts.length;
 				flex-wrap: wrap;
 				gap: 0.4rem;
 				margin: 0 0 2.5rem;
-				font-family: var(--f-ui);
-				font-size: 0.76rem;
 			}
-			.pill {
-				padding: 0.35rem 0.8rem;
-				border: 1px solid var(--rule);
-				border-radius: 999px;
-				color: var(--ink-soft);
-				background: var(--paper);
+			.tag-filter .chip {
 				text-decoration: none;
-				transition: border-color 0.15s, color 0.15s, background 0.15s;
+				cursor: pointer;
+				transition: color 0.15s, border-color 0.15s, background 0.15s;
 			}
-			.pill:hover { border-color: var(--accent); color: var(--accent-ink); }
-			.pill.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+			.tag-filter .chip:hover { border-color: var(--accent); color: var(--accent); }
 
-			.post-list { list-style: none; padding: 0; margin: 0; }
-			.post-list li { border-top: 1px solid var(--rule); }
-			.post-list li:last-child { border-bottom: 1px solid var(--rule); }
+			.post-list { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--border); }
+			.post-list li { border-bottom: 1px solid var(--border); }
 			.post-row {
 				display: grid;
 				grid-template-columns: 3rem 1fr auto;
 				gap: 1.4rem;
-				padding: 1.6rem 0.4rem 1.6rem 0;
+				padding: 1.8rem 0.4rem 1.8rem 0;
 				color: var(--ink);
 				text-decoration: none;
 				transition: color 0.15s, padding 0.15s, background 0.2s;
 				align-items: baseline;
 			}
 			.post-row:hover {
-				background: color-mix(in srgb, var(--accent-wash) 60%, transparent);
-				padding-left: 0.6rem;
+				background: var(--surface);
+				padding-left: 0.7rem;
 			}
 			.row-n {
-				font-family: var(--f-ui);
+				font-family: var(--f-mono);
 				font-size: 0.78rem;
-				color: var(--ink-mute);
+				color: var(--accent);
 				letter-spacing: 0.08em;
 				align-self: flex-start;
 				padding-top: 0.25rem;
 			}
-			.post-row:hover .row-n { color: var(--accent); }
 			.row-body { min-width: 0; }
 			.row-body h2 {
 				font-family: var(--f-display);
 				font-size: var(--step-2);
-				font-weight: 500;
-				letter-spacing: -0.015em;
+				font-weight: 600;
+				letter-spacing: -0.028em;
 				line-height: 1.1;
-				margin: 0 0 0.35em;
+				margin: 0 0 0.4em;
 				color: var(--ink);
 			}
-			.post-row:hover h2 { color: var(--accent-ink); }
+			.post-row:hover h2 { color: var(--accent); }
 			.row-body p {
+				font-family: var(--f-body);
 				font-size: 0.98rem;
 				color: var(--ink-soft);
 				line-height: 1.5;
-				margin: 0 0 0.6em;
-				max-width: 60ch;
+				margin: 0 0 0.75em;
+				max-width: 62ch;
 			}
 			.row-meta {
 				display: flex;
 				align-items: center;
 				gap: 1rem;
-				font-family: var(--f-ui);
+				font-family: var(--f-mono);
 				font-size: 0.72rem;
 				color: var(--ink-mute);
-				letter-spacing: 0.02em;
+				letter-spacing: 0.04em;
+				font-variant-numeric: tabular-nums;
 			}
-			.row-tags { display: inline-flex; gap: 0.6rem; color: var(--accent); }
+			.row-tags { display: inline-flex; gap: 0.35rem; }
 			.row-arr {
-				font-family: var(--f-ui);
+				font-family: var(--f-mono);
 				color: var(--accent);
 				opacity: 0.4;
 				font-size: 1.2rem;
@@ -208,6 +194,7 @@ const totalCount = allPosts.length;
 				.post-row { grid-template-columns: 2.4rem 1fr; }
 				.row-arr { display: none; }
 				.row-body h2 { font-size: var(--step-1); }
+				.prompt-line { flex-direction: column; align-items: flex-start; gap: 0.3rem; }
 			}
 		</style>
 	</body>
