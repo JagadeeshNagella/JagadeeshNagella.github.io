@@ -264,8 +264,6 @@ Start as a wrapper in-process. Move the verifier out-of-band for high-risk tools
 - **Trust.** Independent observer, append-only log. Optional: each event stores the hash of the previous event, so edits and deletions become detectable. One extra field; no new infrastructure.
 - **Scaling.** Full payloads for writes; sampled payloads for reads; tiered retention; account for log volume per call.
 
-> **At the trust layer.** *TODO (author): what this looks like when agents touch production data in a governed environment — MCP tools, certified metric views, read-back through a different credential than the write. Written from first-hand experience, fake values only, nothing employer-internal. Omitted from this first cut per plan variant B; added in place when cleared.*
-
 ## Must-dos and don'ts
 
 **Do**
