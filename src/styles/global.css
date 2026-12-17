@@ -5,32 +5,32 @@
 */
 
 :root {
-  /* Palette — dark ground */
-  --bg:         #0a0b0f;
-  --bg-elev:   #0f1116;
-  --surface:   #13151a;
-  --surface-2: #181b22;
-  --border:    #22262f;
-  --border-strong: #2d323d;
+  /* Palette — Perplexity-inspired ivory + turquoise */
+  --bg:         #FBFAF4;
+  --bg-elev:   #F6F3EA;
+  --surface:   #FFFFFF;
+  --surface-2: #F3EFE1;
+  --border:    #E6E0CE;
+  --border-strong: #D0C9B3;
 
-  --ink:       #e6e9ef;
-  --ink-soft:  #b4bac6;
-  --ink-mute:  #6c7280;
-  --ink-faint: #3d434f;
+  --ink:       #091717;
+  --ink-soft:  #2E3837;
+  --ink-mute:  #6B7472;
+  --ink-faint: #AAB0AD;
 
-  --accent:      #4ade80;   /* electric lime */
-  --accent-ink:  #86f5a8;
-  --accent-wash: #15271c;
-  --accent-ghost: color-mix(in srgb, var(--accent) 12%, var(--bg));
+  --accent:      #20808D;   /* Perplexity turquoise */
+  --accent-ink:  #0B6673;
+  --accent-wash: #DCECEC;
+  --accent-ghost: color-mix(in srgb, var(--accent) 10%, var(--bg));
 
-  --cobalt:      #4a7eff;
-  --cobalt-wash: #0f1a33;
+  --cobalt:      #0B6673;
+  --cobalt-wash: #D7EFEE;
 
-  --warn:        #ff5e3a;
+  --warn:        #C44536;
 
-  /* Typography — General Sans (display) + Switzer (body) + JetBrains Mono */
-  --f-display: "General Sans", "Switzer", system-ui, sans-serif;
-  --f-body:    "Switzer", system-ui, sans-serif;
+  /* Typography — Clash Display + Satoshi + JetBrains Mono */
+  --f-display: "Clash Display", "Satoshi", system-ui, sans-serif;
+  --f-body:    "Satoshi", system-ui, sans-serif;
   --f-mono:    "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --f-ui:      var(--f-mono);
 
@@ -51,7 +51,7 @@
   --ring-offset: 2px;
 
   /* Grid rail — hairline 12-col overlay */
-  --grid-color: color-mix(in srgb, var(--ink-faint) 48%, transparent);
+  --grid-color: color-mix(in srgb, var(--ink-faint) 25%, transparent);
   --grid-size: 8.333%;
 }
 
@@ -61,7 +61,7 @@ html {
   background: var(--bg);
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 body {
@@ -78,7 +78,7 @@ body {
   overflow-x: hidden;
 }
 
-/* Ambient radial — one authored glow, not grain */
+/* Ambient radial — soft teal glow on ivory */
 body::before {
   content: "";
   pointer-events: none;
@@ -86,9 +86,9 @@ body::before {
   inset: 0;
   z-index: 0;
   background:
-    radial-gradient(1200px 600px at 10% -10%, color-mix(in srgb, var(--accent) 8%, transparent) 0%, transparent 60%),
-    radial-gradient(900px 500px at 100% 0%, color-mix(in srgb, var(--cobalt) 6%, transparent) 0%, transparent 55%);
-  opacity: 0.9;
+    radial-gradient(1200px 600px at 10% -10%, color-mix(in srgb, var(--accent) 10%, transparent) 0%, transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, color-mix(in srgb, var(--accent) 6%, transparent) 0%, transparent 55%);
+  opacity: 0.7;
 }
 
 /* Grid rail — fine 12-col hairlines, very low contrast */
