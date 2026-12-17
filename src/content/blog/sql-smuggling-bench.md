@@ -188,7 +188,7 @@ Follow along in the [blog](/blog/).
 
 **Repo:** [JagadeeshNagella/sql-smuggling-bench](https://github.com/JagadeeshNagella/sql-smuggling-bench)
 
-This is the same trust problem as [semantic-layer design](/about/), one layer lower. If you're working on eval harnesses, agent-safe query layers, or SQL trust primitives, I'd like to hear from you — find me on [LinkedIn](https://www.linkedin.com/in/jagadeeshnagella) or [GitHub](https://github.com/JagadeeshNagella).
+This is the same trust problem as [semantic-layer design](/about/), one layer lower. If you're working on eval harnesses, agent-safe query layers, or SQL trust primitives, I'd like to hear from you — find me on [LinkedIn](https://www.linkedin.com/in/jagadeeswara-rao-nagella-40178815/) or [GitHub](https://github.com/JagadeeshNagella).
 
 ---
 
