@@ -6,12 +6,12 @@ const items = headings.filter(h => h.depth === 2 || h.depth === 3);
 ---
 {items.length > 2 && (
   <nav class="toc" aria-label="Table of contents">
-    <div class="toc-label"><span class="dot"></span>On this page</div>
+    <div class="toc-label mg-label">on this page</div>
     <ol>
       {items.map((h, i) => (
         <li class={`d${h.depth}`}>
           <a href={`#${h.slug}`} data-slug={h.slug}>
-            <span class="n">{String(i + 1).padStart(2, '0')}</span>
+            <span class="n tabular">{String(i + 1).padStart(2, '0')}</span>
             <span class="t">{h.text}</span>
           </a>
         </li>
@@ -23,36 +23,29 @@ const items = headings.filter(h => h.depth === 2 || h.depth === 3);
   .toc {
     position: sticky;
     top: 5rem;
-    font-family: var(--f-ui);
-    font-size: 0.76rem;
+    font-family: var(--f-mono);
+    font-size: 0.74rem;
     line-height: 1.5;
     padding-left: 1rem;
-    border-left: 1px solid var(--rule);
+    border-left: 1px solid var(--border);
     max-height: calc(100vh - 7rem);
     overflow: auto;
   }
   .toc-label {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 0.66rem;
-    letter-spacing: 0.26em;
+    display: block;
     text-transform: uppercase;
+    letter-spacing: 0.2em;
     color: var(--ink-mute);
     margin-bottom: 1rem;
-  }
-  .toc-label .dot {
-    width: 0.4rem; height: 0.4rem;
-    border-radius: 50%;
-    background: var(--accent);
+    font-size: 0.6rem;
   }
   .toc ol { list-style: none; margin: 0; padding: 0; }
   .toc li { margin: 0.45rem 0; }
   .toc li.d3 { padding-left: 1rem; }
   .toc a {
     display: grid;
-    grid-template-columns: 1.8rem 1fr;
-    gap: 0.4rem;
+    grid-template-columns: 2rem 1fr;
+    gap: 0.5rem;
     align-items: baseline;
     color: var(--ink-soft);
     text-decoration: none;
@@ -60,11 +53,12 @@ const items = headings.filter(h => h.depth === 2 || h.depth === 3);
     margin-left: -0.55rem;
     border-left: 2px solid transparent;
     transition: color 0.15s, border-color 0.15s;
+    font-variant-numeric: tabular-nums;
   }
-  .toc a .n { color: var(--ink-mute); font-size: 0.66rem; letter-spacing: 0.1em; }
-  .toc a:hover { color: var(--accent-ink); }
+  .toc a .n { color: var(--ink-mute); font-size: 0.66rem; letter-spacing: 0.08em; }
+  .toc a:hover { color: var(--accent); }
   .toc a:hover .n { color: var(--accent); }
-  .toc a.active { color: var(--ink); border-left-color: var(--accent); }
+  .toc a.active { color: var(--accent); border-left-color: var(--accent); }
   .toc a.active .n { color: var(--accent); }
 </style>
 <script>

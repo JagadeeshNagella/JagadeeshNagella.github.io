@@ -59,7 +59,7 @@ This blog will never contain my employer's code, data, metrics, or anything rese
 
 New posts as the code ships. GitHub: [`JagadeeshNagella`](https://github.com/JagadeeshNagella). LinkedIn cross-posts when there's something worth sharing.
 
-If you're working on semantic layers for agents, MCP server design, or anything at the trust layer between data and AI — [find me](https://www.linkedin.com/in/jagadeeshnagella). I genuinely want to talk.
+If you're working on semantic layers for agents, MCP server design, or anything at the trust layer between data and AI — [find me](https://www.linkedin.com/in/jagadeeswara-rao-nagella-40178815/). I genuinely want to talk.
 
 ---
 

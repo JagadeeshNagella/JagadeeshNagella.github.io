@@ -1,0 +1,15 @@
+---
+interface Props {
+  n?: string;
+  label?: string;
+  caption?: string;
+}
+const { n = "01", label = "figure", caption } = Astro.props;
+---
+<figure class="fig">
+  <span class="cnr-bl" aria-hidden="true"></span>
+  <span class="cnr-br" aria-hidden="true"></span>
+  <div class="fig-label"><span class="n">fig.{n}</span> · {label}</div>
+  <slot />
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
