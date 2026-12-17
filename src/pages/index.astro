@@ -9,31 +9,6 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 const posts = (await getCollection('blog'))
 	.filter((p) => !p.data.draft)
 	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
-
-const latest = posts[0];
-const rest = posts.slice(1, 8);
-
-// Current-trending pillars, each with a concrete note.
-const beats = [
-	{ k: 'Agentic AI',       n: 'orchestration, tool use, autonomy limits' },
-	{ k: 'LLM evals',        n: 'deterministic harnesses, judge models, red-teaming' },
-	{ k: 'Semantic layer',   n: 'metric contracts, governed views for LLMs' },
-	{ k: 'MCP + A2A',        n: 'tool access, agent-to-agent protocols' },
-	{ k: 'Retrieval & RAG',  n: 'hybrid search, reranking, context engineering' },
-	{ k: 'Inference serving', n: 'p99 latency, streaming, prompt caching' },
-	{ k: 'Open lakehouse',   n: 'Iceberg, catalogs, open table formats' },
-	{ k: 'Observability',    n: 'traces, LLM-Ops, regression gates' },
-	{ k: 'Trust layer',      n: 'guardrails, data contracts, policy' },
-];
-
-// Keywords ticker — current vocab the site reads for.
-const vocab = [
-	'agentic', 'LLM evals', 'MCP', 'A2A', 'semantic layer', 'RAG', 'reranking',
-	'hybrid search', 'context engineering', 'judge models', 'function calling',
-	'structured outputs', 'prompt caching', 'streaming', 'p99 latency',
-	'SLMs', 'distillation', 'lakehouse', 'Iceberg', 'data contracts',
-	'LLM-Ops', 'guardrails', 'red-teaming', 'autonomy boundaries',
-];
 ---
 
 <!doctype html>
@@ -44,427 +19,228 @@ const vocab = [
 	<body>
 		<Header />
 		<main>
-			<section class="hero">
-				<div class="prompt-line">
-					<span class="mg-label">field notes · bay area · est. 2024</span>
-					<span class="mg-label meta">vol. 01</span>
-				</div>
-
-				<h1 class="hero-title">
-					<span class="row">The hardest problems in AI</span>
-					<span class="row">aren't in the <span class="hl">models</span>.</span>
-					<span class="row accent">They're in the <span class="hl-accent">data</span>.<span class="cursor" aria-hidden="true"></span></span>
-				</h1>
-
-				<p class="deck">
-					Field notes on <em>agentic AI</em> and the data platforms it runs on.
-					Benchmarks on LLM evals, semantic layers, retrieval, and the trust layer
-					between autonomous agents and production data.
-					<span class="deck-sub">Benchmarks over opinions. Working code over diagrams.</span>
+			<section class="intro">
+				<p class="intro-lede">
+					Hi, I’m <strong>Jagadeesh Nagella</strong>, a staff data engineer based in the Bay Area.
+					I write about <em>agentic AI</em> and the data platforms it runs on —
+					benchmarks, failure cases, and working code on LLM evals, semantic layers,
+					retrieval, and the trust layer between autonomous agents and production data.
 				</p>
-
-				<div class="vocab" aria-label="Keywords">
-					{vocab.map(v => <span class="chip">{v}</span>)}
-				</div>
-
-				<div class="actions">
-					<a href="/blog" class="btn">Read the writing <span class="arr" aria-hidden="true">→</span></a>
-					<a href="/about" class="btn ghost">About</a>
-					<a href="/rss.xml" class="btn text">rss</a>
-				</div>
+				<p class="intro-meta">
+					<a href="/rss.xml">Subscribe</a>
+					<span class="sep">·</span>
+					<a href="https://github.com/JagadeeshNagella" target="_blank" rel="noopener">GitHub</a>
+					<span class="sep">·</span>
+					<a href="https://www.linkedin.com/in/jagadeeshnagella" target="_blank" rel="noopener">LinkedIn</a>
+					<span class="sep">·</span>
+					<a href="/about">About</a>
+				</p>
 			</section>
 
-			<section class="beats" aria-label="Topics">
-				<ul class="beats-grid">
-					{beats.map((b) => (
+			<section class="writing" aria-label="Latest writing">
+				<header class="w-head">
+					<h2>Latest writing</h2>
+					<a class="w-all" href="/blog">All writing <span class="arr">→</span></a>
+				</header>
+				<ul class="post-list">
+					{posts.map((p) => (
 						<li>
-							<span class="beats-k">{b.k}</span>
-							<span class="beats-note">{b.n}</span>
-							<span class="beats-mark" aria-hidden="true">→</span>
+							<a href={`/blog/${p.id}/`}>
+								<time class="pl-date"><FormattedDate date={p.data.pubDate} /></time>
+								<h3 class="pl-title">{p.data.title}</h3>
+								<p class="pl-deck">{p.data.description}</p>
+							</a>
 						</li>
 					))}
 				</ul>
 			</section>
 
-			{latest && (
-				<section class="featured">
-					<div class="section-head">
-						<div class="sh-l">
-							<span class="mg-label">02 / latest</span>
-							<h2 class="section-title">Latest dispatch.</h2>
-						</div>
-						<FormattedDate date={latest.data.pubDate} />
-					</div>
-					<a class="featured-card" href={`/blog/${latest.id}/`}>
-						<div class="fc-meta">
-							<span class="chip">dispatch</span>
-							{latest.data.tags && latest.data.tags.slice(0, 3).map(t => (
-								<span class="chip"><span class="k">#</span>{t}</span>
-							))}
-						</div>
-						<h3 class="fc-title">{latest.data.title}</h3>
-						<p class="fc-deck">{latest.data.description}</p>
-						<span class="read">Read the piece <span class="arr" aria-hidden="true">→</span></span>
-					</a>
-				</section>
-			)}
-
-			{rest.length > 0 && (
-				<section class="archive">
-					<div class="section-head">
-						<div class="sh-l">
-							<span class="mg-label">03 / previously</span>
-							<h2 class="section-title">The archive.</h2>
-						</div>
-						<a class="all" href="/blog">Full archive <span class="arr" aria-hidden="true">→</span></a>
-					</div>
-					<ul>
-						{rest.map(p => (
-							<li>
-								<a href={`/blog/${p.id}/`}>
-									<span class="idx-date tabular"><FormattedDate date={p.data.pubDate} /></span>
-									<span class="idx-title">{p.data.title}</span>
-									<span class="idx-tags">
-										{p.data.tags?.slice(0, 2).map(t => <span>#{t}</span>)}
-									</span>
-									<span class="idx-arr" aria-hidden="true">→</span>
-								</a>
-							</li>
-						))}
-					</ul>
-				</section>
-			)}
-
-			<section class="cta">
+			<section class="elsewhere">
+				<h2>Elsewhere</h2>
 				<p>
-					Working on agentic AI, LLM evals, MCP server design, or the trust layer between data and AI?
-					<a href="https://www.linkedin.com/in/jagadeeshnagella" target="_blank" rel="noopener">Find me on LinkedIn<span class="mk">↗</span></a>
-					or <a href="https://github.com/JagadeeshNagella" target="_blank" rel="noopener">GitHub<span class="mk">↗</span></a>.
+					Find me on <a href="https://github.com/JagadeeshNagella" target="_blank" rel="noopener">GitHub</a>,
+					<a href="https://www.linkedin.com/in/jagadeeshnagella" target="_blank" rel="noopener">LinkedIn</a>, and
+					<a href="https://dev.to/jagadeeshnagella" target="_blank" rel="noopener">dev.to</a>.
+					Posts land here first; selected ones cross-post to the usual places.
 				</p>
 			</section>
+
+			<section class="colophon">
+				<h2>Working on something at the trust layer?</h2>
+				<p>
+					Semantic layers for agents, MCP server design, LLM evals, data contracts,
+					or anything else where agents meet production data — I’d like to hear about it.
+					<a href="https://www.linkedin.com/in/jagadeeshnagella" target="_blank" rel="noopener">Say hello.</a>
+				</p>
+			</section>
+
+			<div class="brand-plaque" aria-hidden="true">Jagadeesh</div>
 		</main>
 		<Footer />
 
 		<style>
 			main {
-				max-width: var(--shell);
+				max-width: 42rem;
 				margin: 0 auto;
-				padding: clamp(2.6rem, 5vw, 4.4rem) clamp(1rem, 4vw, 2rem) 2rem;
+				padding: clamp(3rem, 6vw, 5rem) clamp(1rem, 4vw, 2rem) 0;
 			}
 
-			/* — HERO — */
-			.hero { max-width: 62rem; margin-bottom: 4.5rem; }
-			.prompt-line {
-				display: flex;
-				justify-content: space-between;
-				align-items: center;
-				gap: 1rem;
-				padding: 0 0 1rem;
-				margin: 0 0 2rem;
-				border-bottom: 1px solid var(--border);
-			}
-			.meta { font-variant-numeric: tabular-nums; }
-
-			.hero-title {
+			/* — INTRO — */
+			.intro { margin-bottom: 4rem; }
+			.intro-lede {
 				font-family: var(--f-display);
-				font-weight: 600;
-				font-size: var(--step-5);
-				line-height: 0.98;
-				letter-spacing: -0.04em;
+				font-size: clamp(1.5rem, 1rem + 2vw, 2.2rem);
+				line-height: 1.22;
+				color: var(--ink);
 				margin: 0 0 1.6rem;
-				color: var(--ink);
+				letter-spacing: -0.005em;
 			}
-			.hero-title .row { display: block; }
-			.hero-title .hl { color: var(--ink-soft); }
-			.hero-title .hl-accent {
-				color: var(--accent);
-				position: relative;
-			}
-			.hero-title .hl-accent::after {
-				content: "";
-				position: absolute;
-				left: 0; right: 0; bottom: 6%;
-				height: 10%;
-				background: color-mix(in srgb, var(--accent) 25%, transparent);
-				z-index: -1;
-			}
-
-			.deck {
-				font-family: var(--f-body);
-				font-weight: 400;
-				font-size: var(--step-1);
-				line-height: 1.5;
-				color: var(--ink-soft);
-				margin: 0 0 1.8rem;
-				max-width: 54ch;
-			}
-			.deck em { color: var(--accent-ink); font-style: normal; font-weight: 500; }
-			.deck .deck-sub {
-				display: block;
-				margin-top: 0.6rem;
-				font-family: var(--f-mono);
-				font-size: 0.8rem;
-				color: var(--ink-mute);
-				letter-spacing: 0.02em;
-			}
-
-			/* Vocab — wrapping chip cluster, no auto-scroll */
-			.vocab {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 0.35rem;
-				margin: 0 0 1.8rem;
-				max-width: 56rem;
-			}
-
-			.actions { display: flex; gap: 0.55rem; flex-wrap: wrap; }
-			.btn {
-				font-family: var(--f-mono);
-				font-size: 0.82rem;
-				padding: 0.75rem 1.15rem;
-				background: var(--accent);
-				color: var(--bg);
-				border: 1px solid var(--accent);
-				border-radius: 3px;
-				text-decoration: none;
-				display: inline-flex;
-				align-items: center;
-				gap: 0.5rem;
-				transition: background 0.15s, color 0.15s, transform 0.15s, box-shadow 0.15s;
-				letter-spacing: 0.02em;
-				font-weight: 500;
-			}
-			.btn .arr { transition: transform 0.2s; }
-			.btn:hover { background: var(--accent-ink); border-color: var(--accent-ink); transform: translateY(-1px); box-shadow: 0 0 0 4px var(--accent-wash); }
-			.btn:hover .arr { transform: translateX(3px); }
-			.btn.ghost { background: transparent; color: var(--ink); border-color: var(--border-strong); }
-			.btn.ghost:hover { border-color: var(--accent); color: var(--accent); box-shadow: none; background: var(--accent-wash); }
-			.btn.text {
-				background: transparent;
-				color: var(--ink-mute);
-				border-color: transparent;
-				padding: 0.5rem 0.4rem;
-				border-radius: 0;
-			}
-			.btn.text:hover { color: var(--accent); box-shadow: none; transform: none; background: transparent; }
-
-			/* — SECTION HEADS — */
-			.section-head {
-				display: flex;
-				justify-content: space-between;
-				align-items: flex-end;
-				gap: 1rem;
-				margin: 0 0 1.4rem;
-				padding: 0 0 0.7rem;
-				border-bottom: 1px solid var(--border);
-			}
-			.sh-l { display: flex; flex-direction: column; gap: 0.3rem; }
-			.section-title {
-				font-family: var(--f-display);
-				font-size: var(--step-2);
-				font-weight: 600;
-				letter-spacing: -0.025em;
-				color: var(--ink);
-				margin: 0;
-			}
-			.sh-r, .section-head :global(time) {
-				font-family: var(--f-mono);
-				font-size: 0.7rem;
-				letter-spacing: 0.08em;
-				color: var(--ink-mute);
-				text-transform: uppercase;
-				font-variant-numeric: tabular-nums;
-			}
-
-			/* — BEATS — */
-			.beats { margin: 0 0 4.5rem; }
-			.beats-grid {
-				list-style: none;
-				margin: 0;
-				padding: 0;
-				display: grid;
-				grid-template-columns: repeat(3, minmax(0, 1fr));
-				gap: 1px;
-				background: var(--border);
-				border: 1px solid var(--border);
-			}
-			.beats-grid li {
-				display: grid;
-				grid-template-columns: 1fr auto;
-				grid-template-rows: auto auto;
-				gap: 0.3rem 0.9rem;
-				padding: 1.4rem 1.4rem;
-				background: var(--bg);
-				transition: background 0.2s, color 0.2s;
-				position: relative;
-			}
-			.beats-grid li:hover { background: var(--surface); }
-			.beats-k {
-				font-family: var(--f-display);
-				font-size: var(--step-1);
-				font-weight: 600;
-				color: var(--ink);
-				letter-spacing: -0.02em;
-				line-height: 1.1;
-			}
-			.beats-note {
-				font-family: var(--f-mono);
-				font-size: 0.74rem;
-				color: var(--ink-mute);
-				letter-spacing: 0.02em;
-				grid-column: 1;
-			}
-			.beats-mark {
-				grid-row: 1 / span 2;
-				align-self: center;
-				color: var(--accent);
-				opacity: 0;
-				transition: opacity 0.2s, transform 0.2s;
-				font-family: var(--f-mono);
-			}
-			.beats-grid li:hover .beats-mark { opacity: 1; transform: translateX(3px); }
-
-			/* — FEATURED — */
-			.featured { margin: 0 0 4.5rem; }
-			.featured-card {
-				display: block;
-				padding: 2rem 2.2rem 1.8rem;
-				background: var(--surface);
-				border: 1px solid var(--border);
-				color: var(--ink);
-				text-decoration: none;
-				transition: border-color 0.2s, transform 0.2s;
-				border-radius: 4px;
-			}
-			.featured-card:hover {
-				border-color: var(--accent);
-				transform: translateY(-2px);
-			}
-			.fc-meta {
-				display: flex;
-				gap: 0.4rem;
-				flex-wrap: wrap;
-				margin-bottom: 1.2rem;
-			}
-			.fc-title {
-				font-family: var(--f-display);
-				font-size: var(--step-3);
-				font-weight: 600;
-				letter-spacing: -0.028em;
-				line-height: 1.02;
-				margin: 0 0 0.55em;
-				color: var(--ink);
-			}
-			.fc-deck {
-				font-family: var(--f-body);
-				font-size: var(--step-0);
-				color: var(--ink-soft);
-				line-height: 1.5;
-				margin: 0 0 1.2em;
-				max-width: 58ch;
-			}
-			.read {
-				font-family: var(--f-mono);
-				font-size: 0.8rem;
-				color: var(--accent);
-				letter-spacing: 0.04em;
-			}
-			.read .arr { display: inline-block; transition: transform 0.2s; }
-			.featured-card:hover .read .arr { transform: translateX(4px); }
-
-			/* — ARCHIVE — */
-			.archive { margin: 0 0 4.5rem; }
-			.all {
+			.intro-lede strong { font-weight: 400; color: var(--ink); background: var(--accent-wash); padding: 0 0.1em; }
+			.intro-lede em { font-style: italic; color: var(--accent); }
+			.intro-lede a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+			.intro-meta {
 				font-family: var(--f-mono);
 				font-size: 0.78rem;
-				color: var(--accent);
-				text-decoration: none;
-				letter-spacing: 0.06em;
-			}
-			.all:hover { text-decoration: underline; }
-			.all .arr { display: inline-block; transition: transform 0.2s; }
-			.all:hover .arr { transform: translateX(3px); }
-			.archive ul { list-style: none; padding: 0; margin: 0; }
-			.archive li { border-bottom: 1px solid var(--border); }
-			.archive a {
-				display: grid;
-				grid-template-columns: 7rem 1fr auto auto;
-				gap: 1.4rem;
-				padding: 1.3rem 0;
-				color: var(--ink);
-				text-decoration: none;
+				color: var(--ink-mute);
+				margin: 0;
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.3rem 0.6rem;
 				align-items: baseline;
-				transition: color 0.15s, padding 0.15s, background 0.2s;
 			}
-			.archive a:hover { padding-left: 0.6rem; background: var(--surface); }
-			.idx-date {
+			.intro-meta a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--border); padding-bottom: 1px; transition: border-color 0.15s, color 0.15s; }
+			.intro-meta a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+			.intro-meta .sep { color: var(--ink-faint); }
+
+			/* — WRITING LIST — */
+			.writing { margin-bottom: 4rem; }
+			.w-head {
+				display: flex;
+				justify-content: space-between;
+				align-items: baseline;
+				margin: 0 0 1.5rem;
+				padding-bottom: 0.7rem;
+				border-bottom: 1px solid var(--border);
+			}
+			.w-head h2 {
+				font-family: var(--f-mono);
+				font-size: 0.78rem;
+				font-weight: 500;
+				letter-spacing: 0.1em;
+				text-transform: uppercase;
+				color: var(--ink);
+				margin: 0;
+			}
+			.w-all {
 				font-family: var(--f-mono);
 				font-size: 0.74rem;
-				color: var(--ink-mute);
-				letter-spacing: 0.04em;
+				color: var(--accent);
+				text-decoration: none;
+				letter-spacing: 0.08em;
+				text-transform: uppercase;
 			}
-			.idx-title {
-				font-family: var(--f-display);
-				font-size: var(--step-1);
-				letter-spacing: -0.02em;
-				line-height: 1.2;
-				font-weight: 600;
+			.w-all:hover { color: var(--accent-ink); }
+			.w-all .arr { display: inline-block; transition: transform 0.2s; }
+			.w-all:hover .arr { transform: translateX(3px); }
+
+			.post-list { list-style: none; margin: 0; padding: 0; }
+			.post-list li { border-bottom: 1px solid var(--border); }
+			.post-list li:first-child { border-top: 1px solid var(--border); }
+			.post-list a {
+				display: block;
+				padding: 2rem 0;
+				text-decoration: none;
+				color: var(--ink);
+				transition: padding 0.15s;
 			}
-			.archive a:hover .idx-title { color: var(--accent); }
-			.idx-tags {
+			.post-list a:hover { padding-left: 0.5rem; }
+			.pl-date {
+				display: block;
 				font-family: var(--f-mono);
 				font-size: 0.72rem;
 				color: var(--ink-mute);
-				display: inline-flex;
-				gap: 0.5rem;
-			}
-			.archive a:hover .idx-tags { color: var(--accent); }
-			.idx-arr {
-				font-family: var(--f-mono);
-				color: var(--accent);
-				opacity: 0.4;
-				transition: opacity 0.15s, transform 0.2s;
-			}
-			.archive a:hover .idx-arr { opacity: 1; transform: translateX(4px); }
-
-			/* — CTA — */
-			.cta {
-				padding: 2rem 2.2rem;
-				background: var(--surface);
-				border: 1px solid var(--border);
-				border-radius: 4px;
-			}
-			.cta-prompt {
-				font-family: var(--f-mono);
-				font-size: 0.74rem;
-				color: var(--accent);
-				letter-spacing: 0.1em;
+				letter-spacing: 0.08em;
 				text-transform: uppercase;
-				margin-bottom: 0.9rem;
+				margin-bottom: 0.5rem;
 			}
-			.cta-prompt .arr { margin-right: 0.3em; }
-			.cta p {
+			.pl-title {
 				font-family: var(--f-display);
-				font-size: var(--step-1);
-				font-weight: 500;
-				line-height: 1.35;
+				font-size: clamp(1.6rem, 1rem + 2.2vw, 2.6rem);
+				font-weight: 400;
+				letter-spacing: -0.01em;
+				line-height: 1.08;
+				margin: 0 0 0.55em;
 				color: var(--ink);
+				transition: color 0.15s;
+			}
+			.post-list a:hover .pl-title { color: var(--accent); }
+			.pl-deck {
+				font-family: var(--f-body);
+				font-size: 1.04rem;
+				line-height: 1.5;
+				color: var(--ink-soft);
 				margin: 0;
 				max-width: 54ch;
-				letter-spacing: -0.015em;
 			}
-			.cta a { color: var(--accent); text-decoration: underline; text-decoration-color: var(--accent); white-space: nowrap; }
-			.cta a .mk { font-size: 0.75em; margin-left: 0.1em; }
 
-			@media (max-width: 960px) {
-				.beats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+			/* — ELSEWHERE / COLOPHON — */
+			.elsewhere, .colophon {
+				padding: 2rem 0;
+				border-top: 1px solid var(--border);
 			}
+			.elsewhere h2, .colophon h2 {
+				font-family: var(--f-mono);
+				font-size: 0.78rem;
+				font-weight: 500;
+				letter-spacing: 0.1em;
+				text-transform: uppercase;
+				color: var(--ink);
+				margin: 0 0 1rem;
+			}
+			.elsewhere p, .colophon p {
+				font-family: var(--f-display);
+				font-size: 1.4rem;
+				line-height: 1.32;
+				color: var(--ink);
+				margin: 0;
+				max-width: 42ch;
+				letter-spacing: -0.005em;
+			}
+			.colophon h2 {
+				font-family: var(--f-display);
+				font-size: clamp(1.4rem, 0.9rem + 1.8vw, 1.9rem);
+				font-weight: 400;
+				text-transform: none;
+				letter-spacing: -0.01em;
+				color: var(--ink);
+				margin: 0 0 0.8rem;
+			}
+			.elsewhere a, .colophon a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; text-decoration-thickness: 2px; }
+			.elsewhere a:hover, .colophon a:hover { color: var(--accent); }
+
+			/* — BRAND PLAQUE at bottom (matthiasott tribute) — */
+			.brand-plaque {
+				font-family: var(--f-display);
+				font-style: italic;
+				font-size: clamp(5rem, 15vw, 14rem);
+				line-height: 0.85;
+				letter-spacing: -0.03em;
+				color: var(--ink);
+				margin: 5rem 0 -0.5rem;
+				overflow: hidden;
+				text-align: left;
+				opacity: 0.95;
+				user-select: none;
+			}
+
 			@media (max-width: 640px) {
-				.beats-grid { grid-template-columns: 1fr; }
-				.prompt-line { flex-direction: column; align-items: flex-start; gap: 0.3rem; }
-				.archive a { grid-template-columns: 1fr; gap: 0.3rem; padding: 1rem 0; }
-				.archive .idx-arr, .archive .idx-tags { display: none; }
-				.cta { padding: 1.5rem 1.6rem; }
+				main { padding-top: 2.4rem; }
+				.intro { margin-bottom: 2.4rem; }
+				.writing { margin-bottom: 2.4rem; }
+				.elsewhere, .colophon { padding: 1.4rem 0; }
+				.elsewhere p, .colophon p { font-size: 1.15rem; }
+				.brand-plaque { margin-top: 2.4rem; }
+				.post-list a { padding: 1.4rem 0; }
 			}
 		</style>
 	</body>

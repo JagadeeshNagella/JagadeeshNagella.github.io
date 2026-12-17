@@ -5,32 +5,51 @@
 */
 
 :root {
-  /* Palette — Perplexity-inspired ivory + turquoise */
-  --bg:         #FBFAF4;
-  --bg-elev:   #F6F3EA;
-  --surface:   #FFFFFF;
-  --surface-2: #F3EFE1;
-  --border:    #E6E0CE;
-  --border-strong: #D0C9B3;
+  /* Matthias Ott palette — light + dark pair, sand neutrals, indigo accent */
+  color-scheme: light dark;
 
-  --ink:       #091717;
-  --ink-soft:  #2E3837;
-  --ink-mute:  #6B7472;
-  --ink-faint: #AAB0AD;
+  /* sand + gray scales */
+  --sand-0:   #f5f1e8;
+  --sand-30:  #a09b8d;
+  --sand-80:  #4a4538;
+  --sand-105: #221f18;
+  --gray-0:   #ffffff;
+  --gray-10:  #efefef;
+  --gray-20:  #e4e4e4;
+  --gray-90:  #333333;
+  --gray-100: #1f1f1f;
+  --gray-102: #1a1a1a;
+  --gray-105: #0f0f0f;
+  --indigo-80: #3f3cbb;
+  --magenta-60: #ff3496;
+  --magenta-70: #d9247d;
 
-  --accent:      #20808D;   /* Perplexity turquoise */
-  --accent-ink:  #0B6673;
-  --accent-wash: #DCECEC;
+  /* semantic tokens — light-dark auto-switch */
+  --bg:            light-dark(var(--gray-10), var(--gray-102));
+  --bg-elev:       light-dark(var(--gray-0), var(--gray-100));
+  --surface:       light-dark(var(--gray-0), var(--gray-100));
+  --surface-2:     light-dark(var(--gray-20), var(--gray-105));
+  --border:        light-dark(var(--sand-105), var(--sand-0));
+  --border-strong: light-dark(var(--sand-105), var(--sand-0));
+
+  --ink:       light-dark(var(--sand-105), var(--sand-0));
+  --ink-soft:  light-dark(var(--sand-80), var(--sand-30));
+  --ink-mute:  light-dark(var(--sand-80), var(--sand-30));
+  --ink-faint: light-dark(#bdb8aa, #5a554a);
+
+  --accent:      var(--indigo-80);
+  --accent-ink:  light-dark(var(--indigo-80), #7a77e0);
+  --accent-wash: light-dark(#e2e1f4, #26245f);
   --accent-ghost: color-mix(in srgb, var(--accent) 10%, var(--bg));
 
-  --cobalt:      #0B6673;
-  --cobalt-wash: #D7EFEE;
+  --cobalt:      var(--indigo-80);
+  --cobalt-wash: light-dark(#e2e1f4, #26245f);
 
-  --warn:        #C44536;
+  --warn:        light-dark(var(--magenta-60), var(--magenta-70));
 
-  /* Typography — Clash Display + Satoshi + JetBrains Mono */
-  --f-display: "Clash Display", "Satoshi", system-ui, sans-serif;
-  --f-body:    "Satoshi", system-ui, sans-serif;
+  /* Typography — Instrument Serif (display, italic-first) + Instrument Sans (body) + JetBrains Mono */
+  --f-display: "Instrument Serif", "Newsreader", Georgia, serif;
+  --f-body:    "Instrument Sans", system-ui, sans-serif;
   --f-mono:    "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --f-ui:      var(--f-mono);
 
@@ -78,38 +97,7 @@ body {
   overflow-x: hidden;
 }
 
-/* Ambient radial — soft teal glow on ivory */
-body::before {
-  content: "";
-  pointer-events: none;
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  background:
-    radial-gradient(1200px 600px at 10% -10%, color-mix(in srgb, var(--accent) 10%, transparent) 0%, transparent 60%),
-    radial-gradient(900px 500px at 100% 0%, color-mix(in srgb, var(--accent) 6%, transparent) 0%, transparent 55%);
-  opacity: 0.7;
-}
-
-/* Grid rail — fine 12-col hairlines, very low contrast */
-body::after {
-  content: "";
-  pointer-events: none;
-  position: fixed;
-  top: 0; bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(var(--shell), 100%);
-  background-image:
-    linear-gradient(to right,
-      var(--grid-color) 0 1px, transparent 1px calc(100% / 12));
-  background-size: calc(100% / 12) 100%;
-  background-repeat: repeat;
-  opacity: 0.35;
-  z-index: 0;
-}
-
-body > * { position: relative; z-index: 1; }
+/* No ambient glows, no grid overlay — editorial calm */
 
 ::selection { background: var(--accent); color: var(--bg); }
 
@@ -125,15 +113,15 @@ a:hover { color: var(--accent); text-decoration-color: var(--accent); }
 
 h1, h2, h3, h4, h5 {
   font-family: var(--f-display);
-  font-weight: 600;
+  font-weight: 400;
   color: var(--ink);
-  line-height: 1.04;
-  letter-spacing: -0.028em;
+  line-height: 1.02;
+  letter-spacing: -0.01em;
   margin: 0 0 0.55em;
 }
-h1 { font-size: var(--step-4); letter-spacing: -0.038em; }
+h1 { font-size: var(--step-4); }
 h2 { font-size: var(--step-2); }
-h3 { font-size: var(--step-1); letter-spacing: -0.02em; }
+h3 { font-size: var(--step-1); }
 
 p { margin: 0 0 1.1em; }
 strong, b { font-weight: 600; color: var(--ink); }
