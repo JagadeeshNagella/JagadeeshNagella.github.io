@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagadeeshnagella.github.io/agent-log-line.schema.json",
+  "title": "Agent tool-call log line",
+  "description": "Append-only event emitted by a verified_write wrapper. See https://jagadeeshnagella.github.io/blog/agent-tool-call-logging/",
+  "oneOf": [
+    { "$ref": "#/$defs/toolEvent" },
+    { "$ref": "#/$defs/blockEvent" },
+    { "$ref": "#/$defs/claimEvent" }
+  ],
+  "$defs": {
+    "toolEvent": {
+      "type": "object",
+      "required": [
+        "type",
+        "run_id",
+        "step",
+        "tool_name",
+        "tool_version",
+        "args",
+        "raw_result",
+        "verification_read"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "tool" },
+        "run_id": { "type": "string", "description": "Correlation id for the whole agent run." },
+        "step": { "type": "integer", "minimum": 1, "description": "Monotonic step within the run." },
+        "tool_name": { "type": "string" },
+        "tool_version": { "type": "string" },
+        "args": { "type": "object", "description": "Arguments passed to the tool. Redact secrets and PII before writing." },
+        "raw_result": { "type": "object", "description": "Tool's own return value (redacted). Not evidence." },
+        "verification_read": { "$ref": "#/$defs/verificationRead" }
+      }
+    },
+    "claimEvent": {
+      "type": "object",
+      "required": ["type", "run_id", "step", "agent_claim"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "claim" },
+        "run_id": { "type": "string" },
+        "step": { "type": "integer", "minimum": 1 },
+        "agent_claim": { "type": "string", "description": "Verbatim sentence the agent uttered after the tool call." }
+      }
+    },
+    "blockEvent": {
+      "type": "object",
+      "required": ["type", "run_id", "step", "reason", "args"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "block" },
+        "run_id": { "type": "string" },
+        "step": { "type": "integer", "minimum": 1 },
+        "reason": { "type": "string" },
+        "args": { "type": "object" }
+      }
+    },
+    "verificationRead": {
+      "type": "object",
+      "required": ["outcome"],
+      "additionalProperties": false,
+      "properties": {
+        "outcome": {
+          "type": "string",
+          "enum": ["verified", "mismatch", "unverifiable"]
+        },
+        "payload": { "type": ["object", "null"], "description": "Raw read-back from the system of record." },
+        "diff": {
+          "type": ["object", "null"],
+          "description": "Per-field mismatch. Each key is a compared field name; value is {expected, got}.",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["expected", "got"],
+            "properties": {
+              "expected": {},
+              "got": {}
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "outcome": { "const": "mismatch" } }, "required": ["outcome"] },
+          "then": { "required": ["diff"] }
+        }
+      ]
+    }
+  }
+}

@@ -25,3 +25,8 @@ pnpm-debug.log*
 
 # Impeccable review artifacts
 .impeccable/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
