@@ -4,11 +4,23 @@
   "title": "Agent tool-call log line",
   "description": "Append-only event emitted by a verified_write wrapper. See https://jagadeeshnagella.github.io/blog/agent-tool-call-logging/",
   "oneOf": [
+    { "$ref": "#/$defs/runEvent" },
     { "$ref": "#/$defs/toolEvent" },
-    { "$ref": "#/$defs/blockEvent" },
-    { "$ref": "#/$defs/claimEvent" }
+    { "$ref": "#/$defs/claimEvent" },
+    { "$ref": "#/$defs/blockEvent" }
   ],
   "$defs": {
+    "runEvent": {
+      "type": "object",
+      "required": ["type", "run_id", "prompt_version", "model"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "run" },
+        "run_id": { "type": "string", "description": "Correlation id for the whole agent run." },
+        "prompt_version": { "type": "string", "description": "Which prompt built this agent." },
+        "model": { "type": "string", "description": "<model-id>@<snapshot>" }
+      }
+    },
     "toolEvent": {
       "type": "object",
       "required": [
@@ -24,12 +36,12 @@
       "additionalProperties": false,
       "properties": {
         "type": { "const": "tool" },
-        "run_id": { "type": "string", "description": "Correlation id for the whole agent run." },
+        "run_id": { "type": "string" },
         "step": { "type": "integer", "minimum": 1, "description": "Monotonic step within the run." },
         "tool_name": { "type": "string" },
         "tool_version": { "type": "string" },
-        "args": { "type": "object", "description": "Arguments passed to the tool. Redact secrets and PII before writing." },
-        "raw_result": { "type": "object", "description": "Tool's own return value (redacted). Not evidence." },
+        "args": { "type": "object", "description": "Arguments passed to the tool. Redacted before writing." },
+        "raw_result": { "type": "object", "description": "The tool's own return value, redacted. Not evidence. Empty if the tool raised." },
         "verification_read": { "$ref": "#/$defs/verificationRead" }
       }
     },
@@ -41,17 +53,19 @@
         "type": { "const": "claim" },
         "run_id": { "type": "string" },
         "step": { "type": "integer", "minimum": 1 },
-        "agent_claim": { "type": "string", "description": "Verbatim sentence the agent uttered after the tool call." }
+        "agent_claim": { "type": "string", "description": "Verbatim sentence the agent uttered after the tool call. A hypothesis, not evidence." }
       }
     },
     "blockEvent": {
       "type": "object",
-      "required": ["type", "run_id", "step", "reason", "args"],
+      "required": ["type", "run_id", "step", "tool_name", "tool_version", "reason", "args"],
       "additionalProperties": false,
       "properties": {
         "type": { "const": "block" },
         "run_id": { "type": "string" },
         "step": { "type": "integer", "minimum": 1 },
+        "tool_name": { "type": "string" },
+        "tool_version": { "type": "string" },
         "reason": { "type": "string" },
         "args": { "type": "object" }
       }
@@ -63,12 +77,12 @@
       "properties": {
         "outcome": {
           "type": "string",
-          "enum": ["verified", "mismatch", "unverifiable"]
+          "enum": ["verified", "mismatch", "unverifiable", "error"]
         },
-        "payload": { "type": ["object", "null"], "description": "Raw read-back from the system of record." },
+        "payload": { "type": ["object", "null"], "description": "Read-back from the system of record, redacted. With duplicates: {\"rows\": [...]}." },
         "diff": {
           "type": ["object", "null"],
-          "description": "Per-field mismatch. Each key is a compared field name; value is {expected, got}.",
+          "description": "Per-field mismatch. Each key is a compared field name (or row_count); value is {expected, got}.",
           "additionalProperties": {
             "type": "object",
             "required": ["expected", "got"],
@@ -77,12 +91,17 @@
               "got": {}
             }
           }
-        }
+        },
+        "error": { "type": "string", "description": "Exception type name when outcome is error." }
       },
       "allOf": [
         {
           "if": { "properties": { "outcome": { "const": "mismatch" } }, "required": ["outcome"] },
           "then": { "required": ["diff"] }
+        },
+        {
+          "if": { "properties": { "outcome": { "const": "error" } }, "required": ["outcome"] },
+          "then": { "required": ["error"] }
         }
       ]
     }
