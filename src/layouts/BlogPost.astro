@@ -48,7 +48,7 @@ const {
     <div class="shell">
       <header class="post-head">
         <div class="dateline">
-          <span class="prompt"><span class="arr">▸</span><span class="user">jn</span>@<span class="path">dispatch</span>:~$</span>
+          <span class="dl-k">Dispatch</span>
           <span class="dl-v"><FormattedDate date={pubDate} /></span>
           {readingTime > 0 && (
             <>
@@ -124,7 +124,7 @@ const {
         color: var(--ink-mute);
         font-variant-numeric: tabular-nums;
       }
-      .dateline .prompt { margin-right: 0.4rem; }
+      .dateline .dl-k { color: var(--accent); margin-right: 0.35rem; text-transform: uppercase; letter-spacing: 0.22em; }
       .dateline .dl-v { color: var(--ink); }
       .dateline .dl-sep { color: var(--border-strong); margin: 0 0.1rem; }
 
