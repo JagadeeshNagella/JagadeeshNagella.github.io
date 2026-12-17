@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="hero-title hero-desc">
+  <title id="hero-title">The agent says done. The database says otherwise.</title>
+  <desc id="hero-desc">Two panels. Left: the agent calls a refund tool, gets HTTP 200, and reports success. Right: a read-back from the system of record for the same id returns zero rows.</desc>
+
+  <defs>
+    <style>
+      .bg { fill: transparent; }
+      .ink { fill: currentColor; }
+      .rule { stroke: currentColor; stroke-width: 1.5; fill: none; opacity: 0.35; }
+      .frame { stroke: currentColor; stroke-width: 1.5; fill: none; opacity: 0.5; }
+      .accent { stroke: #3f3cbb; fill: #3f3cbb; }
+      .accentStroke { stroke: #3f3cbb; fill: none; stroke-width: 2.2; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 24px; fill: currentColor; }
+      .mono-s { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 18px; fill: currentColor; opacity: 0.7; }
+      .mono-xs { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 14px; fill: currentColor; opacity: 0.55; letter-spacing: 0.1em; }
+      .display { font-family: "Instrument Serif", Georgia, serif; font-size: 44px; font-style: italic; fill: currentColor; }
+      .display-s { font-family: "Instrument Serif", Georgia, serif; font-size: 28px; fill: currentColor; opacity: 0.75; }
+      .caption { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 20px; fill: currentColor; opacity: 0.8; }
+      .accent-ink { fill: #3f3cbb; }
+      .big-no { fill: none; stroke: #3f3cbb; stroke-width: 3; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="1600" height="900"/>
+
+  <!-- Masthead -->
+  <text x="80" y="90" class="mono-xs">FIG. 01 · CLAIM VS READ-BACK · illustrative</text>
+  <line x1="80" y1="110" x2="1520" y2="110" class="rule"/>
+
+  <!-- Left panel: what the agent says -->
+  <g id="left-panel">
+    <text x="80" y="170" class="mono-xs" fill="#3f3cbb">AGENT_CLAIM</text>
+    <text x="80" y="235" class="display">"Refund created</text>
+    <text x="80" y="285" class="display">for A123."</text>
+
+    <rect x="80" y="340" width="640" height="200" class="frame"/>
+    <text x="100" y="375" class="mono-xs">POST /refunds</text>
+    <text x="100" y="420" class="mono">{</text>
+    <text x="130" y="450" class="mono">  "order_id": "A123",</text>
+    <text x="130" y="480" class="mono">  "amount": 49.99</text>
+    <text x="100" y="510" class="mono">}</text>
+
+    <rect x="80" y="560" width="640" height="54" class="accent" opacity="0.18"/>
+    <text x="100" y="595" class="mono accent-ink">HTTP 200 · {"id": "rf_abc", "status": "created"} ✓</text>
+
+    <text x="80" y="680" class="mono-s">Every log line is green.</text>
+    <text x="80" y="710" class="mono-s">Dashboards are green.</text>
+    <text x="80" y="740" class="mono-s">The agent moves on.</text>
+  </g>
+
+  <!-- Divider -->
+  <line x1="800" y1="140" x2="800" y2="820" class="rule"/>
+
+  <!-- Right panel: what the record says -->
+  <g id="right-panel">
+    <text x="880" y="170" class="mono-xs" fill="#3f3cbb">VERIFICATION_READ · system of record</text>
+
+    <rect x="880" y="200" width="640" height="130" class="frame"/>
+    <text x="900" y="235" class="mono-xs">query</text>
+    <text x="900" y="275" class="mono">SELECT * FROM refunds</text>
+    <text x="900" y="305" class="mono">WHERE id = 'rf_abc';</text>
+
+    <g transform="translate(880 400)">
+      <circle cx="90" cy="90" r="78" class="big-no"/>
+      <line x1="40" y1="140" x2="140" y2="40" class="big-no"/>
+    </g>
+
+    <text x="1060" y="470" class="display">0 rows.</text>
+
+    <text x="880" y="560" class="caption">The tool said yes.</text>
+    <text x="880" y="595" class="caption">The database said no.</text>
+
+    <text x="880" y="700" class="mono-xs">outcome: unverifiable</text>
+    <text x="880" y="725" class="mono-xs">fail closed · do not report "done"</text>
+  </g>
+
+  <line x1="80" y1="820" x2="1520" y2="820" class="rule"/>
+  <text x="80" y="865" class="mono-xs">JUDGE AN AGENT BY WHAT CHANGED IN THE WORLD, NOT BY WHAT THE AGENT SAID.</text>
+</svg>
