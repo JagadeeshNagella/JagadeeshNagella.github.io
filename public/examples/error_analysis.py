@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import math
 import random
+import zlib
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any, Callable, Optional
@@ -109,7 +110,7 @@ def stratified_sample(
         quota = base + (1 if s in extra else 0)
         bucket = strata[s]
         take = min(quota, len(bucket))
-        rng2 = random.Random(seed ^ hash(s))
+        rng2 = random.Random(seed ^ zlib.adler32(s.encode()))  # ponytail: adler32 is PYTHONHASHSEED-independent
         result.extend(rng2.sample(bucket, take))
 
     return result

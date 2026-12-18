@@ -326,7 +326,7 @@ def saturation(ordered_labels, window=20, minimum=100) -> Saturation:
     return Saturation(reviewed, len(seen), since, reviewed >= minimum and since >= window)
 ```
 
-One thing I learned writing it: **saturation depends on codebook granularity.** Measured on the eight fine-grained round-1 categories in the demo, the last new category appeared 17 traces before the end — not saturated (window requires 20). After merging to five, it is 35 — saturated. The merged view looks calmer because merging hides discovery. Run the stopping check on the finer labels, then merge.
+One thing I learned writing it: **saturation depends on codebook granularity.** Measured on the eight fine-grained round-1 categories in the demo, the last new category appeared 77 traces before the end — saturated (window requires 20). After merging to five, it is 93 — still saturated. Both views are saturated here, which is a good sign at n=100. But on a richer codebook the fine view will often saturate later. Run the stopping check on the finer labels, then merge.
 
 A Monte Carlo simulation over 1,000 trials with the demo's five-category codebook gives: mean traces to saturation 100.7, P(saturated by n=100) = 0.924. The rule holds about 92% of the time at exactly 100 traces; for the other 8% you need a few more.
 
@@ -344,16 +344,16 @@ A Monte Carlo simulation over 1,000 trials with the demo's five-category codeboo
 
 Everything above, run end to end. [`demo_error_analysis.py`](https://jagadeeshnagella.github.io/examples/demo_error_analysis.py) builds a 2,000-trace pool for the property-search assistant, plants eight failure modes at known rates, draws a 100-trace stratified sample, and runs the pipeline. **The data is synthetic and the failures are planted.** The numbers show the tooling working. They are not failure rates for any real system. The reviewer's pass/fail and notes are stood in for by the planted labels, because the point is the bookkeeping, not the reading. The seed (7) was fixed before the first run and not tuned.
 
-Round 1, eight fine-grained categories, 100 traces, 28% of traces fail:
+Round 1, eight fine-grained categories, 100 traces, 38% of traces fail:
 
-    missing bedroom filter         6/100   6.0%   95% CI [2.8%, 12.5%]
-    missing pet filter             5/100   5.0%   95% CI [2.2%, 11.2%]
-    wrong tone                     5/100   5.0%   95% CI [2.2%, 11.2%]
-    fabricated feature             4/100   4.0%   95% CI [1.6%, 9.8%]
-    missing price filter           4/100   4.0%   95% CI [1.6%, 9.8%]
-    fabricated client activity     3/100   3.0%   95% CI [1.0%, 8.5%]
-    malformed output               3/100   3.0%   95% CI [1.0%, 8.5%]
-    double-booked calendar         1/100   1.0%   95% CI [0.2%, 5.4%]
+    missing pet filter             9/100   9.0%   95% CI [4.8%, 16.2%]
+    double-booked calendar         6/100   6.0%   95% CI [2.8%, 12.5%]
+    wrong tone                     6/100   6.0%   95% CI [2.8%, 12.5%]
+    fabricated client activity     5/100   5.0%   95% CI [2.2%, 11.2%]
+    fabricated feature             5/100   5.0%   95% CI [2.2%, 11.2%]
+    missing bedroom filter         5/100   5.0%   95% CI [2.2%, 11.2%]
+    missing price filter           5/100   5.0%   95% CI [2.2%, 11.2%]
+    malformed output               2/100   2.0%   95% CI [0.6%, 7.0%]
 
 No single category looks dominant, and that is the lesson: **fine categories split a real problem into pieces too small to see.** The three `missing ... filter` rows share a root cause (the SQL drops a requirement the user stated). Merge them, and merge the two fabrication rows, and the codebook logs it:
 
@@ -362,33 +362,33 @@ No single category looks dominant, and that is the lesson: **fine categories spl
 
 Round 2:
 
-    missing query constraints     15/100  15.0%   95% CI [9.3%, 23.3%]
-    fabricated content             5/100   5.0%   95% CI [2.2%, 11.2%]
-    wrong tone                     5/100   5.0%   95% CI [2.2%, 11.2%]
-    malformed output               3/100   3.0%   95% CI [1.0%, 8.5%]
-    double-booked calendar         1/100   1.0%   95% CI [0.2%, 5.4%]
+    missing query constraints     19/100  19.0%   95% CI [12.5%, 27.8%]
+    fabricated content            10/100  10.0%   95% CI [5.5%, 17.4%]
+    double-booked calendar         6/100   6.0%   95% CI [2.8%, 12.5%]
+    wrong tone                     6/100   6.0%   95% CI [2.8%, 12.5%]
+    malformed output               2/100   2.0%   95% CI [0.6%, 7.0%]
 
 Now there is a clear leader. Which stage to open first, by first failure:
 
-    sql          15
-    scheduling    1
-    answer        9
-    format        3
+    sql          19
+    scheduling    3
+    answer       15
+    format        1
 
 Then the triage output, using re-weighted production estimates (not raw sample rates), with the decision function and severity inputs I supplied:
 
-    missing query constraints    prod 13.4% sev 4  priority 0.54  -> CODE_CHECK
-    fabricated content           prod  8.8% sev 5  priority 0.44  -> JUDGE
-    malformed output             prod  3.3% sev 3  priority 0.10  -> DEFER
-    wrong tone                   prod  4.5% sev 2  priority 0.09  -> DEFER
-    double-booked calendar       prod  0.6% sev 5  priority 0.03  -> CODE_CHECK (guardrail)
+    missing query constraints    prod 19.9% sev 4  priority 0.79  -> CODE_CHECK
+    fabricated content           prod 10.7% sev 5  priority 0.53  -> JUDGE
+    double-booked calendar       prod  9.1% sev 5  priority 0.46  -> CODE_CHECK
+    wrong tone                   prod  5.9% sev 2  priority 0.12  -> JUDGE
+    malformed output             prod  0.9% sev 3  priority 0.03  -> DEFER
 
-Read it as a plan. Constraints are objective (does the SQL contain the filter the user named?), so write a code check. Fabrication needs interpretation, so write a judge and validate it. Double-booking has a 0.6% production rate but is flagged as a guardrail — a booking conflict costs the user real time, so it gets a code check regardless of rate. Tone and malformed output are deferred.
+Read it as a plan. Constraints are objective (does the SQL contain the filter the user named?), so write a code check. Fabrication needs interpretation, so write a judge and validate it. Double-booking is flagged as a guardrail — a booking conflict costs the user real time, so it gets a code check regardless of rate. Malformed output is deferred.
 
 **Two honest caveats the demo surfaced:**
 
-1. **Stratified rates are not production rates.** Wrong tone: raw stratified rate 5.0%, production estimate 4.5% — slightly lower because the rate is a bit higher in the smaller segments that stratification over-represents. For missing query constraints: raw 15.0%, production estimate 13.4% — same direction, different reason: missing constraint failures are slightly more concentrated in the standard segment, which is 70% of traffic. Neither difference is dramatic at this n, but the direction matters for borderline triage calls.
-2. **The triage threshold is a judgement call.** Wrong tone is deferred at severity 2 even though its re-weighted rate (4.5%) nearly reaches the 5% default. Raise severity to 3 and it would get an evaluator. Borderline categories like that deserve a conversation, not a function call. The function makes the reasoning explicit and repeatable; it does not replace the decision.
+1. **Stratified rates are not production rates.** Wrong tone: raw stratified rate 6.0%, production estimate 5.9% — close because tone failures are roughly evenly distributed across segments. For missing query constraints: raw 19.0%, production estimate 19.9% — slightly higher because missing-constraint failures are slightly more concentrated in the investor segment, which stratification over-represents. Neither difference is dramatic at this n, but the direction matters for borderline triage calls.
+2. **The triage threshold is a judgement call.** Wrong tone gets a JUDGE action at severity 2 because its re-weighted rate (5.9%) clears the 5% default. Raise severity to 3 and it would rank higher than double-booked calendar. Borderline categories like that deserve a conversation, not a function call. The function makes the reasoning explicit and repeatable; it does not replace the decision.
 
 ## Quality attributes
 
