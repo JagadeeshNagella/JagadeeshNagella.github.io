@@ -1,6 +1,7 @@
 ---
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
+import HairlineHero from '../components/HairlineHero.astro';
 import Header from '../components/Header.astro';
 ---
 
@@ -15,275 +16,127 @@ import Header from '../components/Header.astro';
 	<body>
 		<Header />
 		<main>
-			<section class="hd">
-				<div class="prompt-line">
-					<span class="mg-label">About · operator notes</span>
-					<span class="mg-label">17 yrs · bay area</span>
+			<HairlineHero>
+				<p class="eyebrow">17 yrs · Bay Area</p>
+				<h1 class="hero-title">I build the systems <span class="accent">data actually runs on</span>.</h1>
+				<p class="hero-sub">Staff data engineer. Hadoop → Spark → Kafka → the lakehouse → now agentic AI and the trust layer between autonomous agents and production data.</p>
+			</HairlineHero>
+
+			<div class="body">
+				<div class="grid">
+					<section class="body-copy">
+						<p>
+							The hardest problems in AI are not in the models. They sit one layer down:
+							data quality, governance, latency — and whether an autonomous agent should be
+							allowed to touch a production table at all.
+						</p>
+
+						<blockquote>
+							An LLM is only as governed as the metric view it queries. The hard part is not the prompt; it is the contract.
+						</blockquote>
+
+						<h2>What I work on</h2>
+						<p>
+							Low-latency pipelines. Highly-available lakehouses. Semantic layers as
+							governed contracts between LLMs and production data, so a model cannot
+							invent a number. Architecture built for production load.
+						</p>
+						<p>
+							Right now that means agentic systems — LLM evals, context engineering,
+							latency budgets, and the trust layer between autonomous agents and the
+							data they query. Governed metric views and semantic contracts. MCP servers
+							that expose tools safely. Eval harnesses that catch regressions before
+							they ship.
+						</p>
+
+						<h2>Focus areas</h2>
+						<ol class="focus">
+							<li><span class="f-k">Agentic AI &amp; orchestration.</span><span class="f-v">Autonomous agents on production data. Tool use, policy, autonomy limits.</span></li>
+							<li><span class="f-k">LLM evals &amp; judge models.</span><span class="f-v">Deterministic harnesses, red-teaming, regression gates in CI.</span></li>
+							<li><span class="f-k">Semantic layer for LLMs.</span><span class="f-v">Certified metric views and governed contracts. An LLM bound to one cannot invent a number.</span></li>
+							<li><span class="f-k">MCP + A2A.</span><span class="f-v">Model Context Protocol, agent-to-agent orchestration, scoped tool access.</span></li>
+							<li><span class="f-k">Retrieval &amp; context engineering.</span><span class="f-v">Hybrid search, reranking, prompt caching, long-context patterns.</span></li>
+							<li><span class="f-k">Open lakehouse.</span><span class="f-v">Iceberg, Delta, catalog interoperability, time-travel at scale.</span></li>
+							<li><span class="f-k">Trust &amp; security.</span><span class="f-v">SQL injection in agent tools, audit trails, autonomy boundaries when money is on the line.</span></li>
+						</ol>
+
+						<h2>How I write</h2>
+						<p>
+							Each piece starts from a benchmark, a failure case, or a result I could
+							reproduce. When there is code, it ships with a <code>make demo</code>,
+							tests in CI, and a <code>docs/lessons.md</code> that says what surprised
+							me. When there is not, the numbers are the point.
+						</p>
+					</section>
+
+					<aside class="rail" aria-label="Specs">
+						<div class="rail-block">
+							<div class="rail-head"><span class="mg-label">spec</span><span class="rail-n">01</span></div>
+							<dl>
+								<dt>years</dt><dd class="tabular">17</dd>
+								<dt>based</dt><dd>Bay Area</dd>
+								<dt>current</dt><dd>agentic trust layer</dd>
+								<dt>since</dt><dd>Dec 2026</dd>
+								<dt>posts</dt><dd class="tabular">02 · growing</dd>
+							</dl>
+						</div>
+						<div class="rail-block">
+							<div class="rail-head"><span class="mg-label">stack</span><span class="rail-n">02</span></div>
+							<ul class="stack-list">
+								<li>Kafka</li><li>Iceberg</li><li>Delta</li><li>Databricks</li>
+								<li>DuckDB</li><li>Spark</li><li>Unity Catalog</li><li>dbt</li>
+								<li>Airflow</li><li>MCP</li><li>A2A</li><li>Python</li>
+								<li>AWS</li><li>Kubernetes</li>
+							</ul>
+						</div>
+						<div class="rail-block">
+							<div class="rail-head"><span class="mg-label">reach</span><span class="rail-n">03</span></div>
+							<ul class="reach-list">
+								<li><a href="https://github.com/JagadeeshNagella" target="_blank" rel="noopener">github<span class="mk">↗</span></a></li>
+								<li><a href="https://www.linkedin.com/in/jagadeeswara-rao-nagella-40178815/" target="_blank" rel="noopener">linkedin<span class="mk">↗</span></a></li>
+								<li><a href="https://dev.to/jagadeeshnagella" target="_blank" rel="noopener">dev.to<span class="mk">↗</span></a></li>
+								<li><a href="/rss.xml">rss</a></li>
+							</ul>
+						</div>
+					</aside>
 				</div>
-
-				<h1>I build the systems <span class="accent">data actually runs on</span>.</h1>
-				<p class="role">
-					Staff data engineer. Hadoop → Spark → Kafka → the lakehouse → now agentic AI
-					and the trust layer between autonomous agents and production data.
-				</p>
-			</section>
-
-			<div class="grid">
-				<section class="body-copy">
-					<p>
-						The hardest problems in AI are not in the models. They sit one layer down:
-						data quality, governance, latency — and whether an autonomous agent should be
-						allowed to touch a production table at all.
-					</p>
-
-					<blockquote>
-						An LLM is only as governed as the metric view it queries. The hard part is not the prompt; it is the contract.
-					</blockquote>
-
-					<h2>What I work on</h2>
-					<p>
-						Low-latency pipelines. Highly-available lakehouses. Semantic layers as
-						governed contracts between LLMs and production data, so a model cannot
-						invent a number. Architecture built for production load.
-					</p>
-					<p>
-						Right now that means agentic systems — LLM evals, context engineering,
-						latency budgets, and the trust layer between autonomous agents and the
-						data they query. Governed metric views and semantic contracts. MCP servers
-						that expose tools safely. Eval harnesses that catch regressions before
-						they ship.
-					</p>
-
-					<h2>Focus areas</h2>
-					<ol class="focus">
-						<li>
-							<span class="f-k">Agentic AI &amp; orchestration.</span>
-							<span class="f-v">Autonomous agents on production data. Tool use, policy, autonomy limits.</span>
-						</li>
-						<li>
-							<span class="f-k">LLM evals &amp; judge models.</span>
-							<span class="f-v">Deterministic harnesses, red-teaming, regression gates in CI.</span>
-						</li>
-						<li>
-							<span class="f-k">Semantic layer for LLMs.</span>
-							<span class="f-v">Certified metric views and governed contracts. An LLM bound to one cannot invent a number.</span>
-						</li>
-						<li>
-							<span class="f-k">MCP + A2A.</span>
-							<span class="f-v">Model Context Protocol, agent-to-agent orchestration, scoped tool access.</span>
-						</li>
-						<li>
-							<span class="f-k">Retrieval &amp; context engineering.</span>
-							<span class="f-v">Hybrid search, reranking, prompt caching, long-context patterns.</span>
-						</li>
-						<li>
-							<span class="f-k">Open lakehouse.</span>
-							<span class="f-v">Iceberg, Delta, catalog interoperability, time-travel at scale.</span>
-						</li>
-						<li>
-							<span class="f-k">Trust &amp; security.</span>
-							<span class="f-v">SQL injection in agent tools, audit trails, autonomy boundaries when money is on the line.</span>
-						</li>
-					</ol>
-
-					<h2>How I write</h2>
-					<p>
-						Each piece starts from a benchmark, a failure case, or a result I could
-						reproduce. When there is code, it ships with a <code>make demo</code>,
-						tests in CI, and a <code>docs/lessons.md</code> that says what surprised
-						me. When there is not, the numbers are the point.
-					</p>
-				</section>
-
-				<aside class="rail" aria-label="Specs">
-					<div class="rail-block">
-						<div class="rail-head"><span class="mg-label">spec</span><span class="rail-n">01</span></div>
-						<dl>
-							<dt>years</dt><dd class="tabular">17</dd>
-							<dt>based</dt><dd>Bay Area</dd>
-							<dt>current</dt><dd>agentic trust layer</dd>
-							<dt>since</dt><dd>Dec 2026</dd>
-							<dt>posts</dt><dd class="tabular">02 · growing</dd>
-						</dl>
-					</div>
-					<div class="rail-block">
-						<div class="rail-head"><span class="mg-label">stack</span><span class="rail-n">02</span></div>
-						<ul class="stack-list">
-							<li>Kafka</li><li>Iceberg</li><li>Delta</li><li>Databricks</li>
-							<li>DuckDB</li><li>Spark</li><li>Unity Catalog</li><li>dbt</li>
-							<li>Airflow</li><li>MCP</li><li>A2A</li><li>Python</li>
-							<li>AWS</li><li>Kubernetes</li>
-						</ul>
-					</div>
-					<div class="rail-block">
-						<div class="rail-head"><span class="mg-label">reach</span><span class="rail-n">03</span></div>
-						<ul class="reach-list">
-							<li><a href="https://github.com/JagadeeshNagella" target="_blank" rel="noopener">github<span class="mk">↗</span></a></li>
-							<li><a href="https://www.linkedin.com/in/jagadeeswara-rao-nagella-40178815/" target="_blank" rel="noopener">linkedin<span class="mk">↗</span></a></li>
-							<li><a href="https://dev.to/jagadeeshnagella" target="_blank" rel="noopener">dev.to<span class="mk">↗</span></a></li>
-							<li><a href="/rss.xml">rss</a></li>
-						</ul>
-					</div>
-				</aside>
 			</div>
 		</main>
 		<Footer />
 
 		<style>
-			main {
-				max-width: var(--shell);
-				margin: 0 auto;
-				padding: clamp(2.6rem, 5vw, 4.4rem) clamp(1rem, 4vw, 2rem) 2rem;
-			}
-			.hd { max-width: 60rem; margin-bottom: 3rem; }
-			.prompt-line {
-				display: flex;
-				justify-content: space-between;
-				align-items: center;
-				gap: 1rem;
-				padding: 0 0 1rem;
-				margin: 0 0 1.6rem;
-				border-bottom: 1px solid var(--border);
-			}
-			.hd h1 {
-				font-family: var(--f-display);
-				font-size: var(--step-4);
-				font-weight: 600;
-				letter-spacing: -0.038em;
-				line-height: 1.02;
-				margin: 0 0 1rem;
-			}
-			.hd h1 .accent { color: var(--accent); }
-			.hd .role {
-				font-family: var(--f-body);
-				font-size: var(--step-1);
-				color: var(--ink-soft);
-				line-height: 1.5;
-				margin: 0;
-				max-width: 54ch;
-			}
-
-			.grid {
-				display: grid;
-				grid-template-columns: minmax(0, 1fr) 20rem;
-				column-gap: 3.5rem;
-				align-items: start;
-			}
-
-			.body-copy {
-				max-width: var(--measure);
-				font-family: var(--f-body);
-				font-size: 1.04rem;
-				line-height: 1.68;
-				color: var(--ink-soft);
-			}
-			.body-copy h2 {
-				font-family: var(--f-display);
-				font-size: var(--step-2);
-				font-weight: 600;
-				color: var(--ink);
-				margin: 2.2em 0 0.5em;
-				letter-spacing: -0.025em;
-			}
+			main { padding: 0; }
+			.eyebrow { font-family: var(--f-mono); font-size: 0.72rem; color: #a09b8d; letter-spacing: 0.1em; text-transform: uppercase; margin: 0 0 16px; }
+			.hero-title { font-family: var(--f-display); font-size: clamp(1.8rem, 1rem + 3vw, 3.5rem); font-weight: 400; letter-spacing: -0.025em; line-height: 1.05; color: #f5f1e8; margin: 0 0 24px; }
+			.hero-title .accent { color: #7a77e0; }
+			.hero-sub { font-family: var(--f-body); font-size: 1rem; color: #a09b8d; margin: 0; max-width: 54ch; line-height: 1.55; }
+			.body { max-width: var(--shell); margin: 0 auto; padding: 40px clamp(1rem, 4vw, 2rem) 2rem; }
+			.grid { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; column-gap: 56px; align-items: start; }
+			.body-copy { max-width: var(--measure); font-family: var(--f-body); font-size: 1.04rem; line-height: 1.68; color: var(--ink-soft); }
+			.body-copy h2 { font-family: var(--f-display); font-size: var(--step-2); font-weight: 400; color: var(--ink); margin: 2.2em 0 0.5em; letter-spacing: -0.02em; }
 			.body-copy p { margin: 0 0 1.15em; }
-			.body-copy strong { color: var(--ink); }
-			.body-copy blockquote {
-				margin: 1.8em 0;
-				padding: 0 0 0 1.3rem;
-				border-left: 2px solid var(--accent);
-				font-family: var(--f-display);
-				font-weight: 500;
-				font-size: var(--step-1);
-				line-height: 1.38;
-				color: var(--ink);
-				font-style: normal;
-			}
-
-			.focus {
-				list-style: none;
-				counter-reset: f;
-				padding: 0;
-				margin: 0 0 1.4em;
-				border-top: 1px solid var(--border);
-			}
-			.focus li {
-				counter-increment: f;
-				position: relative;
-				padding: 1.1rem 0 1.1rem 2.8rem;
-				border-bottom: 1px solid var(--border);
-			}
-			.focus li::before {
-				content: counter(f, decimal-leading-zero);
-				position: absolute;
-				left: 0; top: 1.2rem;
-				font-family: var(--f-mono);
-				font-size: 0.72rem;
-				color: var(--accent);
-				font-variant-numeric: tabular-nums;
-				letter-spacing: 0.08em;
-			}
-			.focus .f-k {
-				display: block;
-				font-family: var(--f-display);
-				font-size: var(--step-1);
-				font-weight: 600;
-				color: var(--ink);
-				margin-bottom: 0.3em;
-				letter-spacing: -0.02em;
-			}
-			.focus .f-v {
-				display: block;
-				font-size: 0.95rem;
-				line-height: 1.55;
-				color: var(--ink-soft);
-				max-width: 60ch;
-			}
-
-			/* Right rail */
-			.rail { display: flex; flex-direction: column; gap: 1.2rem; position: sticky; top: 5rem; }
-			.rail-block {
-				border: 1px solid var(--border);
-				background: var(--surface);
-				padding: 1.1rem 1.2rem;
-				border-radius: 3px;
-			}
-			.rail-head {
-				display: flex;
-				justify-content: space-between;
-				align-items: baseline;
-				margin-bottom: 0.9rem;
-				padding-bottom: 0.6rem;
-				border-bottom: 1px solid var(--border);
-			}
+			.body-copy blockquote { margin: 1.8em 0; padding: 0 0 0 1.3rem; border-left: 2px solid var(--accent); font-family: var(--f-display); font-size: var(--step-1); line-height: 1.38; color: var(--ink); }
+			.focus { list-style: none; counter-reset: f; padding: 0; margin: 0 0 1.4em; border-top: 1px solid var(--border); }
+			.focus li { counter-increment: f; position: relative; padding: 16px 0 16px 40px; border-bottom: 1px solid var(--border); }
+			.focus li::before { content: counter(f, decimal-leading-zero); position: absolute; left: 0; top: 18px; font-family: var(--f-mono); font-size: 0.72rem; color: var(--accent); letter-spacing: 0.08em; }
+			.focus .f-k { display: block; font-family: var(--f-display); font-size: var(--step-1); font-weight: 400; color: var(--ink); margin-bottom: 4px; letter-spacing: -0.015em; }
+			.focus .f-v { display: block; font-size: 0.95rem; line-height: 1.55; color: var(--ink-soft); max-width: 60ch; }
+			.rail { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 5rem; }
+			.rail-block { border: 1px solid var(--border); background: var(--surface); padding: 16px 18px; border-radius: 3px; }
+			.rail-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
 			.rail-n { font-family: var(--f-mono); font-size: 0.68rem; color: var(--accent); letter-spacing: 0.08em; }
-			.rail dl {
-				margin: 0;
-				display: grid;
-				grid-template-columns: auto 1fr;
-				gap: 0.5rem 1rem;
-				font-family: var(--f-mono);
-				font-size: 0.78rem;
-			}
-			.rail dt { color: var(--ink-mute); text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.66rem; padding-top: 0.15rem; }
+			.rail dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; font-family: var(--f-mono); font-size: 0.78rem; }
+			.rail dt { color: var(--ink-mute); text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.66rem; padding-top: 2px; }
 			.rail dd { margin: 0; color: var(--ink); }
 			.stack-list, .reach-list { list-style: none; padding: 0; margin: 0; }
-			.stack-list { display: flex; flex-wrap: wrap; gap: 0.3rem; font-family: var(--f-mono); font-size: 0.72rem; }
-			.stack-list li { padding: 0.18rem 0.5rem; border: 1px solid var(--border); border-radius: 2px; color: var(--ink-soft); }
-			.reach-list { display: flex; flex-direction: column; gap: 0.5rem; font-family: var(--f-mono); font-size: 0.8rem; }
-			.reach-list a { color: var(--ink-soft); text-decoration: none; display: inline-flex; gap: 0.25rem; align-items: baseline; }
+			.stack-list { display: flex; flex-wrap: wrap; gap: 4px; font-family: var(--f-mono); font-size: 0.72rem; }
+			.stack-list li { padding: 2px 8px; border: 1px solid var(--border); border-radius: 2px; color: var(--ink-soft); }
+			.reach-list { display: flex; flex-direction: column; gap: 8px; font-family: var(--f-mono); font-size: 0.8rem; }
+			.reach-list a { color: var(--ink-soft); text-decoration: none; display: inline-flex; gap: 4px; align-items: baseline; }
 			.reach-list a:hover { color: var(--accent); }
 			.reach-list a .mk { font-size: 0.75em; opacity: 0.6; }
-
-			@media (max-width: 960px) {
-				.grid { grid-template-columns: 1fr; row-gap: 2rem; }
-				.rail { position: static; max-width: 32rem; }
-				.rail { flex-direction: row; flex-wrap: wrap; }
-				.rail-block { flex: 1 1 15rem; }
-			}
-			@media (max-width: 640px) {
-				.prompt-line { flex-direction: column; align-items: flex-start; gap: 0.3rem; }
-				.rail { flex-direction: column; }
-			}
+			@media (max-width: 960px) { .grid { grid-template-columns: 1fr; row-gap: 32px; } .rail { position: static; max-width: 32rem; flex-direction: row; flex-wrap: wrap; } .rail-block { flex: 1 1 15rem; } }
+			@media (max-width: 640px) { .rail { flex-direction: column; } }
 		</style>
 	</body>
 </html>
