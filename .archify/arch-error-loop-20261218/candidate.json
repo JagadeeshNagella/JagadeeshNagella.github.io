@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Error Analysis Loop",
+    "subtitle": "Seven components · one iterative cycle",
+    "output": ".archify/arch-error-loop-20261218/error-analysis-loop.html",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "legend": {
+      "entries": {
+        "external": { "label": "Traffic source" },
+        "database": { "label": "Trace store" },
+        "frontend": { "label": "Human step" },
+        "backend": { "label": "Analysis step" },
+        "security": { "label": "Decision gate" }
+      }
+    }
+  },
+  "components": [
+    {
+      "id": "traffic",
+      "type": "external",
+      "label": "Production Traffic",
+      "sublabel": "or synthetic inputs",
+      "pos": [40, 40],
+      "size": [174, 60]
+    },
+    {
+      "id": "trace_store",
+      "type": "database",
+      "label": "① Trace Store",
+      "sublabel": "full trace · all stages tagged",
+      "pos": [40, 152],
+      "size": [174, 60]
+    },
+    {
+      "id": "sampler",
+      "type": "backend",
+      "label": "② Sampler",
+      "sublabel": "~100 traces · seed recorded",
+      "pos": [40, 264],
+      "size": [174, 60],
+      "tag": "reproducible"
+    },
+    {
+      "id": "review",
+      "type": "frontend",
+      "label": "③ Review",
+      "sublabel": "pass/fail · first failure stage",
+      "pos": [40, 376],
+      "size": [174, 60],
+      "tag": "human · cannot skip"
+    },
+    {
+      "id": "codebook",
+      "type": "backend",
+      "label": "④ Codebook",
+      "sublabel": "5–10 categories · versioned",
+      "pos": [40, 488],
+      "size": [174, 60]
+    },
+    {
+      "id": "label_matrix",
+      "type": "backend",
+      "label": "⑤ Label Matrix",
+      "sublabel": "rates + Wilson 95% CI",
+      "pos": [40, 600],
+      "size": [174, 60]
+    },
+    {
+      "id": "triage",
+      "type": "security",
+      "label": "⑥ Triage",
+      "sublabel": "fix → code check → judge",
+      "pos": [40, 712],
+      "size": [174, 60],
+      "tag": "ordered"
+    },
+    {
+      "id": "stopping",
+      "type": "backend",
+      "label": "⑦ Stopping Rule",
+      "sublabel": "nothing new in last 20?",
+      "pos": [40, 824],
+      "size": [174, 60]
+    },
+    {
+      "id": "fixes",
+      "type": "backend",
+      "label": "Pipeline Fixes",
+      "sublabel": "prompt · tool · code",
+      "pos": [292, 672],
+      "size": [160, 56]
+    },
+    {
+      "id": "code_evals",
+      "type": "backend",
+      "label": "Code Evaluators",
+      "sublabel": "regex · schema · CI gate",
+      "pos": [292, 748],
+      "size": [160, 56]
+    },
+    {
+      "id": "llm_judges",
+      "type": "backend",
+      "label": "LLM Judges",
+      "sublabel": "calibrate against labels",
+      "pos": [292, 824],
+      "size": [160, 56]
+    }
+  ],
+  "connections": [
+    { "id": "c1", "from": "traffic", "to": "trace_store", "label": "full trace" },
+    { "id": "c2", "from": "trace_store", "to": "sampler", "label": "frame + seed" },
+    { "id": "c3", "from": "sampler", "to": "review", "label": "review queue" },
+    { "id": "c4", "from": "review", "to": "codebook", "label": "annotations" },
+    { "id": "c5", "from": "codebook", "to": "label_matrix", "label": "categories" },
+    { "id": "c6", "from": "label_matrix", "to": "triage", "label": "ranked rates" },
+    { "id": "c7", "from": "triage", "to": "stopping" },
+    {
+      "id": "loop",
+      "from": "stopping",
+      "to": "sampler",
+      "label": "not saturated",
+      "variant": "dashed",
+      "fromSide": "left",
+      "toSide": "left"
+    },
+    { "id": "t1", "from": "triage", "to": "fixes", "label": "fix" },
+    { "id": "t2", "from": "triage", "to": "code_evals", "label": "code check" },
+    { "id": "t3", "from": "triage", "to": "llm_judges", "label": "judge" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Capture contract",
+      "items": [
+        "Every step tagged with its stage",
+        "Stamp prompt version + model snapshot",
+        "Redact user data at write time"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Review discipline",
+      "items": [
+        "Binary pass/fail — no 1–5 scores",
+        "Note the first failure, not every symptom",
+        "Domain expert reads the first 30–50"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Triage order",
+      "items": [
+        "1. Obvious fix? Do it — skip the evaluator",
+        "2. Frequent or costly enough to measure?",
+        "3. Objective → code check; subjective → judge"
+      ]
+    }
+  ]
+}

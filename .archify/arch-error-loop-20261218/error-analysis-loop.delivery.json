@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "55e5eca8-caaf-496f-a9c8-15750f44d954",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/Users/jagadeeswararaonagella/projects/build-in-public/blog/.archify/arch-error-loop-20261218/candidate.json",
+  "output": "/Users/jagadeeswararaonagella/projects/build-in-public/blog/.archify/arch-error-loop-20261218/error-analysis-loop.html",
+  "specification": {
+    "sha256": "99ea41377308ff35cf68d52e9f3a041f51be3e00487922fa19d2124f13d9b9ff",
+    "bytes": 4554
+  },
+  "artifact": {
+    "sha256": "f7911738b06ab55da7161eca53cd58d959e514b82e8b5832c959e1506cbd5541",
+    "bytes": 956736
+  }
+}

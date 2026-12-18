@@ -53,44 +53,7 @@ Qualitative researchers will recognise steps 2 and 3. Writing notes before you h
 
 Here is the system. Only the review step needs a human, and it is the step you cannot skip.
 
-```
-Production / synthetic traffic
-          │
-          ▼
-┌─────────────────┐   full trace per run
-│ 1. Trace store  │   (input, LLM calls, tools, retrieval, output)
-└────────┬────────┘
-         │ sampling frame + seed
-         ▼
-┌─────────────────┐   random · stratified · outlier · failure-driven
-│ 2. Sampler      │──▶ review queue (~100 trace ids)
-└────────┬────────┘
-         ▼
-┌─────────────────┐   pass/fail + note + first-failure stage
-│ 3. Review UI    │──▶ annotation store
-└────────┬────────┘
-         ▼
-┌─────────────────┐   name · definition · include/exclude · version
-│ 4. Codebook     │◀─ edits: add / merge / split (logged)
-└────────┬────────┘
-         ▼
-┌─────────────────┐   one binary column per category
-│ 5. Label matrix │──▶ rates + intervals + first-failure stage counts
-└────────┬────────┘
-         ▼
-┌─────────────────┐   fix → code check → LLM judge → defer
-│ 6. Triage       │──▶ register: category, decision, owner, ticket
-└────────┬────────┘
-         ├──▶ pipeline fixes (prompt, tool, code)
-         ├──▶ code-based evaluators (CI)
-         └──▶ LLM judges ──▶ validate against human labels
-         │
-         ▼
-┌─────────────────┐
-│ 7. Stopping rule│── not saturated? ──▶ back to 2
-└─────────────────┘   saturated? ──▶ ship, then re-run on every
-                      model switch, prompt rewrite, feature, incident
-```
+![Error analysis loop — seven components, one iterative cycle](../../assets/error-analysis-arch.svg)
 
 The contract for each component:
 
