@@ -9,6 +9,7 @@
     "locale": "en",
     "viewBox": [1080, 560],
     "column_fit": "spread",
+    "visual_preset": "blueprint",
     "legend": {
       "entries": {
         "default": { "label": "Query" },
