@@ -9,7 +9,7 @@ tags: ["LLM evals", "error analysis", "AI agents", "observability", "trust layer
 > **TL;DR**
 > - Before you write any evaluator, read about 100 real traces and write down what broke. The categories you find become your eval plan. Generic scores ("helpfulness 3.8/5") cannot tell you what to fix.
 > - Error analysis is a small pipeline with seven components: capture, sample, review, codebook, label matrix, triage, and a stopping rule. Each one has a contract, and each one fails in its own way.
-> - Artifacts in this post: a trace schema, the maths behind "~100 traces", a stdlib-only toolkit (`error_analysis.py`), 37 passing tests, a seeded demo with real output, a decision function for triage, an architecture, and an 8-item checklist.
+> - Artifacts in this post: a trace schema, the maths behind "~100 traces", a stdlib-only toolkit (`error_analysis.py`), 170 passing tests, a seeded demo with real output, a Monte Carlo verification (`monte_carlo_sampling.py`), a decision function for triage, an architecture, and an 8-item checklist.
 
 Picture a team that ships an assistant. The dashboard shows three scores: helpfulness, coherence, hallucination. All three sit near 4 out of 5. Users complain anyway. Nobody can say what to change, so the team argues about the judge prompt.
 
@@ -17,7 +17,9 @@ Then one person reads 100 traces in a single sitting. In the first fifteen they 
 
 **The thesis:** you cannot measure a failure you have not seen. Reading traces is not a warm-up for evals. It is how you decide what to measure.
 
-This post is a deep dive into that step, called error analysis. It expands the `error-analysis` skill from [Hamel Husain's evals-skills](https://github.com/hamelsmu/evals-skills) (now maintained as the `evals` plugin by Hamel Husain and Shreya Shankar at [ai-evals-course/evals-skills](https://github.com/ai-evals-course/evals-skills)). The method is theirs. The architecture, the sample-size maths, the toolkit and the tests are my additions, and I mark where I go beyond the skill.
+This post is a deep dive into that step, called error analysis. It expands the [`error-analysis` skill](https://github.com/hamelsmu/evals-skills/blob/22418da/skills/error-analysis/SKILL.md) at `hamelsmu/evals-skills@22418da` (deprecated). The method is Hamel Husain's and Shreya Shankar's. The architecture, the sample-size maths, the toolkit and the tests are my additions, and I mark where I go beyond the skill.
+
+> **What changed upstream:** The original `error-analysis` skill at `hamelsmu/evals-skills@22418da` is deprecated. The current [ai-evals-course/evals-skills](https://github.com/ai-evals-course/evals-skills) repo replaces it with `error-discovery`, which differs in key ways: (1) initial sample is 15–25 diverse items, not ~100; (2) goal is *discovering* failure modes, not estimating how common they are; (3) reviewer writes free-text notes only — no structured Pass/Fail labels, no triage, no stopping rule; (4) the skill builds a full browser-based review UI; (5) sampling targets diversity explicitly via K-means clustering. This post expands the deprecated `error-analysis` skill, not `error-discovery`.
 
 ## Why scores do not tell you what to fix
 
@@ -102,7 +104,7 @@ The contract for each component:
 | Triage | Ranked categories | A decision per category | Evaluators built for failures a prompt edit would fix |
 | Stopping rule | Labels in review order | "Keep reading" or "stop" | Stopping on a round number, not on discovery |
 
-The rest of this post goes through them in order, with code from the toolkit: [`error_analysis.py`](https://jagadeeshnagella.github.io/examples/error_analysis.py), [`test_error_analysis.py`](https://jagadeeshnagella.github.io/examples/test_error_analysis.py) and [`demo_error_analysis.py`](https://jagadeeshnagella.github.io/examples/demo_error_analysis.py). Everything in it is stdlib Python.
+The rest of this post goes through them in order, with code from the toolkit: [`error_analysis.py`](https://jagadeeshnagella.github.io/examples/error_analysis.py), [`test_error_analysis.py`](https://jagadeeshnagella.github.io/examples/test_error_analysis.py), [`demo_error_analysis.py`](https://jagadeeshnagella.github.io/examples/demo_error_analysis.py) and [`monte_carlo_sampling.py`](https://jagadeeshnagella.github.io/examples/monte_carlo_sampling.py). Everything in it is stdlib Python.
 
 ## Component 1: Capture
 
@@ -151,6 +153,8 @@ If a failure mode shows up in a fraction *p* of traces, the chance that *n* rand
 | 3% | 95% | 99 |
 | 1% | 63% | 299 |
 
+A Monte Carlo simulation (`monte_carlo_sampling.py`) over 10,000 trials at p = 0.03, n = 100 returns 0.952, confirming the analytic value. At p = 0.134 (the production estimate for the top failure mode in the demo below), detection probability is effectively 1.0. With three failure modes at different prevalences, the same simulation correctly identifies the top-3 priority order 74% of the time — usually right, but borderline cases need more traces.
+
 So 100 traces finds nearly every failure that touches about 3% of traffic or more, and misses more than a third of the 1% failures. That is the trade. Failures rarer than 3% are real, but for most teams the first job is the common ones. If a rare failure is costly, you find it a different way (failure-driven sampling, below), and you do not need more random traces.
 
 **Sampling strategies** (from the skill):
@@ -167,9 +171,9 @@ For large volume the skill also suggests embedding the traces and clustering the
 
 **The trap in stratifying: your rates are no longer production rates.** A stratified sample over-represents small segments on purpose. Quote its raw failure rate as if it were the production rate and you will be wrong, in either direction. In the demo below, traffic is 70% standard, 20% luxury, 10% investor. A random 100-trace sample and a stratified one look like this:
 
-    pool        {'standard': 1406, 'luxury': 400, 'investor': 194}
-    random      {'standard': 78, 'luxury': 17, 'investor': 5}
-    stratified  {'standard': 33, 'luxury': 33, 'investor': 34}
+    pool        standard 1400 (70%)   luxury 400 (20%)   investor 200 (10%)
+    random      standard   83          luxury  12          investor   5
+    stratified  standard   34          luxury  33          investor  33
 
 Random gives you five investor traces. You will not learn how the assistant fails investors from five. Stratified gives you 34. To get a production estimate back, re-weight each stratum by its traffic share (`LabelMatrix.poststratified_rate` in the toolkit). It is a point estimate; a proper interval needs the stratified variance, which the sketch does not compute.
 
@@ -177,7 +181,7 @@ Random gives you five investor traces. You will not learn how the assistant fail
 
 This is the human step, and the one most teams shortcut. The skill's instructions, with the reason for each:
 
-**Pass or fail, binary.** Not a 1 to 5 score. A scale invites reviewers to hedge at 3, and it makes later aggregation meaningless. The question is: *did the system produce a good result?*
+**Pass or fail, binary.** Not a 1 to 5 score. The question is: *did the system produce a good result?* (My reason for binary: a scale invites reviewers to hedge at 3, and it makes later aggregation meaningless.)
 
 **Note the first thing that went wrong.** Errors cascade. If the SQL drops a filter, the reply built on those rows is wrong too, but fixing the SQL fixes both. Chasing every symptom in a trace multiplies your categories and hides the root cause. In the toolkit this is `first_failure_stage`:
 
@@ -322,7 +326,9 @@ def saturation(ordered_labels, window=20, minimum=100) -> Saturation:
     return Saturation(reviewed, len(seen), since, reviewed >= minimum and since >= window)
 ```
 
-One thing I learned writing it: **saturation depends on codebook granularity.** Measured on the eight fine-grained round-1 categories in the demo, the last new category appeared 28 traces before the end. After merging to five, it is 62. The merged view looks calmer because merging hides discovery. Run the stopping check on the finer labels, then merge.
+One thing I learned writing it: **saturation depends on codebook granularity.** Measured on the eight fine-grained round-1 categories in the demo, the last new category appeared 17 traces before the end — not saturated (window requires 20). After merging to five, it is 35 — saturated. The merged view looks calmer because merging hides discovery. Run the stopping check on the finer labels, then merge.
+
+A Monte Carlo simulation over 1,000 trials with the demo's five-category codebook gives: mean traces to saturation 100.7, P(saturated by n=100) = 0.924. The rule holds about 92% of the time at exactly 100 traces; for the other 8% you need a few more.
 
 **When to run the whole loop again.** Not once. After every significant change:
 
@@ -338,16 +344,16 @@ One thing I learned writing it: **saturation depends on codebook granularity.** 
 
 Everything above, run end to end. [`demo_error_analysis.py`](https://jagadeeshnagella.github.io/examples/demo_error_analysis.py) builds a 2,000-trace pool for the property-search assistant, plants eight failure modes at known rates, draws a 100-trace stratified sample, and runs the pipeline. **The data is synthetic and the failures are planted.** The numbers show the tooling working. They are not failure rates for any real system. The reviewer's pass/fail and notes are stood in for by the planted labels, because the point is the bookkeeping, not the reading. The seed (7) was fixed before the first run and not tuned.
 
-Round 1, eight fine-grained categories, 100 traces, 31% of traces fail:
+Round 1, eight fine-grained categories, 100 traces, 28% of traces fail:
 
-    missing pet filter             9/100   9.0%   95% CI [4.8%, 16.2%]
-    double-booked calendar         5/100   5.0%   95% CI [2.2%, 11.2%]
-    fabricated feature             5/100   5.0%   95% CI [2.2%, 11.2%]
-    fabricated client activity     4/100   4.0%   95% CI [1.6%, 9.8%]
-    wrong tone                     4/100   4.0%   95% CI [1.6%, 9.8%]
-    missing bedroom filter         3/100   3.0%   95% CI [1.0%, 8.5%]
-    missing price filter           3/100   3.0%   95% CI [1.0%, 8.5%]
-    malformed output               2/100   2.0%   95% CI [0.6%, 7.0%]
+    missing bedroom filter         6/100   6.0%   95% CI [2.8%, 12.5%]
+    missing pet filter             5/100   5.0%   95% CI [2.2%, 11.2%]
+    wrong tone                     5/100   5.0%   95% CI [2.2%, 11.2%]
+    fabricated feature             4/100   4.0%   95% CI [1.6%, 9.8%]
+    missing price filter           4/100   4.0%   95% CI [1.6%, 9.8%]
+    fabricated client activity     3/100   3.0%   95% CI [1.0%, 8.5%]
+    malformed output               3/100   3.0%   95% CI [1.0%, 8.5%]
+    double-booked calendar         1/100   1.0%   95% CI [0.2%, 5.4%]
 
 No single category looks dominant, and that is the lesson: **fine categories split a real problem into pieces too small to see.** The three `missing ... filter` rows share a root cause (the SQL drops a requirement the user stated). Merge them, and merge the two fabrication rows, and the codebook logs it:
 
@@ -356,33 +362,33 @@ No single category looks dominant, and that is the lesson: **fine categories spl
 
 Round 2:
 
-    missing query constraints     14/100  14.0%   95% CI [8.5%, 22.1%]
-    fabricated content             9/100   9.0%   95% CI [4.8%, 16.2%]
-    double-booked calendar         5/100   5.0%   95% CI [2.2%, 11.2%]
-    wrong tone                     4/100   4.0%   95% CI [1.6%, 9.8%]
-    malformed output               2/100   2.0%   95% CI [0.6%, 7.0%]
+    missing query constraints     15/100  15.0%   95% CI [9.3%, 23.3%]
+    fabricated content             5/100   5.0%   95% CI [2.2%, 11.2%]
+    wrong tone                     5/100   5.0%   95% CI [2.2%, 11.2%]
+    malformed output               3/100   3.0%   95% CI [1.0%, 8.5%]
+    double-booked calendar         1/100   1.0%   95% CI [0.2%, 5.4%]
 
 Now there is a clear leader. Which stage to open first, by first failure:
 
-    sql          14
-    scheduling    4
-    answer       12
-    format        1
+    sql          15
+    scheduling    1
+    answer        9
+    format        3
 
-Then the triage output, with the decision function and these inputs I supplied (severity, whether a fix is obvious, whether the check is objective):
+Then the triage output, using re-weighted production estimates (not raw sample rates), with the decision function and severity inputs I supplied:
 
-    missing query constraints    rate 14.0% sev 4  priority 0.56  -> CODE
-    fabricated content           rate  9.0% sev 4  priority 0.36  -> JUDGE
-    double-booked calendar       rate  5.0% sev 3  priority 0.15  -> FIX
-    wrong tone                   rate  4.0% sev 2  priority 0.08  -> DEFER
-    malformed output             rate  2.0% sev 2  priority 0.04  -> DEFER
+    missing query constraints    prod 13.4% sev 4  priority 0.54  -> CODE_CHECK
+    fabricated content           prod  8.8% sev 5  priority 0.44  -> JUDGE
+    malformed output             prod  3.3% sev 3  priority 0.10  -> DEFER
+    wrong tone                   prod  4.5% sev 2  priority 0.09  -> DEFER
+    double-booked calendar       prod  0.6% sev 5  priority 0.03  -> CODE_CHECK (guardrail)
 
-Read it as a plan. Constraints are objective (does the SQL contain the filter the user named?), so write a code check. Fabrication needs interpretation, so write a judge and validate it. Double-booking has an obvious fix (give the tool the calendar), so do that and do not build an evaluator. Tone and malformed output are deferred.
+Read it as a plan. Constraints are objective (does the SQL contain the filter the user named?), so write a code check. Fabrication needs interpretation, so write a judge and validate it. Double-booking has a 0.6% production rate but is flagged as a guardrail — a booking conflict costs the user real time, so it gets a code check regardless of rate. Tone and malformed output are deferred.
 
 **Two honest caveats the demo surfaced:**
 
-1. **Stratified rates are not production rates.** "Wrong tone" is planted to be three times likelier for luxury clients, so its true production rate is 7.0% (0.7 × 5% + 0.2 × 15% + 0.1 × 5%). The raw stratified sample says 4.0%. Re-weighting to the 70/20/10 traffic mix gives 5.5%, closer to the planted 7.0% but still noisy, because there are only about 33 traces per stratum. For "missing query constraints" the numbers are 14.0% raw and 15.1% re-weighted.
-2. **The triage threshold is a judgement call.** "Wrong tone" is deferred at 4.0% but sits at 5.5% after re-weighting, on the other side of my 5% default. Borderline categories like that deserve a conversation, not a function call. The function makes the reasoning explicit and repeatable; it does not replace the decision.
+1. **Stratified rates are not production rates.** Wrong tone: raw stratified rate 5.0%, production estimate 4.5% — slightly lower because the rate is a bit higher in the smaller segments that stratification over-represents. For missing query constraints: raw 15.0%, production estimate 13.4% — same direction, different reason: missing constraint failures are slightly more concentrated in the standard segment, which is 70% of traffic. Neither difference is dramatic at this n, but the direction matters for borderline triage calls.
+2. **The triage threshold is a judgement call.** Wrong tone is deferred at severity 2 even though its re-weighted rate (4.5%) nearly reaches the 5% default. Raise severity to 3 and it would get an evaluator. Borderline categories like that deserve a conversation, not a function call. The function makes the reasoning explicit and repeatable; it does not replace the decision.
 
 ## Quality attributes
 
@@ -482,7 +488,7 @@ Three more I would add from building the toolkit:
 
 This sits at the [trust layer](https://jagadeeshnagella.github.io/about/), one step earlier than my other posts. [The tool-call logging post](https://jagadeeshnagella.github.io/blog/agent-tool-call-logging/) is about verifying what an agent did after it did it, and [the SQL smuggling benchmark](https://jagadeeshnagella.github.io/blog/sql-smuggling-bench/) is about one specific way agents go wrong. Error analysis is how you find out which of those problems you actually have.
 
-The method comes from the [`error-analysis` skill](https://github.com/ai-evals-course/evals-skills) by Hamel Husain and Shreya Shankar. Mistakes in this write-up, including the sample-size maths, the toolkit and the triage defaults, are mine.
+The method comes from the [`error-analysis` skill](https://github.com/hamelsmu/evals-skills/blob/22418da/skills/error-analysis/SKILL.md) (`hamelsmu/evals-skills@22418da`, deprecated) by Hamel Husain and Shreya Shankar. Mistakes in this write-up, including the sample-size maths, the toolkit and the triage defaults, are mine.
 
 If you are building eval harnesses for agents that touch production data, I would like to hear from you. Find me on [LinkedIn](https://www.linkedin.com/in/jagadeeswara-rao-nagella-40178815/) or [GitHub](https://github.com/JagadeeshNagella).
 
