@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 510" width="1020" height="510" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" role="img" aria-label="Dashboard scores hide failures; reading a trace reveals the root cause">
+  <title>Read the Traces First: Dashboard vs Trace</title>
+  <rect width="1020" height="510" fill="#0f172a"/>
+
+  <!-- Left panel: dashboard scores -->
+  <rect x="20" y="20" width="460" height="470" rx="10" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+  <text x="40" y="55" font-size="13" fill="#94a3b8" font-weight="bold" letter-spacing="0.1em">DASHBOARD</text>
+  <text x="40" y="76" font-size="11" fill="#475569">generic scores — cannot point at a fix</text>
+
+  <!-- Score bars -->
+  <text x="40" y="118" font-size="11" fill="#64748b">helpfulness</text>
+  <rect x="40" y="126" width="300" height="12" rx="3" fill="#1e3a5f"/>
+  <rect x="40" y="126" width="246" height="12" rx="3" fill="#3b82f6" opacity="0.7"/>
+  <text x="348" y="137" font-size="11" fill="#94a3b8">4.1 / 5</text>
+
+  <text x="40" y="162" font-size="11" fill="#64748b">coherence</text>
+  <rect x="40" y="170" width="300" height="12" rx="3" fill="#1e3a5f"/>
+  <rect x="40" y="170" width="258" height="12" rx="3" fill="#3b82f6" opacity="0.7"/>
+  <text x="348" y="181" font-size="11" fill="#94a3b8">4.3 / 5</text>
+
+  <text x="40" y="206" font-size="11" fill="#64748b">hallucination</text>
+  <rect x="40" y="214" width="300" height="12" rx="3" fill="#1e3a5f"/>
+  <rect x="40" y="214" width="234" height="12" rx="3" fill="#3b82f6" opacity="0.7"/>
+  <text x="348" y="225" font-size="11" fill="#94a3b8">3.9 / 5</text>
+
+  <!-- Divider -->
+  <line x1="40" y1="250" x2="440" y2="250" stroke="#334155" stroke-width="1"/>
+
+  <!-- What users say -->
+  <text x="40" y="274" font-size="11" fill="#ef4444">⚠  user complaints still open</text>
+  <text x="40" y="298" font-size="11" fill="#475569">nobody can say what to change</text>
+  <text x="40" y="318" font-size="11" fill="#475569">team argues about judge prompt</text>
+
+  <!-- Big question mark -->
+  <text x="400" y="420" font-size="140" fill="#1e293b" text-anchor="middle" font-weight="bold">?</text>
+  <text x="240" y="400" font-size="11" fill="#334155" text-anchor="middle">the score measures how the answer sounds</text>
+  <text x="240" y="418" font-size="11" fill="#334155" text-anchor="middle">the failure is in the process that produced it</text>
+
+  <!-- Right panel: trace -->
+  <rect x="540" y="20" width="460" height="470" rx="10" fill="#1e293b" stroke="#7a77e0" stroke-width="1.5"/>
+  <text x="560" y="55" font-size="13" fill="#7a77e0" font-weight="bold" letter-spacing="0.1em">TRACE t0017</text>
+  <text x="560" y="76" font-size="11" fill="#475569">full chain — reveals the root cause</text>
+
+  <!-- Trace steps -->
+  <!-- sql step - highlighted as failure -->
+  <rect x="548" y="92" width="444" height="52" rx="4" fill="#2d1a1a" stroke="#ef4444" stroke-width="1.5"/>
+  <text x="564" y="112" font-size="10" fill="#ef4444" letter-spacing="0.15em">SQL</text>
+  <text x="564" y="130" font-size="11" fill="#fca5a5">SELECT * FROM listings WHERE beds=3</text>
+  <text x="564" y="146" font-size="11" fill="#fca5a5">AND price &lt; 900000</text>
+  <text x="860" y="130" font-size="10" fill="#ef4444">← first failure</text>
+  <text x="860" y="146" font-size="10" fill="#7f1d1d">missing pet filter</text>
+
+  <!-- retrieval step -->
+  <rect x="548" y="156" width="444" height="40" rx="4" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <text x="564" y="174" font-size="10" fill="#475569" letter-spacing="0.15em">RETRIEVAL</text>
+  <text x="564" y="190" font-size="11" fill="#64748b">12 rows returned (symptom)</text>
+
+  <!-- scheduling step -->
+  <rect x="548" y="208" width="444" height="40" rx="4" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <text x="564" y="226" font-size="10" fill="#475569" letter-spacing="0.15em">SCHEDULING</text>
+  <text x="564" y="242" font-size="11" fill="#64748b">Sat 10:00, Sat 14:00 (symptom)</text>
+
+  <!-- answer step -->
+  <rect x="548" y="260" width="444" height="40" rx="4" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <text x="564" y="278" font-size="10" fill="#475569" letter-spacing="0.15em">ANSWER</text>
+  <text x="564" y="294" font-size="11" fill="#64748b">"Here are three great options. Tour booked."</text>
+
+  <!-- Divider -->
+  <line x1="548" y1="316" x2="984" y2="316" stroke="#334155" stroke-width="1"/>
+
+  <!-- Insight -->
+  <text x="560" y="340" font-size="11" fill="#7a77e0">root cause: sql stage, line 1</text>
+  <text x="560" y="360" font-size="11" fill="#94a3b8">fix it once — retrieval and answer</text>
+  <text x="560" y="378" font-size="11" fill="#94a3b8">symptoms resolve automatically</text>
+
+  <text x="560" y="420" font-size="11" fill="#475569">reading 15 traces surfaced this pattern</text>
+  <text x="560" y="438" font-size="11" fill="#475569">four times before the dashboard moved</text>
+
+  <!-- Bottom caption -->
+  <text x="510" y="494" font-size="10" fill="#334155" text-anchor="middle">error-analysis · read first, measure what you find · all values synthetic</text>
+</svg>
