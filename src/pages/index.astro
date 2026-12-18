@@ -20,60 +20,30 @@ const posts = (await getCollection('blog'))
 		<Header />
 		<main>
 			<section class="intro">
-				<p class="intro-lede">
-					Hi, I’m <strong>Jagadeesh Nagella</strong>, a staff data engineer based in the Bay Area.
-					I write about <em>agentic AI</em> and the data platforms it runs on —
-					benchmarks, failure cases, and working code on LLM evals, semantic layers,
-					retrieval, and the trust layer between autonomous agents and production data.
-				</p>
-				<p class="intro-meta">
-					<a href="/rss.xml">Subscribe</a>
-					<span class="sep">·</span>
+				<p class="lede">Staff data engineer. I write about agentic AI and the data platforms it runs on.</p>
+				<p class="links">
 					<a href="https://github.com/JagadeeshNagella" target="_blank" rel="noopener">GitHub</a>
-					<span class="sep">·</span>
+					<span>·</span>
 					<a href="https://www.linkedin.com/in/jagadeeswara-rao-nagella-40178815/" target="_blank" rel="noopener">LinkedIn</a>
-					<span class="sep">·</span>
+					<span>·</span>
+					<a href="/rss.xml">RSS</a>
+					<span>·</span>
 					<a href="/about">About</a>
 				</p>
 			</section>
 
-			<section class="writing" aria-label="Latest writing">
-				<header class="w-head">
-					<h2>Latest writing</h2>
-					<a class="w-all" href="/blog">All writing <span class="arr">→</span></a>
-				</header>
-				<ul class="post-list">
+			<section class="posts" aria-label="Writing">
+				<ul>
 					{posts.map((p) => (
 						<li>
 							<a href={`/blog/${p.id}/`}>
-								<time class="pl-date"><FormattedDate date={p.data.pubDate} /></time>
-								<h3 class="pl-title">{p.data.title}</h3>
-								<p class="pl-deck">{p.data.description}</p>
+								<time><FormattedDate date={p.data.pubDate} /></time>
+								<span class="title">{p.data.title}</span>
 							</a>
 						</li>
 					))}
 				</ul>
 			</section>
-
-			<section class="elsewhere">
-				<h2>Elsewhere</h2>
-				<p>
-					Find me on <a href="https://github.com/JagadeeshNagella" target="_blank" rel="noopener">GitHub</a>,
-					<a href="https://www.linkedin.com/in/jagadeeswara-rao-nagella-40178815/" target="_blank" rel="noopener">LinkedIn</a>, and
-					<a href="https://dev.to/jagadeeshnagella" target="_blank" rel="noopener">dev.to</a>.
-					Posts land here first; selected ones cross-post to the usual places.
-				</p>
-			</section>
-
-			<section class="colophon">
-				<h2>Working on something at the trust layer?</h2>
-				<p>
-					Semantic layers for agents, MCP server design, LLM evals, data contracts,
-					or anything else where agents meet production data — I’d like to hear about it.
-					<a href="https://www.linkedin.com/in/jagadeeswara-rao-nagella-40178815/" target="_blank" rel="noopener">Say hello.</a>
-				</p>
-			</section>
-
 		</main>
 		<Footer />
 
@@ -84,164 +54,71 @@ const posts = (await getCollection('blog'))
 				padding: clamp(3rem, 6vw, 5rem) clamp(1rem, 4vw, 2rem) 0;
 			}
 
-			/* — INTRO — */
-			.intro { margin-bottom: 4rem; }
-			.intro-lede {
+			.intro { margin-bottom: 3.5rem; }
+			.lede {
 				font-family: var(--f-display);
-				font-size: clamp(1.5rem, 1rem + 2vw, 2.2rem);
-				line-height: 1.22;
+				font-size: clamp(1.4rem, 1rem + 1.8vw, 2rem);
+				line-height: 1.25;
 				color: var(--ink);
-				margin: 0 0 1.6rem;
+				margin: 0 0 1.2rem;
 				letter-spacing: -0.005em;
 			}
-			.intro-lede strong { font-weight: 400; color: var(--ink); background: var(--accent-wash); padding: 0 0.1em; }
-			.intro-lede em { font-style: italic; color: var(--accent); }
-			.intro-lede a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
-			.intro-meta {
+			.links {
 				font-family: var(--f-mono);
-				font-size: 0.78rem;
+				font-size: 0.8rem;
 				color: var(--ink-mute);
 				margin: 0;
 				display: flex;
 				flex-wrap: wrap;
-				gap: 0.3rem 0.6rem;
+				gap: 0.3rem 0.5rem;
 				align-items: baseline;
 			}
-			.intro-meta a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--border); padding-bottom: 1px; transition: border-color 0.15s, color 0.15s; }
-			.intro-meta a:hover { color: var(--accent); border-bottom-color: var(--accent); }
-			.intro-meta .sep { color: var(--ink-faint); }
-
-			/* — WRITING LIST — */
-			.writing { margin-bottom: 4rem; }
-			.w-head {
-				display: flex;
-				justify-content: space-between;
-				align-items: baseline;
-				margin: 0 0 1.5rem;
-				padding-bottom: 0.7rem;
+			.links span { color: var(--ink-faint); }
+			.links a {
+				color: var(--ink-soft);
+				text-decoration: none;
 				border-bottom: 1px solid var(--border);
+				padding-bottom: 1px;
+				transition: color 0.15s, border-color 0.15s;
 			}
-			.w-head h2 {
-				font-family: var(--f-mono);
-				font-size: 0.78rem;
-				font-weight: 500;
-				letter-spacing: 0.1em;
-				text-transform: uppercase;
-				color: var(--ink);
-				margin: 0;
-			}
-			.w-all {
-				font-family: var(--f-mono);
-				font-size: 0.74rem;
-				color: var(--accent);
-				text-decoration: none;
-				letter-spacing: 0.08em;
-				text-transform: uppercase;
-				color: var(--ink-mute);
-				font-variant-numeric: tabular-nums;
-			}
-			.w-all:hover { color: var(--accent-ink); }
-			.w-all .arr { display: inline-block; transition: transform 0.2s; }
-			.w-all:hover .arr { transform: translateX(3px); }
+			.links a:hover { color: var(--accent); border-color: var(--accent); }
 
-			.post-list { list-style: none; margin: 0; padding: 0; }
-			.post-list li { border-bottom: 1px solid var(--border); }
-			.post-list li:first-child { border-top: 1px solid var(--border); }
-			.post-list a {
-				display: block;
-				padding: 2rem 0;
+			.posts ul {
+				list-style: none;
+				margin: 0;
+				padding: 0;
+				border-top: 1px solid var(--border);
+			}
+			.posts li { border-bottom: 1px solid var(--border); }
+			.posts a {
+				display: flex;
+				align-items: baseline;
+				gap: 1.5rem;
+				padding: 1.1rem 0;
 				text-decoration: none;
 				color: var(--ink);
-				transition: padding 0.15s;
+				transition: padding-left 0.15s;
 			}
-			.post-list a:hover { padding-left: 0.5rem; }
-			.pl-date {
-				display: block;
+			.posts a:hover { padding-left: 0.4rem; }
+			.posts time {
 				font-family: var(--f-mono);
 				font-size: 0.72rem;
 				color: var(--ink-mute);
-				letter-spacing: 0.08em;
-				text-transform: uppercase;
-				margin-bottom: 0.5rem;
+				letter-spacing: 0.06em;
+				white-space: nowrap;
+				flex-shrink: 0;
 			}
-			.pl-title {
+			.posts .title {
 				font-family: var(--f-display);
-				font-size: clamp(1.6rem, 1rem + 2.2vw, 2.6rem);
-				font-weight: 400;
-				letter-spacing: -0.01em;
-				line-height: 1.08;
-				margin: 0 0 0.55em;
+				font-size: clamp(1rem, 0.85rem + 0.8vw, 1.3rem);
+				line-height: 1.25;
 				color: var(--ink);
 				transition: color 0.15s;
 			}
-			.post-list a:hover .pl-title { color: var(--accent); }
-			.pl-deck {
-				font-family: var(--f-body);
-				font-size: 1.04rem;
-				line-height: 1.5;
-				color: var(--ink-soft);
-				margin: 0;
-				max-width: 54ch;
-			}
+			.posts a:hover .title { color: var(--accent); }
 
-			/* — ELSEWHERE / COLOPHON — */
-			.elsewhere, .colophon {
-				padding: 2rem 0;
-				border-top: 1px solid var(--border);
-			}
-			.elsewhere h2, .colophon h2 {
-				font-family: var(--f-mono);
-				font-size: 0.78rem;
-				font-weight: 500;
-				letter-spacing: 0.1em;
-				text-transform: uppercase;
-				color: var(--ink);
-				margin: 0 0 1rem;
-			}
-			.elsewhere p, .colophon p {
-				font-family: var(--f-display);
-				font-size: 1.4rem;
-				line-height: 1.32;
-				color: var(--ink);
-				margin: 0;
-				max-width: 42ch;
-				letter-spacing: -0.005em;
-			}
-			.colophon h2 {
-				font-family: var(--f-display);
-				font-size: clamp(1.4rem, 0.9rem + 1.8vw, 1.9rem);
-				font-weight: 400;
-				text-transform: none;
-				letter-spacing: -0.01em;
-				color: var(--ink);
-				margin: 0 0 0.8rem;
-			}
-			.elsewhere a, .colophon a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; text-decoration-thickness: 2px; }
-			.elsewhere a:hover, .colophon a:hover { color: var(--accent); }
-
-			/* — BRAND PLAQUE at bottom (matthiasott tribute) — */
-			.brand-plaque {
-				font-family: var(--f-display);
-				font-style: italic;
-				font-size: clamp(5rem, 15vw, 14rem);
-				line-height: 0.85;
-				letter-spacing: -0.03em;
-				color: var(--ink);
-				margin: 5rem 0 -0.5rem;
-				overflow: hidden;
-				text-align: left;
-				opacity: 0.95;
-				user-select: none;
-			}
-
-			@media (max-width: 640px) {
-				main { padding-top: 2.4rem; }
-				.intro { margin-bottom: 2.4rem; }
-				.writing { margin-bottom: 2.4rem; }
-				.elsewhere, .colophon { padding: 1.4rem 0; }
-				.elsewhere p, .colophon p { font-size: 1.15rem; }
-				.brand-plaque { margin-top: 2.4rem; }
-				.post-list a { padding: 1.4rem 0; }
+			@media (max-width: 540px) {
+				.posts a { flex-direction: column; gap: 0.3rem; }
 			}
 		</style>
 	</body>
