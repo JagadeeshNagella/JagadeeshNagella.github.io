@@ -153,7 +153,7 @@ If a failure mode shows up in a fraction *p* of traces, the chance that *n* rand
 | 3% | 95% | 99 |
 | 1% | 63% | 299 |
 
-A Monte Carlo simulation (`monte_carlo_sampling.py`) over 10,000 trials at p = 0.03, n = 100 returns 0.952, confirming the analytic value. At p = 0.134 (the production estimate for the top failure mode in the demo below), detection probability is effectively 1.0. With three failure modes at different prevalences, the same simulation correctly identifies the top-3 priority order 74% of the time — usually right, but borderline cases need more traces.
+A Monte Carlo simulation (`monte_carlo_sampling.py`) over 10,000 trials at p = 0.03, n = 100 returns 0.952, confirming the analytic value. At p = 0.199 (the production estimate for the top failure mode in the demo below), detection probability is effectively 1.0. With three failure modes at different prevalences, the same simulation correctly identifies the top-3 priority order 74% of the time — usually right, but borderline cases need more traces.
 
 So 100 traces finds nearly every failure that touches about 3% of traffic or more, and misses more than a third of the 1% failures. That is the trade. Failures rarer than 3% are real, but for most teams the first job is the common ones. If a rare failure is costly, you find it a different way (failure-driven sampling, below), and you do not need more random traces.
 
