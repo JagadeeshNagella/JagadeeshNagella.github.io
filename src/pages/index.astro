@@ -19,17 +19,21 @@ const posts = (await getCollection('blog'))
 	<body>
 		<Header />
 		<main>
-			<section class="intro">
-				<p class="lede">Staff data engineer. I write about agentic AI and the data platforms it runs on.</p>
-				<p class="links">
-					<a href="https://github.com/JagadeeshNagella" target="_blank" rel="noopener">GitHub</a>
-					<span>·</span>
-					<a href="https://www.linkedin.com/in/jagadeeswara-rao-nagella-40178815/" target="_blank" rel="noopener">LinkedIn</a>
-					<span>·</span>
-					<a href="/rss.xml">RSS</a>
-					<span>·</span>
-					<a href="/about">About</a>
-				</p>
+			<!-- Hallmark: hero = dark style, posts = light style -->
+			<section class="hero">
+				<canvas id="hairline" aria-hidden="true"></canvas>
+				<div class="hero-inner">
+					<p class="lede">Staff data engineer. I write about agentic AI and the data platforms it runs on.</p>
+					<p class="links">
+						<a href="https://github.com/JagadeeshNagella" target="_blank" rel="noopener">GitHub</a>
+						<span aria-hidden="true">·</span>
+						<a href="https://www.linkedin.com/in/jagadeeswara-rao-nagella-40178815/" target="_blank" rel="noopener">LinkedIn</a>
+						<span aria-hidden="true">·</span>
+						<a href="/rss.xml">RSS</a>
+						<span aria-hidden="true">·</span>
+						<a href="/about">About</a>
+					</p>
+				</div>
 			</section>
 
 			<section class="posts" aria-label="Writing">
@@ -48,41 +52,66 @@ const posts = (await getCollection('blog'))
 		<Footer />
 
 		<style>
-			main {
+			/* Astryx: 8px grid system */
+			main { padding: 0; }
+
+			/* HERO — dark, full-bleed, Hairline canvas lives here (Hallmark style 1) */
+			.hero {
+				position: relative;
+				background: #0f0f0f;
+				overflow: hidden;
+				padding: clamp(4rem, 10vw, 7rem) clamp(1rem, 6vw, 4rem);
+				min-height: 260px;
+				display: flex;
+				align-items: center;
+			}
+			#hairline {
+				position: absolute;
+				inset: 0;
+				width: 100%;
+				height: 100%;
+				pointer-events: none;
+			}
+			.hero-inner {
+				position: relative;
+				z-index: 1;
 				max-width: 42rem;
 				margin: 0 auto;
-				padding: clamp(3rem, 6vw, 5rem) clamp(1rem, 4vw, 2rem) 0;
+				width: 100%;
 			}
-
-			.intro { margin-bottom: 3.5rem; }
 			.lede {
 				font-family: var(--f-display);
-				font-size: clamp(1.4rem, 1rem + 1.8vw, 2rem);
-				line-height: 1.25;
-				color: var(--ink);
-				margin: 0 0 1.2rem;
-				letter-spacing: -0.005em;
+				font-size: clamp(1.5rem, 1rem + 2vw, 2.2rem);
+				line-height: 1.2;
+				color: #f5f1e8;
+				margin: 0 0 24px;
+				letter-spacing: -0.01em;
 			}
 			.links {
 				font-family: var(--f-mono);
 				font-size: 0.8rem;
-				color: var(--ink-mute);
 				margin: 0;
 				display: flex;
 				flex-wrap: wrap;
-				gap: 0.3rem 0.5rem;
+				gap: 8px 16px;
 				align-items: baseline;
 			}
-			.links span { color: var(--ink-faint); }
+			.links span { color: #5a554a; }
 			.links a {
-				color: var(--ink-soft);
+				color: #a09b8d;
 				text-decoration: none;
-				border-bottom: 1px solid var(--border);
+				border-bottom: 1px solid #4a4538;
 				padding-bottom: 1px;
 				transition: color 0.15s, border-color 0.15s;
 			}
-			.links a:hover { color: var(--accent); border-color: var(--accent); }
+			.links a:hover { color: #f5f1e8; border-color: #f5f1e8; }
 
+			/* POSTS — light, clean (Hallmark style 2; 21st.dev polish) */
+			.posts {
+				max-width: 42rem;
+				margin: 0 auto;
+				padding: 0 clamp(1rem, 4vw, 2rem);
+			}
 			.posts ul {
 				list-style: none;
 				margin: 0;
@@ -93,13 +122,13 @@ const posts = (await getCollection('blog'))
 			.posts a {
 				display: flex;
 				align-items: baseline;
-				gap: 1.5rem;
-				padding: 1.1rem 0;
+				gap: 24px;
+				padding: 16px 0;
 				text-decoration: none;
 				color: var(--ink);
 				transition: padding-left 0.15s;
 			}
-			.posts a:hover { padding-left: 0.4rem; }
+			.posts a:hover { padding-left: 8px; }
 			.posts time {
 				font-family: var(--f-mono);
 				font-size: 0.72rem;
@@ -108,7 +137,7 @@ const posts = (await getCollection('blog'))
 				white-space: nowrap;
 				flex-shrink: 0;
 			}
-			.posts .title {
+			.title {
 				font-family: var(--f-display);
 				font-size: clamp(1rem, 0.85rem + 0.8vw, 1.3rem);
 				line-height: 1.25;
@@ -118,8 +147,83 @@ const posts = (await getCollection('blog'))
 			.posts a:hover .title { color: var(--accent); }
 
 			@media (max-width: 540px) {
-				.posts a { flex-direction: column; gap: 0.3rem; }
+				.hero { min-height: 200px; }
+				.posts a { flex-direction: column; gap: 4px; }
 			}
 		</style>
+
+		<script>
+			/* Hairline: particle network that reacts to cursor */
+			const canvas = document.getElementById('hairline') as HTMLCanvasElement | null;
+			if (canvas) {
+				const ctx = canvas.getContext('2d')!;
+				const hero = canvas.parentElement!;
+				let mouse = { x: -9999, y: -9999 };
+
+				const COUNT = 45;
+				const NODE_DIST = 130;
+				const MOUSE_DIST = 180;
+
+				type Node = { x: number; y: number; vx: number; vy: number };
+				let nodes: Node[] = [];
+
+				const resize = () => {
+					canvas.width = hero.offsetWidth;
+					canvas.height = hero.offsetHeight;
+					nodes = Array.from({ length: COUNT }, () => ({
+						x: Math.random() * canvas.width,
+						y: Math.random() * canvas.height,
+						vx: (Math.random() - 0.5) * 0.35,
+						vy: (Math.random() - 0.5) * 0.35,
+					}));
+				};
+
+				hero.addEventListener('mousemove', (e) => {
+					const r = hero.getBoundingClientRect();
+					mouse = { x: e.clientX - r.left, y: e.clientY - r.top };
+				});
+				hero.addEventListener('mouseleave', () => { mouse = { x: -9999, y: -9999 }; });
+
+				const draw = () => {
+					ctx.clearRect(0, 0, canvas.width, canvas.height);
+					for (const n of nodes) {
+						n.x += n.vx; n.y += n.vy;
+						if (n.x < 0 || n.x > canvas.width) n.vx *= -1;
+						if (n.y < 0 || n.y > canvas.height) n.vy *= -1;
+					}
+					for (let i = 0; i < nodes.length; i++) {
+						for (let j = i + 1; j < nodes.length; j++) {
+							const dx = nodes[i].x - nodes[j].x;
+							const dy = nodes[i].y - nodes[j].y;
+							const d = Math.sqrt(dx * dx + dy * dy);
+							if (d < NODE_DIST) {
+								ctx.strokeStyle = `rgba(160,155,141,${(1 - d / NODE_DIST) * 0.35})`;
+								ctx.lineWidth = 0.5;
+								ctx.beginPath();
+								ctx.moveTo(nodes[i].x, nodes[i].y);
+								ctx.lineTo(nodes[j].x, nodes[j].y);
+								ctx.stroke();
+							}
+						}
+						const dx = nodes[i].x - mouse.x;
+						const dy = nodes[i].y - mouse.y;
+						const d = Math.sqrt(dx * dx + dy * dy);
+						if (d < MOUSE_DIST) {
+							ctx.strokeStyle = `rgba(160,155,141,${(1 - d / MOUSE_DIST) * 0.9})`;
+							ctx.lineWidth = 0.8;
+							ctx.beginPath();
+							ctx.moveTo(nodes[i].x, nodes[i].y);
+							ctx.lineTo(mouse.x, mouse.y);
+							ctx.stroke();
+						}
+					}
+					requestAnimationFrame(draw);
+				};
+
+				window.addEventListener('resize', resize);
+				resize();
+				draw();
+			}
+		</script>
 	</body>
 </html>
