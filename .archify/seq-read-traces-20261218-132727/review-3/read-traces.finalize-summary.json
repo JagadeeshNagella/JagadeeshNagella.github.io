@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "sequence",
+  "quality": "showcase",
+  "specification": {
+    "path": "/Users/jagadeeswararaonagella/projects/build-in-public/blog/.archify/seq-read-traces-20261218-132727/candidate.json",
+    "sha256": "3ba546ca4cc4cd5743c0f11f2d5d1d092a31e1c6476d6c507f77c72be3c4ac2f",
+    "bytes": 3878
+  },
+  "artifact": {
+    "path": "/Users/jagadeeswararaonagella/projects/build-in-public/blog/.archify/seq-read-traces-20261218-132727/read-traces.html",
+    "sha256": "89fe100c2357f0db2f6df1bd0d6dda9de691912b7e07bd4e78a39b590b344c40",
+    "bytes": 938617
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/Users/jagadeeswararaonagella/projects/build-in-public/blog/.archify/seq-read-traces-20261218-132727/review-3/read-traces.finalize.json",
+    "summaryReceipt": "/Users/jagadeeswararaonagella/projects/build-in-public/blog/.archify/seq-read-traces-20261218-132727/review-3/read-traces.finalize-summary.json",
+    "browserCheckReceipt": "/Users/jagadeeswararaonagella/projects/build-in-public/blog/.archify/seq-read-traces-20261218-132727/review-3/read-traces.browser-check.json"
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.4.0",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.4.0",
+    "severity": "normal",
+    "summary": "Ships offline Direct Edit, four hand-drawn presets, Direction 1 icons, .pptx/.excalidraw export, Big-3 layout upgrades, and Kotlin/TS fixes.",
+    "checkedAt": "2026-12-18T20:42:28.943Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.3.5 → 3.4.0. A previous check at 2026-12-18T20:42:28.943Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.4.0. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:559015d0ad1e863ad381d6fe42c0b7362a966a5d3ac41b161681603213dfa799"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 1919,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

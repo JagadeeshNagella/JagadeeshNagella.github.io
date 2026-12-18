@@ -9,7 +9,7 @@
     "locale": "en",
     "viewBox": [1080, 560],
     "column_fit": "spread",
-    "visual_preset": "blueprint",
+    "visual_preset": "signal-flow",
     "legend": {
       "entries": {
         "default": { "label": "Query" },
