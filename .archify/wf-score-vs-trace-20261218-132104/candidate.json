@@ -1,0 +1,146 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Score First vs Read First",
+    "subtitle": "Two diagnostic paths — one finds the fix",
+    "quality_profile": "showcase",
+    "output": ".archify/wf-score-vs-trace-20261218-132104/score-vs-trace.html",
+    "locale": "en",
+    "legend": {
+      "entries": {
+        "external": { "label": "Data source" },
+        "frontend": { "label": "Human step" },
+        "backend": { "label": "Process / outcome" },
+        "security": { "label": "Failure / blocker" },
+        "database": { "label": "Trace store" }
+      }
+    }
+  },
+  "lanes": [
+    { "id": "score_first", "label": "Score First", "variant": "exception" },
+    { "id": "read_first", "label": "Read First" }
+  ],
+  "phases": [
+    { "id": "collect", "label": "Collect", "fromCol": 0, "toCol": 1 },
+    { "id": "diagnose", "label": "Diagnose", "fromCol": 2, "toCol": 3, "variant": "emphasis" },
+    { "id": "act", "label": "Act", "fromCol": 4, "toCol": 5, "variant": "dashed" }
+  ],
+  "mainPath": ["trace_store", "sample_100", "review", "sql_root", "fix_query", "resolved"],
+  "nodes": [
+    {
+      "id": "eval_panel",
+      "lane": "score_first",
+      "col": 0,
+      "type": "external",
+      "label": "LLM Eval Panel",
+      "sublabel": "14 days · 1,840 sessions"
+    },
+    {
+      "id": "agg_scores",
+      "lane": "score_first",
+      "col": 1,
+      "type": "backend",
+      "label": "Aggregate Scores",
+      "sublabel": "helpfulness 4.1 · coherence 4.3"
+    },
+    {
+      "id": "complaints",
+      "lane": "score_first",
+      "col": 2,
+      "type": "security",
+      "label": "3 Complaints Open",
+      "sublabel": "cannot point at a fix",
+      "tag": "dashboard: 4.1 / 5"
+    },
+    {
+      "id": "no_fix",
+      "lane": "score_first",
+      "col": 3,
+      "type": "security",
+      "label": "What to Change?",
+      "sublabel": "sprint ends Friday",
+      "tag": "no fix queued"
+    },
+    {
+      "id": "trace_store",
+      "lane": "read_first",
+      "col": 0,
+      "type": "database",
+      "label": "Trace Store",
+      "sublabel": "full pipeline · all stages"
+    },
+    {
+      "id": "sample_100",
+      "lane": "read_first",
+      "col": 1,
+      "type": "backend",
+      "label": "100 Traces",
+      "sublabel": "seed fixed · reproducible"
+    },
+    {
+      "id": "review",
+      "lane": "read_first",
+      "col": 2,
+      "type": "frontend",
+      "label": "Human Review",
+      "sublabel": "pass / fail · note first failure",
+      "tag": "cannot skip"
+    },
+    {
+      "id": "sql_root",
+      "lane": "read_first",
+      "col": 3,
+      "type": "security",
+      "label": "SQL: pet filter absent",
+      "sublabel": "first failure · 4× in 15 traces",
+      "tag": "root cause"
+    },
+    {
+      "id": "fix_query",
+      "lane": "read_first",
+      "col": 4,
+      "type": "backend",
+      "label": "Fix SQL Filter",
+      "sublabel": "one-line change"
+    },
+    {
+      "id": "resolved",
+      "lane": "read_first",
+      "col": 5,
+      "type": "backend",
+      "label": "Symptoms Clear",
+      "sublabel": "retrieval + answer auto-resolve"
+    }
+  ],
+  "edges": [
+    { "id": "e1", "from": "eval_panel", "to": "agg_scores", "label": "aggregate" },
+    { "id": "e2", "from": "agg_scores", "to": "complaints", "label": "looks fine" },
+    { "id": "e3", "from": "complaints", "to": "no_fix", "label": "no actionable signal", "role": "error" },
+    { "id": "e4", "from": "trace_store", "to": "sample_100", "label": "sample" },
+    { "id": "e5", "from": "sample_100", "to": "review", "label": "review queue" },
+    { "id": "e6", "from": "review", "to": "sql_root", "label": "first failure" },
+    { "id": "e7", "from": "sql_root", "to": "fix_query", "label": "fix" },
+    { "id": "e8", "from": "fix_query", "to": "resolved", "variant": "emphasis" }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "Score First — why it stalls",
+      "items": [
+        "Scores measure how the answer sounds, not the pipeline that produced it",
+        "4.1 / 5 helpfulness masks a broken SQL filter two stages upstream",
+        "No aggregate metric points at the SQL stage — team argues about judge prompts"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Read First — the fix path",
+      "items": [
+        "Trace t-0017: SELECT missing AND pet_friendly = true, line 1",
+        "Pattern appeared 4 times in the first 15 traces reviewed",
+        "Fix the SQL filter once — retrieval and answer symptoms resolve automatically"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "177c8699-d48e-4034-b946-7ab459ed7f15",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "/Users/jagadeeswararaonagella/projects/build-in-public/blog/.archify/wf-score-vs-trace-20261218-132104/candidate.json",
+  "output": "/Users/jagadeeswararaonagella/projects/build-in-public/blog/.archify/wf-score-vs-trace-20261218-132104/score-vs-trace.html",
+  "specification": {
+    "sha256": "6f86112d97e00b8de58cfae643c6d4ea146e8c25c309f2699ba848f9bc151732",
+    "bytes": 4547
+  },
+  "artifact": {
+    "sha256": "dff2380284a4d562754028d7fae8b9dd24eb00e3f848c7c5e046806477008e54",
+    "bytes": 951835
+  }
+}
