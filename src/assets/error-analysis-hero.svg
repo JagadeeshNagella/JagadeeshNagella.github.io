@@ -1,107 +1,186 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,monospace" role="img" aria-label="Dashboard scores look fine; reading a trace reveals the fix">
-  <title>Dashboard vs Trace: What You Measure vs What You Fix</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,monospace" role="img" aria-label="Two-column diagram: Score First dashboard on the left showing aggregate metrics with unresolved complaints; Read First pipeline on the right showing the 7-component loop from Trace store through Stopping rule">
+  <title>Error Analysis Architecture: Score First vs Read First — 7-Component Pipeline</title>
 
   <defs>
     <linearGradient id="barFill" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0%" stop-color="#2563eb"/>
       <stop offset="100%" stop-color="#60a5fa"/>
     </linearGradient>
-    <linearGradient id="sqlBg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#fff1f2"/>
-      <stop offset="100%" stop-color="#ffe4e6"/>
-    </linearGradient>
+    <marker id="arrowPurple" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrowGray" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="#94a3b8"/>
+    </marker>
+    <marker id="arrowRed" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/>
+    </marker>
   </defs>
 
   <!-- Background -->
   <rect width="1200" height="560" fill="#f8fafc"/>
 
-  <!-- LEFT PANEL: Dashboard -->
-  <rect x="16" y="16" width="572" height="528" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
-  <rect x="16" y="16" width="572" height="4" rx="2" fill="#94a3b8" opacity="0.6"/>
+  <!-- ═══════════════════════════════════════════════════════
+       LEFT PANEL: Score First
+       ═══════════════════════════════════════════════════════ -->
+  <rect x="16" y="16" width="390" height="528" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <rect x="16" y="16" width="390" height="4" rx="2" fill="#94a3b8" opacity="0.6"/>
 
-  <text x="40" y="52" font-size="9.5" fill="#94a3b8" letter-spacing="0.22em">DASHBOARD  SCORE</text>
-  <text x="40" y="72" font-size="10.5" fill="#cbd5e1">14 days · 1,840 sessions</text>
+  <!-- Left panel header -->
+  <text x="40" y="48" font-size="9" fill="#94a3b8" letter-spacing="0.22em">SCORE  FIRST</text>
+  <text x="40" y="66" font-size="10" fill="#cbd5e1">aggregate dashboard · 14 days · 1,840 sessions</text>
 
-  <text x="40" y="108" font-size="10" fill="#94a3b8">helpfulness</text>
-  <rect x="40" y="116" width="348" height="11" rx="3" fill="#f1f5f9"/>
-  <rect x="40" y="116" width="285" height="11" rx="3" fill="url(#barFill)"/>
-  <text x="398" y="128" font-size="13" fill="#2563eb" font-weight="600">4.1</text>
-  <text x="424" y="128" font-size="10" fill="#94a3b8">/5</text>
+  <!-- Helpfulness bar -->
+  <text x="40" y="96" font-size="9.5" fill="#94a3b8">helpfulness</text>
+  <rect x="40" y="103" width="260" height="10" rx="3" fill="#f1f5f9"/>
+  <rect x="40" y="103" width="213" height="10" rx="3" fill="url(#barFill)"/>
+  <text x="310" y="114" font-size="12" fill="#2563eb" font-weight="600">4.1</text>
+  <text x="332" y="114" font-size="9" fill="#94a3b8">/5</text>
 
-  <text x="40" y="156" font-size="10" fill="#94a3b8">coherence</text>
-  <rect x="40" y="164" width="348" height="11" rx="3" fill="#f1f5f9"/>
-  <rect x="40" y="164" width="300" height="11" rx="3" fill="url(#barFill)"/>
-  <text x="398" y="176" font-size="13" fill="#2563eb" font-weight="600">4.3</text>
-  <text x="424" y="176" font-size="10" fill="#94a3b8">/5</text>
+  <!-- Coherence bar -->
+  <text x="40" y="134" font-size="9.5" fill="#94a3b8">coherence</text>
+  <rect x="40" y="141" width="260" height="10" rx="3" fill="#f1f5f9"/>
+  <rect x="40" y="141" width="225" height="10" rx="3" fill="url(#barFill)"/>
+  <text x="310" y="152" font-size="12" fill="#2563eb" font-weight="600">4.3</text>
+  <text x="332" y="152" font-size="9" fill="#94a3b8">/5</text>
 
-  <text x="40" y="204" font-size="10" fill="#94a3b8">groundedness</text>
-  <rect x="40" y="212" width="348" height="11" rx="3" fill="#f1f5f9"/>
-  <rect x="40" y="212" width="272" height="11" rx="3" fill="url(#barFill)"/>
-  <text x="398" y="224" font-size="13" fill="#2563eb" font-weight="600">3.9</text>
-  <text x="424" y="224" font-size="10" fill="#94a3b8">/5</text>
+  <!-- Groundedness bar -->
+  <text x="40" y="172" font-size="9.5" fill="#94a3b8">groundedness</text>
+  <rect x="40" y="179" width="260" height="10" rx="3" fill="#f1f5f9"/>
+  <rect x="40" y="179" width="203" height="10" rx="3" fill="url(#barFill)"/>
+  <text x="310" y="190" font-size="12" fill="#2563eb" font-weight="600">3.9</text>
+  <text x="332" y="190" font-size="9" fill="#94a3b8">/5</text>
 
-  <rect x="40" y="248" width="220" height="52" rx="6" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1"/>
-  <text x="56" y="268" font-size="9" fill="#93c5fd" letter-spacing="0.1em">AVERAGE</text>
-  <text x="56" y="291" font-size="22" fill="#2563eb" font-weight="700">4.1 / 5.0</text>
+  <!-- Average box -->
+  <rect x="40" y="208" width="160" height="44" rx="6" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1"/>
+  <text x="56" y="224" font-size="8.5" fill="#93c5fd" letter-spacing="0.1em">AVERAGE</text>
+  <text x="56" y="244" font-size="20" fill="#2563eb" font-weight="700">4.1 / 5.0</text>
 
-  <line x1="40" y1="318" x2="572" y2="318" stroke="#f1f5f9" stroke-width="1.5"/>
+  <!-- Divider -->
+  <line x1="40" y1="268" x2="390" y2="268" stroke="#f1f5f9" stroke-width="1.5"/>
 
-  <text x="40" y="345" font-size="10.5" fill="#ef4444">⚠  3 user complaints still open</text>
-  <text x="40" y="368" font-size="10.5" fill="#cbd5e1">nobody can say what to change</text>
-  <text x="40" y="390" font-size="10.5" fill="#cbd5e1">team argues over judge prompt wording</text>
-  <text x="40" y="412" font-size="10.5" fill="#cbd5e1">sprint closes Friday — no fix queued</text>
+  <!-- Warning: complaints -->
+  <text x="40" y="292" font-size="10" fill="#ef4444">⚠  3 complaints open</text>
+  <text x="40" y="312" font-size="9.5" fill="#cbd5e1">no stage named in any complaint</text>
+  <text x="40" y="330" font-size="9.5" fill="#cbd5e1">team argues over judge prompt</text>
+  <text x="40" y="348" font-size="9.5" fill="#cbd5e1">sprint closes Friday — no fix queued</text>
 
-  <text x="302" y="508" font-size="9.5" fill="#e2e8f0" text-anchor="middle">the score measures how the answer sounds</text>
-  <text x="302" y="527" font-size="9.5" fill="#e2e8f0" text-anchor="middle">the failure is upstream, in the pipeline</text>
+  <!-- Divider 2 -->
+  <line x1="40" y1="368" x2="390" y2="368" stroke="#f1f5f9" stroke-width="1.5"/>
 
-  <!-- CENTER DIVIDER -->
-  <line x1="606" y1="20" x2="606" y2="540" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="5,8"/>
-  <rect x="589" y="260" width="34" height="22" rx="4" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
-  <text x="606" y="276" font-size="10" fill="#94a3b8" text-anchor="middle">vs</text>
+  <!-- Demo numbers -->
+  <text x="40" y="390" font-size="8.5" fill="#94a3b8" letter-spacing="0.12em">DEMO  RESULTS  (synthetic)</text>
+  <text x="40" y="410" font-size="9.5" fill="#64748b">fail rate: <tspan fill="#ef4444" font-weight="600">28%</tspan></text>
+  <text x="40" y="428" font-size="9" fill="#64748b">top: missing_query_constraints</text>
+  <text x="40" y="445" font-size="9" fill="#64748b">  <tspan fill="#7c3aed" font-weight="600">15.0%</tspan>  [9.3%, 23.3%]</text>
+  <text x="40" y="462" font-size="9" fill="#64748b">prod estimate: <tspan fill="#7c3aed" font-weight="600">13.4%</tspan></text>
+  <text x="40" y="480" font-size="9" fill="#64748b">first-failure: sql=15 ans=9 fmt=3 sched=1</text>
+  <text x="40" y="497" font-size="9" fill="#64748b">P(saturated by n=100): <tspan fill="#059669" font-weight="600">0.924</tspan></text>
 
-  <!-- RIGHT PANEL: Trace -->
-  <rect x="618" y="16" width="566" height="528" rx="10" fill="#faf5ff" stroke="#c4b5fd" stroke-width="1.5"/>
-  <rect x="618" y="16" width="566" height="4" rx="2" fill="#7c3aed" opacity="0.8"/>
+  <!-- Left footer -->
+  <text x="210" y="530" font-size="8.5" fill="#e2e8f0" text-anchor="middle">scores measure how the answer sounds</text>
+  <text x="210" y="547" font-size="8.5" fill="#e2e8f0" text-anchor="middle">the failure is in the pipeline</text>
 
-  <text x="642" y="52" font-size="9.5" fill="#7c3aed" letter-spacing="0.22em">TRACE  t-0017</text>
-  <text x="642" y="72" font-size="10.5" fill="#c4b5fd">trace 4 of 15 reviewed · query: 3-bed pet-friendly</text>
+  <!-- ═══════════════════════════════════════════════════════
+       CENTER DIVIDER
+       ═══════════════════════════════════════════════════════ -->
+  <line x1="424" y1="20" x2="424" y2="540" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="5,8"/>
+  <rect x="407" y="257" width="34" height="22" rx="4" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="424" y="273" font-size="9.5" fill="#94a3b8" text-anchor="middle">vs</text>
 
-  <!-- SQL failure -->
-  <rect x="630" y="84" width="542" height="84" rx="5" fill="url(#sqlBg)" stroke="#ef4444" stroke-width="1.5"/>
-  <rect x="630" y="84" width="4" height="84" rx="2" fill="#ef4444"/>
-  <text x="648" y="105" font-size="9" fill="#ef4444" letter-spacing="0.2em">SQL</text>
-  <text x="648" y="127" font-size="11" fill="#be123c">SELECT * FROM listings WHERE beds = 3</text>
-  <text x="648" y="148" font-size="11" fill="#be123c">AND price &lt; 900000</text>
-  <text x="1162" y="103" font-size="9" fill="#ef4444" text-anchor="end">← first failure</text>
-  <text x="1162" y="119" font-size="9" fill="#f87171" text-anchor="end">pet filter absent</text>
-  <text x="1162" y="135" font-size="9" fill="#f87171" text-anchor="end">every downstream step</text>
-  <text x="1162" y="151" font-size="9" fill="#f87171" text-anchor="end">carries this forward</text>
+  <!-- ═══════════════════════════════════════════════════════
+       RIGHT PANEL: Read First — 7-component pipeline
+       ═══════════════════════════════════════════════════════ -->
+  <rect x="438" y="16" width="746" height="528" rx="10" fill="#faf5ff" stroke="#c4b5fd" stroke-width="1.5"/>
+  <rect x="438" y="16" width="746" height="4" rx="2" fill="#7c3aed" opacity="0.8"/>
 
-  <!-- Symptom steps -->
-  <rect x="630" y="178" width="542" height="40" rx="4" fill="#ffffff" stroke="#e9d5ff" stroke-width="1"/>
-  <text x="648" y="196" font-size="9" fill="#c4b5fd" letter-spacing="0.2em">RETRIEVAL</text>
-  <text x="648" y="212" font-size="10.5" fill="#a78bfa">12 rows returned — pet filter absent — symptom</text>
+  <!-- Right panel header -->
+  <text x="462" y="48" font-size="9" fill="#7c3aed" letter-spacing="0.22em">READ  FIRST  —  7-COMPONENT  LOOP</text>
+  <text x="462" y="66" font-size="10" fill="#c4b5fd">production / synthetic traffic  →  trace store  →  sampler  →  …</text>
 
-  <rect x="630" y="228" width="542" height="40" rx="4" fill="#ffffff" stroke="#e9d5ff" stroke-width="1"/>
-  <text x="648" y="246" font-size="9" fill="#c4b5fd" letter-spacing="0.2em">SCHEDULING</text>
-  <text x="648" y="262" font-size="10.5" fill="#a78bfa">Sat 10:00, Sat 14:00 booked — symptom</text>
+  <!-- Traffic source -->
+  <text x="750" y="90" font-size="9" fill="#94a3b8" text-anchor="middle">Production / synthetic traffic</text>
+  <line x1="750" y1="93" x2="750" y2="105" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#arrowGray)"/>
 
-  <rect x="630" y="278" width="542" height="40" rx="4" fill="#ffffff" stroke="#e9d5ff" stroke-width="1"/>
-  <text x="648" y="296" font-size="9" fill="#c4b5fd" letter-spacing="0.2em">ANSWER</text>
-  <text x="648" y="312" font-size="10.5" fill="#a78bfa">"Here are three great options. Tour booked." — symptom</text>
+  <!-- Component boxes: layout
+       x=462, width=710, inner width usable ~694
+       box width ~304, gap 86, two columns: left col x=462 right col x=852
+       but single-column flow here, centered -->
 
-  <line x1="642" y1="334" x2="1176" y2="334" stroke="#e9d5ff" stroke-width="1.5"/>
+  <!-- COMPONENT 1: Trace store -->
+  <rect x="574" y="108" width="352" height="42" rx="6" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5"/>
+  <text x="596" y="127" font-size="9" fill="#c4b5fd" letter-spacing="0.14em">1.  TRACE STORE</text>
+  <text x="596" y="143" font-size="9.5" fill="#7c3aed">input · LLM calls · tools · retrieval · output</text>
+  <!-- right label -->
+  <text x="1162" y="133" font-size="8.5" fill="#94a3b8" text-anchor="end">full trace per run</text>
 
-  <text x="642" y="362" font-size="11" fill="#7c3aed" font-weight="600">root cause: sql stage, line 1</text>
-  <text x="642" y="384" font-size="10.5" fill="#8b5cf6">fix the filter once — retrieval and answer</text>
-  <text x="642" y="404" font-size="10.5" fill="#8b5cf6">symptoms resolve without additional changes</text>
+  <!-- Arrow 1→2 -->
+  <line x1="750" y1="150" x2="750" y2="162" stroke="#7c3aed" stroke-width="1.2" marker-end="url(#arrowPurple)"/>
+  <text x="762" y="159" font-size="8" fill="#94a3b8">sampling frame + seed</text>
 
-  <text x="642" y="440" font-size="10.5" fill="#c4b5fd">this pattern appeared 4 times</text>
-  <text x="642" y="460" font-size="10.5" fill="#c4b5fd">in the first 15 traces reviewed</text>
-  <text x="642" y="480" font-size="10.5" fill="#c4b5fd">dashboard score throughout: 4.1 / 5.0</text>
+  <!-- COMPONENT 2: Sampler -->
+  <rect x="574" y="164" width="352" height="42" rx="6" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5"/>
+  <text x="596" y="183" font-size="9" fill="#c4b5fd" letter-spacing="0.14em">2.  SAMPLER</text>
+  <text x="596" y="199" font-size="9.5" fill="#7c3aed">random · stratified · outlier · failure-driven</text>
+  <text x="1162" y="189" font-size="8.5" fill="#94a3b8" text-anchor="end">review queue (~100 trace ids)</text>
 
-  <text x="902" y="508" font-size="9.5" fill="#ddd6fe" text-anchor="middle">reading traces tells you what to fix</text>
-  <text x="902" y="527" font-size="9.5" fill="#ddd6fe" text-anchor="middle">measuring first leaves you asking why</text>
+  <!-- Arrow 2→3 -->
+  <line x1="750" y1="206" x2="750" y2="218" stroke="#7c3aed" stroke-width="1.2" marker-end="url(#arrowPurple)"/>
 
-  <text x="604" y="549" font-size="9" fill="#e2e8f0" text-anchor="middle">error-analysis · read first, measure what you find · all values synthetic</text>
+  <!-- COMPONENT 3: Review UI — human step -->
+  <rect x="574" y="220" width="352" height="46" rx="6" fill="#fef9c3" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="596" y="239" font-size="9" fill="#b45309" letter-spacing="0.14em">3.  REVIEW UI  ⬡  HUMAN  STEP</text>
+  <text x="596" y="255" font-size="9.5" fill="#92400e">pass/fail + note + first_failure_stage</text>
+  <text x="596" y="262" font-size="8" fill="#b45309">cannot skip</text>
+  <text x="1162" y="244" font-size="8.5" fill="#94a3b8" text-anchor="end">annotation store</text>
+
+  <!-- Arrow 3→4 -->
+  <line x1="750" y1="266" x2="750" y2="278" stroke="#7c3aed" stroke-width="1.2" marker-end="url(#arrowPurple)"/>
+
+  <!-- COMPONENT 4: Codebook -->
+  <rect x="574" y="280" width="352" height="42" rx="6" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5"/>
+  <text x="596" y="299" font-size="9" fill="#c4b5fd" letter-spacing="0.14em">4.  CODEBOOK</text>
+  <text x="596" y="315" font-size="9.5" fill="#7c3aed">name · definition · include/exclude · versioned</text>
+  <text x="1162" y="305" font-size="8.5" fill="#94a3b8" text-anchor="end">edits: add / merge / split (logged)</text>
+  <!-- Edit arrow back to codebook (left side) -->
+  <path d="M574,301 Q538,301 538,301" stroke="#c4b5fd" stroke-width="1" stroke-dasharray="3,4" fill="none"/>
+
+  <!-- Arrow 4→5 -->
+  <line x1="750" y1="322" x2="750" y2="334" stroke="#7c3aed" stroke-width="1.2" marker-end="url(#arrowPurple)"/>
+
+  <!-- COMPONENT 5: Label matrix -->
+  <rect x="574" y="336" width="352" height="46" rx="6" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5"/>
+  <text x="596" y="355" font-size="9" fill="#c4b5fd" letter-spacing="0.14em">5.  LABEL MATRIX</text>
+  <text x="596" y="371" font-size="9.5" fill="#7c3aed">one binary column per category</text>
+  <text x="596" y="378" font-size="8.5" fill="#94a3b8">rates + Wilson intervals + first-failure stage counts</text>
+  <text x="1162" y="360" font-size="8.5" fill="#94a3b8" text-anchor="end">ranked report</text>
+
+  <!-- Arrow 5→6 -->
+  <line x1="750" y1="382" x2="750" y2="394" stroke="#7c3aed" stroke-width="1.2" marker-end="url(#arrowPurple)"/>
+
+  <!-- COMPONENT 6: Triage -->
+  <rect x="574" y="396" width="352" height="46" rx="6" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5"/>
+  <text x="596" y="415" font-size="9" fill="#c4b5fd" letter-spacing="0.14em">6.  TRIAGE</text>
+  <text x="596" y="431" font-size="9.5" fill="#7c3aed">fix → code check → LLM judge → defer</text>
+  <text x="596" y="438" font-size="8.5" fill="#94a3b8">register: category, decision, owner, ticket</text>
+  <text x="1162" y="420" font-size="8.5" fill="#94a3b8" text-anchor="end">pipeline fixes + CI evaluators + judges</text>
+
+  <!-- Arrow 6→7 -->
+  <line x1="750" y1="442" x2="750" y2="454" stroke="#7c3aed" stroke-width="1.2" marker-end="url(#arrowPurple)"/>
+
+  <!-- COMPONENT 7: Stopping rule -->
+  <rect x="574" y="456" width="352" height="42" rx="6" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5"/>
+  <text x="596" y="475" font-size="9" fill="#c4b5fd" letter-spacing="0.14em">7.  STOPPING RULE</text>
+  <text x="596" y="491" font-size="9.5" fill="#7c3aed">~100 traces · nothing new in last 20</text>
+  <text x="1162" y="475" font-size="8.5" fill="#94a3b8" text-anchor="end">not saturated? → back to 2</text>
+
+  <!-- Loop arrow: 7 back to 2 (right side of boxes) -->
+  <path d="M926,477 Q970,477 970,284 Q970,185 926,185" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="5,4" fill="none" marker-end="url(#arrowPurple)"/>
+  <text x="975" y="334" font-size="8" fill="#7c3aed" writing-mode="tb-rl" text-anchor="middle">iterate</text>
+
+  <!-- Right footer -->
+  <text x="811" y="530" font-size="8.5" fill="#ddd6fe" text-anchor="middle">reading traces tells you what to fix · measuring first leaves you asking why</text>
+
+  <!-- Global footer -->
+  <text x="604" y="549" font-size="8.5" fill="#e2e8f0" text-anchor="middle">all values synthetic · error-analysis · read-traces-first</text>
 </svg>
