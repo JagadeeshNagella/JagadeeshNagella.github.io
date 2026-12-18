@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "f054488e-44f3-49f5-bdb3-f93472c9306c",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "/Users/jagadeeswararaonagella/projects/build-in-public/blog/.archify/seq-read-traces-20261218-132727/candidate.json",
+  "output": "/Users/jagadeeswararaonagella/projects/build-in-public/blog/.archify/seq-read-traces-20261218-132727/read-traces.html",
+  "specification": {
+    "sha256": "5a5532778fe6dbcb60a9efb4b6c0cdaeceb561801588c885ac188004ae5167e9",
+    "bytes": 3842
+  },
+  "artifact": {
+    "sha256": "fc8f600b0b4ec94139b25cc36c3bca55685339bd9f22726cd21b99e0708802a3",
+    "bytes": 938609
+  }
+}

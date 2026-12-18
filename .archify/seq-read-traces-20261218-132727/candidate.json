@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Read the Traces First",
+    "subtitle": "Dashboard scores hide the fix · traces reveal it",
+    "quality_profile": "showcase",
+    "output": ".archify/seq-read-traces-20261218-132727/read-traces.html",
+    "locale": "en",
+    "viewBox": [1080, 560],
+    "column_fit": "spread",
+    "legend": {
+      "entries": {
+        "default": { "label": "Query" },
+        "return": { "label": "Response" },
+        "security": { "label": "Failure signal" },
+        "emphasis": { "label": "Fix action" },
+        "dashed": { "label": "Async / note" }
+      }
+    }
+  },
+  "participants": [
+    {
+      "id": "dev",
+      "type": "external",
+      "label": "Developer",
+      "sublabel": "3 complaints open"
+    },
+    {
+      "id": "dash",
+      "type": "frontend",
+      "label": "Eval Dashboard",
+      "sublabel": "14 days · 1,840 sessions"
+    },
+    {
+      "id": "traces",
+      "type": "database",
+      "label": "Trace Store",
+      "sublabel": "full pipeline · all stages"
+    },
+    {
+      "id": "pipeline",
+      "type": "backend",
+      "label": "LLM Pipeline",
+      "sublabel": "SQL → retrieval → answer"
+    }
+  ],
+  "segments": [
+    { "from": 148, "to": 242, "label": "Score First — cannot point at a fix" },
+    { "from": 258, "to": 442, "label": "Read First — root cause in 15 traces" }
+  ],
+  "messages": [
+    {
+      "id": "ask_dash",
+      "from": "dev",
+      "to": "dash",
+      "y": 160,
+      "label": "what is failing?",
+      "variant": "default"
+    },
+    {
+      "id": "score_reply",
+      "from": "dash",
+      "to": "dev",
+      "y": 194,
+      "label": "helpfulness  4.1 / 5",
+      "variant": "return",
+      "note": "3 complaints still open\nno stage, no component, no fix"
+    },
+    {
+      "id": "open_traces",
+      "from": "dev",
+      "to": "traces",
+      "y": 270,
+      "label": "open 100 traces, seed 42",
+      "variant": "emphasis"
+    },
+    {
+      "id": "sql_failure",
+      "from": "traces",
+      "to": "dev",
+      "y": 310,
+      "label": "SQL: pet filter absent  — first failure",
+      "variant": "security",
+      "note": "appeared 4 × in first 15 traces\nretrieval and answer are symptoms"
+    },
+    {
+      "id": "apply_fix",
+      "from": "dev",
+      "to": "pipeline",
+      "y": 388,
+      "label": "AND pet_friendly = true",
+      "variant": "emphasis"
+    },
+    {
+      "id": "resolved",
+      "from": "pipeline",
+      "to": "dev",
+      "y": 428,
+      "label": "retrieval + answer symptoms resolved",
+      "variant": "return"
+    }
+  ],
+  "activations": [
+    { "participant": "dash",     "from": 155, "to": 200, "type": "frontend" },
+    { "participant": "traces",   "from": 265, "to": 320, "type": "database" },
+    { "participant": "pipeline", "from": 383, "to": 434, "type": "backend"  }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "Score First — why it stalls",
+      "items": [
+        "Scores measure how the answer sounds, not what produced it",
+        "4.1 / 5 helpfulness masks a broken SQL filter two stages upstream",
+        "No aggregate metric names the stage — team argues about judge prompt wording"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Read First — the fix path",
+      "items": [
+        "100 traces surfaces any failure at ≥ 3 % with 95 % probability",
+        "SQL pet filter pattern appeared 4 times in the first 15 traces reviewed",
+        "Fix the SQL filter once — retrieval and answer symptoms clear automatically"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "The rule",
+      "items": [
+        "Read traces before writing a single evaluator",
+        "Note the first failure stage, not every symptom",
+        "Stop when no new category appears in 20 consecutive traces"
+      ]
+    }
+  ]
+}
