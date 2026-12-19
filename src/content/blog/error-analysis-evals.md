@@ -17,9 +17,9 @@ Then one person reads 100 traces in a single sitting. In the first fifteen they 
 
 **The thesis:** you cannot measure a failure you have not seen. Reading traces is not a warm-up for evals. It is how you decide what to measure.
 
-This post is a deep dive into that step, called error analysis. It expands the [`error-analysis` skill](https://github.com/hamelsmu/evals-skills/blob/22418da/skills/error-analysis/SKILL.md) at `hamelsmu/evals-skills@22418da` (deprecated). The method is Hamel Husain's and Shreya Shankar's. The architecture, the sample-size maths, the toolkit and the tests are my additions, and I mark where I go beyond the skill.
+This post is a deep dive into that step, called error analysis. It expands the [`error-analysis` skill](https://github.com/hamelsmu/evals-skills/blob/22418da/skills/error-analysis/SKILL.md) at `hamelsmu/evals-skills@22418da` (deprecated), and extends the scope of its successor, `error-discovery`. The method is Hamel Husain's and Shreya Shankar's; both skills are theirs. The codebook, the label matrix, the triage step, the stopping rule, the sample-size maths, the architecture, the toolkit, and the tests are my additions, and I mark where I go beyond the skill.
 
-> **What changed upstream:** The original `error-analysis` skill at `hamelsmu/evals-skills@22418da` is deprecated. The current [ai-evals-course/evals-skills](https://github.com/ai-evals-course/evals-skills) repo replaces it with `error-discovery`, which differs in key ways: (1) initial sample is 15–25 diverse items, not ~100; (2) goal is *discovering* failure modes, not estimating how common they are; (3) reviewer writes free-text notes only — no structured Pass/Fail labels, no triage, no stopping rule; (4) the skill builds a full browser-based review UI; (5) sampling targets diversity explicitly via K-means clustering. This post expands the deprecated `error-analysis` skill, not `error-discovery`.
+> **What changed upstream:** The original `error-analysis` skill at `hamelsmu/evals-skills@22418da` is deprecated. The current [ai-evals-course/evals-skills](https://github.com/ai-evals-course/evals-skills) repo replaces it with `error-discovery`, which differs in key ways: (1) initial sample is 15–25 items selected for diversity via K-means, not ~100; (2) goal is *discovering* failure modes, not estimating prevalence; (3) reviewer writes free-text notes only — no structured labels, no codebook, no triage, no stopping rule; (4) the skill builds a browser-based review UI backed by a Python stdlib HTTP server with no dependencies; (5) a background subagent per failure mode scans the full corpus and pushes suggestions to the UI while the human keeps reading. The deliberate extension in this post: ~100 traces instead of 15–25, to estimate how common each failure mode is, not just to find them.
 
 ## Why scores do not tell you what to fix
 
@@ -49,7 +49,7 @@ Seven steps. Each produces an artifact, and each artifact is the input to the ne
 | 6 | Decide what to do about each category | Triage register |
 | 7 | Repeat 2 or 3 times, then again after every significant change | Codebook vN |
 
-Qualitative researchers will recognise steps 2 and 3. Writing notes before you have categories is *open coding*, and grouping the notes is *axial coding*, both from grounded theory. The skill does not use those words, but the discipline is the same: let the categories emerge from the data instead of imposing them.
+Qualitative researchers will recognise steps 2 and 3. Writing notes before you have categories is *open coding*, and grouping the notes is *axial coding*, both from grounded theory. Neither skill uses those terms — I am borrowing them. The discipline is the same: let the categories emerge from the data instead of imposing them.
 
 ## Architecture: seven components, one loop
 
@@ -153,7 +153,7 @@ If a failure mode shows up in a fraction *p* of traces, the chance that *n* rand
 | 3% | 95% | 99 |
 | 1% | 63% | 299 |
 
-A Monte Carlo simulation (`monte_carlo_sampling.py`) over 10,000 trials at p = 0.03, n = 100 returns 0.952, confirming the analytic value. At p = 0.199 (the production estimate for the top failure mode in the demo below), detection probability is effectively 1.0. With three failure modes at different prevalences, the same simulation correctly identifies the top-3 priority order 74% of the time — usually right, but borderline cases need more traces.
+A Monte Carlo simulation (`monte_carlo_sampling.py`) over 10,000 trials at p = 0.03, n = 100 returns 0.952, confirming the analytic value. At p = 0.199 (the production estimate for the top failure mode in the demo below), detection probability is effectively 1.0. With three failure modes at different prevalences, the same simulation correctly identifies the top-3 priority order 74% of the time — usually right, but borderline cases need more traces. All three values come from the synthetic demo scenario with planted failure rates.
 
 So 100 traces finds nearly every failure that touches about 3% of traffic or more, and misses more than a third of the 1% failures. That is the trade. Failures rarer than 3% are real, but for most teams the first job is the common ones. If a rare failure is costly, you find it a different way (failure-driven sampling, below), and you do not need more random traces.
 
@@ -209,6 +209,8 @@ The review surface matters more than it looks. A spreadsheet works. A purpose-bu
 
 ## Component 4: The codebook
 
+*My addition — error-discovery uses free-text notes with no structured codebook.*
+
 After 30 to 50 traces, start grouping. Do not wait for all 100: early grouping sharpens what you look for in the rest. Read the notes, group similar ones, **split notes that look alike but have different root causes**, and give each category a name and a one-sentence definition.
 
 The skill's own examples of when to split and when to group:
@@ -246,11 +248,13 @@ A useful codebook entry has four fields: a **name**, a **definition**, an **incl
 
 ## Component 5: The label matrix and the rates
 
+*My addition — error-discovery uses free-text notes only.*
+
 Go back through all traces and apply a binary label for each category. One row per trace, one column per category. Use a spreadsheet, an annotation app, or a script.
 
 Two properties to keep straight:
 
-1. **A trace can carry several labels.** Category rates therefore do not sum to the fail rate. In the demo, 31 of 100 traces fail but the category counts sum to 34, because a few traces fail in two ways.
+1. **A trace can carry several labels.** Category rates therefore do not sum to the fail rate. In the demo, 38 of 100 traces fail but the category counts sum to 43, because several traces carry more than one label.
 2. **A rate without a denominator and an interval is not a finding.** With n = 100, a rate of 9% (9 of 100) has a 95% Wilson interval of [4.8%, 16.2%]. That is wide. The toolkit uses Wilson rather than the normal approximation because, at this n and at small k, the normal interval is poor and can dip below zero:
 
 ```python
@@ -269,6 +273,8 @@ What the width means in practice: with 100 traces you can say "constraints are t
 **Attribute by first-failure stage as well.** A second table, counting failing traces by the earliest stage that broke, tells you which part of the pipeline to open first. It is separate from category rates: two categories can sit in the same stage (fabrication and tone both live in the `answer` stage), and you still fix them separately because their root causes differ.
 
 ## Component 6: Triage, or what to do about each category
+
+*My addition — error-discovery has no triage step.*
 
 This is where error analysis earns its keep, and where teams most often skip a step. The skill's order is strict:
 
@@ -311,7 +317,7 @@ When a category does need a judge, hand it to `write-judge-prompt`, then calibra
 
 Expect two or three rounds. After each: merge categories that overlap, split ones that are too broad, clarify definitions where a reviewer hesitated, and re-label with the refined set.
 
-**Stopping rule from the skill:** stop when new traces stop revealing new kinds of failure. Roughly, about 100 traces reviewed with no new failure type in the last 20. I turned it into a function over labels *in review order*, because it measures discovery, not totals:
+**Stopping rule (my addition):** stop when new traces stop revealing new kinds of failure. Roughly, about 100 traces reviewed with no new failure type in the last 20. I turned it into a function over labels *in review order*, because it measures discovery, not totals:
 
 ```python
 def saturation(ordered_labels, window=20, minimum=100) -> Saturation:
@@ -328,7 +334,7 @@ def saturation(ordered_labels, window=20, minimum=100) -> Saturation:
 
 One thing I learned writing it: **saturation depends on codebook granularity.** Measured on the eight fine-grained round-1 categories in the demo, the last new category appeared 77 traces before the end — saturated (window requires 20). After merging to five, it is 93 — still saturated. Both views are saturated here, which is a good sign at n=100. But on a richer codebook the fine view will often saturate later. Run the stopping check on the finer labels, then merge.
 
-A Monte Carlo simulation over 1,000 trials with the demo's five-category codebook gives: mean traces to saturation 100.7, P(saturated by n=100) = 0.924. The rule holds about 92% of the time at exactly 100 traces; for the other 8% you need a few more.
+A Monte Carlo simulation over 1,000 trials with the demo's five-category codebook (planted synthetic data) gives: mean traces to saturation 100.7, P(saturated by n=100) = 0.924. The rule holds about 92% of the time at exactly 100 traces; for the other 8% you need a few more.
 
 **When to run the whole loop again.** Not once. After every significant change:
 
@@ -359,6 +365,8 @@ No single category looks dominant, and that is the lesson: **fine categories spl
 
     v9:  merge ['missing pet filter', 'missing bedroom filter', 'missing price filter'] -> missing query constraints
     v10: merge ['fabricated feature', 'fabricated client activity'] -> fabricated content
+
+Merging the three filter rows adds their counts: 9 + 5 + 5 = 19. That arithmetic holds only if no trace carried two distinct filter failures at once. In the synthetic demo the planted failures are non-overlapping, so the merge is exact; in real data you would want to verify the assumption before summing.
 
 Round 2:
 
