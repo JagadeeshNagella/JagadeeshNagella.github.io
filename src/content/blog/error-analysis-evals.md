@@ -17,9 +17,7 @@ Then one person reads 100 traces in a single sitting. In the first fifteen they 
 
 **The thesis:** you cannot measure a failure you have not seen. Reading traces is not a warm-up for evals. It is how you decide what to measure.
 
-This post is a deep dive into that step, called error analysis. It expands the `error-analysis` skill by Hamel Husain and Shreya Shankar, and extends the scope of its successor, `error-discovery`. The method is theirs. The codebook, the label matrix, the triage step, the stopping rule, the sample-size maths, the architecture, the toolkit, and the tests are my additions, and I mark where I go beyond the skill.
-
-> **How this post relates to error-discovery:** The [ai-evals-course/evals-skills](https://github.com/ai-evals-course/evals-skills) repo has `error-discovery`, which differs from the approach here in key ways: (1) initial sample is 15–25 items selected for diversity via K-means, not ~100; (2) goal is *discovering* failure modes, not estimating prevalence; (3) reviewer writes free-text notes only — no structured labels, no codebook, no triage, no stopping rule; (4) the skill builds a browser-based review UI backed by a Python stdlib HTTP server with no dependencies; (5) a background subagent per failure mode scans the full corpus and pushes suggestions to the UI while the human keeps reading. The deliberate extension in this post: ~100 traces instead of 15–25, to estimate how common each failure mode is, not just to find them.
+This post is a deep dive into that step, called error analysis.
 
 ## Why scores do not tell you what to fix
 
@@ -49,7 +47,7 @@ Seven steps. Each produces an artifact, and each artifact is the input to the ne
 | 6 | Decide what to do about each category | Triage register |
 | 7 | Repeat 2 or 3 times, then again after every significant change | Codebook vN |
 
-Qualitative researchers will recognise steps 2 and 3. Writing notes before you have categories is *open coding*, and grouping the notes is *axial coding*, both from grounded theory. Neither skill uses those terms — I am borrowing them. The discipline is the same: let the categories emerge from the data instead of imposing them.
+Qualitative researchers will recognise steps 2 and 3. Writing notes before you have categories is *open coding*, and grouping the notes is *axial coding*, both from grounded theory. The discipline is the same: let the categories emerge from the data instead of imposing them.
 
 ## Architecture: seven components, one loop
 
@@ -108,7 +106,7 @@ The rest of this post goes through them in order, with code from the toolkit: [`
 
 ## Component 1: Capture
 
-The skill's instruction is to capture the *full trace*: the input, every intermediate LLM call, tool use, retrieved document, reasoning step, and the final output. The reason is simple. A reviewer who sees only the final answer can say it is wrong. Only a reviewer who sees the whole chain can say *where* it went wrong, and "where" is what you fix.
+Capture the *full trace*: the input, every intermediate LLM call, tool use, retrieved document, reasoning step, and the final output. The reason is simple. A reviewer who sees only the final answer can say it is wrong. Only a reviewer who sees the whole chain can say *where* it went wrong, and "where" is what you fix.
 
 A reviewable trace, synthetic values:
 
@@ -138,11 +136,11 @@ Rules for the trace store:
 - **Redact at write time.** Traces contain user data. Mask by key pattern, set a retention window, and restrict who can open the review queue.
 - **Keep ids stable.** Annotations, labels and the codebook all join on `trace_id`.
 
-If you have no real traffic yet, generate it. The `generate-synthetic-data` skill builds inputs from dimension tuples (for example: query type, segment, constraint count) chosen where you expect failures, runs them through the full pipeline, and captures the traces. Synthetic traces are a bootstrap. Replace them with real ones as soon as you have them.
+If you have no real traffic yet, generate it. Build inputs from dimension tuples (query type, segment, constraint count) chosen where you expect failures, run them through the full pipeline, and capture the traces. Synthetic traces are a bootstrap. Replace them with real ones as soon as you have them.
 
 ## Component 2: Sampling, and the maths behind "~100"
 
-The skill says to collect about 100 traces, because that is roughly where new traces stop revealing new kinds of failures. That is an empirical rule of thumb. Here is the arithmetic that makes it believable. This part is my derivation, not the skill's.
+About 100 traces is roughly where new traces stop revealing new kinds of failures. That is an empirical rule of thumb. Here is the arithmetic.
 
 If a failure mode shows up in a fraction *p* of traces, the chance that *n* random traces contain at least one is `1 − (1 − p)^n`. The smallest *n* that sees it with 95% probability is about `3 / p` (the "rule of three"). From the toolkit's `traces_needed` and `p_see_at_least_one`:
 
@@ -157,7 +155,7 @@ A Monte Carlo simulation (`monte_carlo_sampling.py`) over 10,000 trials at p = 0
 
 So 100 traces finds nearly every failure that touches about 3% of traffic or more, and misses more than a third of the 1% failures. That is the trade. Failures rarer than 3% are real, but for most teams the first job is the common ones. If a rare failure is costly, you find it a different way (failure-driven sampling, below), and you do not need more random traces.
 
-**Sampling strategies** (from the skill):
+**Sampling strategies**:
 
 | Strategy | Use when | Method |
 |---|---|---|
@@ -167,7 +165,7 @@ So 100 traces finds nearly every failure that touches about 3% of traffic or mor
 | Failure-driven | After guardrail hits or complaints | Prioritise flagged traces |
 | Uncertainty | You already have automated judges | Traces where judges disagree or are unsure |
 
-For large volume the skill also suggests embedding the traces and clustering them (K-means) to make sure the sample is diverse.
+For large volume, embed the traces and cluster them (K-means) to ensure diversity.
 
 **The trap in stratifying: your rates are no longer production rates.** A stratified sample over-represents small segments on purpose. Quote its raw failure rate as if it were the production rate and you will be wrong, in either direction. In the demo below, traffic is 70% standard, 20% luxury, 10% investor. A random 100-trace sample and a stratified one look like this:
 
@@ -179,7 +177,7 @@ Random gives you five investor traces. You will not learn how the assistant fail
 
 ## Component 3: Review
 
-This is the human step, and the one most teams shortcut. The skill's instructions, with the reason for each:
+This is the human step, and the one most teams shortcut.
 
 **Pass or fail, binary.** Not a 1 to 5 score. The question is: *did the system produce a good result?* (My reason for binary: a scale invites reviewers to hedge at 3, and it makes later aggregation meaningless.)
 
@@ -196,7 +194,7 @@ t0017: sql stage    -> missing pet-friendly filter        (record this as the fi
 
 **The domain expert reads the first 30 to 50 themselves.** An LLM can help later, but the first batch grounds the categories in what the business actually considers wrong. A model cannot supply that.
 
-The annotation template from the skill, with synthetic rows:
+The annotation template, with synthetic rows:
 
 | Trace ID | What went wrong | Pass/Fail |
 |---|---|---|
@@ -205,24 +203,22 @@ The annotation template from the skill, with synthetic rows:
 | 003 | Casual tone for a luxury client; wrong property type | Fail |
 | 004 | - | Pass |
 
-The review surface matters more than it looks. A spreadsheet works. A purpose-built page (one trace at a time, Pass and Fail buttons, a notes field, keyboard shortcuts, the full trace rendered readably) works better, and the `build-review-interface` skill exists for exactly that. Reviewer fatigue is real, and a slow interface produces shallow notes.
+The review surface matters more than it looks. A spreadsheet works. A purpose-built page (one trace at a time, Pass and Fail buttons, a notes field, keyboard shortcuts, the full trace rendered readably) works better. Reviewer fatigue is real, and a slow interface produces shallow notes.
 
 ## Component 4: The codebook
 
-*My addition — error-discovery uses free-text notes with no structured codebook.*
-
 After 30 to 50 traces, start grouping. Do not wait for all 100: early grouping sharpens what you look for in the rest. Read the notes, group similar ones, **split notes that look alike but have different root causes**, and give each category a name and a one-sentence definition.
 
-The skill's own examples of when to split and when to group:
+Examples of when to split and when to group:
 
 - **Split:** "made up property features (solar panels)" and "made up client activity (scheduled a tour nobody requested)". One fabricates external facts, the other fabricates user intent. Different causes, different fixes.
 - **Group:** "missing bedroom filter", "missing pet-friendly filter" and "missing price filter" are one thing: **Missing Query Constraints**.
 
-**LLM-assisted clustering** is allowed after the human has read 30 to 50 traces. The skill's prompt asks for 5 to 10 categories, each with a name, a one-sentence definition and the annotations that belong to it. Then review the output yourself, because LLMs cluster by surface similarity: they will group "app crashes" with "login is slow" because both mention login.
+**LLM-assisted clustering** is allowed after the human has read 30 to 50 traces. Prompt for 5 to 10 categories, each with a name, a one-sentence definition and the annotations that belong to it. Then review the output yourself, because LLMs cluster by surface similarity: they will group "app crashes" with "login is slow" because both mention login.
 
 **Good categories are distinct, clear enough that someone else could apply them consistently, and actionable.** Aim for 5 to 10.
 
-My addition: treat the codebook as a **versioned artifact**, not a document. Every merge and split gets a version number and a log line. Otherwise you cannot tell, a month later, whether the failure rate fell because the system improved or because the definitions loosened. In the toolkit:
+Treat the codebook as a **versioned artifact**, not a document. Every merge and split gets a version number and a log line. Otherwise you cannot tell, a month later, whether the failure rate fell because the system improved or because the definitions loosened. In the toolkit:
 
 ```python
 class Codebook:
@@ -248,8 +244,6 @@ A useful codebook entry has four fields: a **name**, a **definition**, an **incl
 
 ## Component 5: The label matrix and the rates
 
-*My addition — error-discovery uses free-text notes only.*
-
 Go back through all traces and apply a binary label for each category. One row per trace, one column per category. Use a spreadsheet, an annotation app, or a script.
 
 Two properties to keep straight:
@@ -274,9 +268,7 @@ What the width means in practice: with 100 traces you can say "constraints are t
 
 ## Component 6: Triage, or what to do about each category
 
-*My addition — error-discovery has no triage step.*
-
-This is where error analysis earns its keep, and where teams most often skip a step. The skill's order is strict:
+This is where error analysis earns its keep, and where teams most often skip a step. The order is strict:
 
 **1. Can we just fix it?** Many failures do not need an evaluator at all:
 
@@ -302,7 +294,7 @@ def triage(t: TriageInput, min_rate: float = 0.05) -> Action:
     return Action.CODE_CHECK if t.objective else Action.JUDGE
 ```
 
-The `min_rate = 0.05` is a default I picked, and you should tune it. It is not part of the skill. The severity scale (1 for annoying, 5 for money, safety or compliance) is also mine. The tests pin the behaviours that matter: an obvious fix always comes before an evaluator, a rare-but-costly failure still earns one, and a guardrail earns one even when it is rare.
+The `min_rate = 0.05` is a default; tune it. The severity scale (1 for annoying, 5 for money, safety or compliance) is also mine. The tests pin the behaviours that matter: an obvious fix always comes before an evaluator, a rare-but-costly failure still earns one, and a guardrail earns one even when it is rare.
 
 A second helper ranks by expected pain instead of rate alone, so a rare, costly failure does not sink below a frequent, harmless one:
 
@@ -420,13 +412,13 @@ The components are the same whichever tools you use. Only the hooks differ.
 | A notebook | Sampling, rates and intervals in one place | The review step is awkward; reviewers should not be reading JSON |
 | A custom review page (`build-review-interface`) | One trace per screen, tuned to your data | You maintain a small app |
 | Your tracing platform's annotation queue | Traces, reviewers and storage already exist | You still own the codebook and the triage logic |
-| A coding agent running the skill | Walks you through each step and does the bookkeeping | You still do the reading; the agent cannot judge your domain for you |
+| A coding agent | Walks you through each step and does the bookkeeping | You still do the reading; the agent cannot judge your domain for you |
 
 Start with the spreadsheet. Move to a purpose-built review page when the reading starts to hurt.
 
 ## Failure modes of the process itself
 
-The skill lists six anti-patterns. Here they are with what actually goes wrong:
+Six anti-patterns, and what actually goes wrong:
 
 | Anti-pattern | What happens | Instead |
 |---|---|---|
@@ -496,7 +488,7 @@ Three more I would add from building the toolkit:
 
 This sits at the [trust layer](https://jagadeeshnagella.github.io/about/), one step earlier than my other posts. [The tool-call logging post](https://jagadeeshnagella.github.io/blog/agent-tool-call-logging/) is about verifying what an agent did after it did it, and [the SQL smuggling benchmark](https://jagadeeshnagella.github.io/blog/sql-smuggling-bench/) is about one specific way agents go wrong. Error analysis is how you find out which of those problems you actually have.
 
-The method comes from the `error-analysis` skill by Hamel Husain and Shreya Shankar. Mistakes in this write-up, including the sample-size maths, the toolkit and the triage defaults, are mine.
+Mistakes in this write-up, including the sample-size maths, the toolkit and the triage defaults, are mine.
 
 If you are building eval harnesses for agents that touch production data, I would like to hear from you. Find me on [LinkedIn](https://www.linkedin.com/in/jagadeeswara-rao-nagella-40178815/) or [GitHub](https://github.com/JagadeeshNagella).
 
