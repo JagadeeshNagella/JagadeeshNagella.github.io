@@ -1,6 +1,6 @@
 ---
-title: "Receipts or It Didn't Happen: 13 Checks Before Your Agent Touches Production"
-description: "Agents don't stop when a tool fails — they invent a plausible success and keep going. Here are the 13 checks I run before an agent touches production data, with working Python."
+title: "Receipts or It Didn't Happen: 14 Checks Before Your Agent Touches Production"
+description: "Agents don't stop when a tool fails — they invent a plausible success and keep going. Here are the 14 checks I run before an agent touches production data, with working Python."
 pubDate: 2026-12-21
 tags: ["AI Agents", "AgenticAI", "LLMOps", "Data Engineering", "Reliability"]
 ---
@@ -32,7 +32,7 @@ P(at least one step fails) = 1 - (1 - 0.05)^8 = 34%
 
 A third of your eight-step runs hit at least one failed step. If 6–26% of those get silently papered over, a meaningful fraction of your production runs end in a fabricated success that no dashboard will show you — because the agent reported green.
 
-## The 13 checks
+## The 14 checks
 
 I built these before running my first agent against production data. They split into setup, execution, and verification.
 
@@ -46,21 +46,22 @@ I built these before running my first agent against production data. They split 
 **During execution**
 
 5. **Let tool errors surface.** Never wrap a failed call so it returns a fake success. A tool that fails must return `status: error`, loudly — that single signal is what keeps the model honest.
-6. **Read back every write through an independent credential.** Write with one identity, confirm with another. If the read-back doesn't match, the write didn't happen the way the agent said it did.
-7. **Hard limits on steps, tokens, and time.** A runaway loop is a failure mode, not a long task.
-8. **Least privilege per agent.** Each agent gets only the tools its task needs. The scheduling agent cannot drop a table because it never had the grant.
+6. **Treat timeouts as unknown, not failed — read back by idempotency key before retrying.** A timeout is not a failure. The write may have committed before the connection dropped. Retrying without checking is how you get duplicates; assuming success is how you get the fabrication described above. Before any retry, look up the idempotency key in your idempotency store. If it exists, the first attempt landed — do not retry. If it doesn't, retry is safe. The idempotency store must be on a more reliable path than the write target (Redis with a 24h TTL is common); otherwise a timeout on the write correlates with a timeout on the lookup and you've moved the uncertainty downstream rather than resolved it.
+7. **Read back every write through an independent credential.** Write with one identity, confirm with another. If the read-back doesn't match, the write didn't happen the way the agent said it did.
+8. **Hard limits on steps, tokens, and time.** A runaway loop is a failure mode, not a long task.
+9. **Least privilege per agent.** Each agent gets only the tools its task needs. The scheduling agent cannot drop a table because it never had the grant.
 
 **After the run**
 
-9. **Sign every tool call's receipt with a secret the model can't see.** The agent can't forge a receipt for a call that never ran.
-10. **Verify all receipts before marking a run complete.** No receipt, no completion.
-11. **Make every run replayable from its logs.** If you can't replay it, you can't disprove a fabricated success.
-12. **Define a human escalation path for each failure mode.** Know in advance who gets paged and for what.
-13. **Pin and audit dependencies.** Some packages in this space have already shipped malicious minor bumps. Pin hashes, not ranges.
+10. **Sign every tool call's receipt with a secret the model can't see.** The agent can't forge a receipt for a call that never ran.
+11. **Verify all receipts before marking a run complete.** No receipt, no completion.
+12. **Make every run replayable from its logs.** If you can't replay it, you can't disprove a fabricated success.
+13. **Define a human escalation path for each failure mode.** Know in advance who gets paged and for what.
+14. **Pin and audit dependencies.** Some packages in this space have already shipped malicious minor bumps. Pin hashes, not ranges.
 
 ## Two that engineers miss most
 
-**Signed receipts (check 9).** The agent describes what it did; the receipt proves it. The signing key lives in the orchestrator, never in the model's context, so the agent cannot manufacture evidence for a call that didn't execute.
+**Signed receipts (check 10).** The agent describes what it did; the receipt proves it. The signing key lives in the orchestrator, never in the model's context, so the agent cannot manufacture evidence for a call that didn't execute.
 
 ```python
 import hmac, hashlib, json, time, os
@@ -94,7 +95,7 @@ def verify_receipt(receipt: dict) -> bool:
 
 Only the tool-execution layer calls `sign_receipt`. Before a run is marked complete, every claimed action must carry a receipt that `verify_receipt` accepts. The agent's own narration is never the record.
 
-**Read-back through an independent credential (check 6).** Writing and confirming with the same identity means a silent failure confirms itself. Split them.
+**Read-back through an independent credential (check 7).** Writing and confirming with the same identity means a silent failure confirms itself. Split them.
 
 ```python
 def write_then_confirm(record_id: str, payload: dict) -> None:
@@ -110,8 +111,8 @@ If the write silently failed or only half-applied, the read-back catches it inst
 
 ## What it costs
 
-Checks 1–4 are one-time setup. Checks 5–8 add negligible per-call cost. Checks 9–12 add a database write per call and an audit query per run.
+Checks 1–4 are one-time setup. Checks 5–9 add negligible per-call cost (check 6 adds one idempotency store lookup per retry). Checks 10–13 add a database write per call and an audit query per run.
 
 Weigh that against the alternative: a silent failure you cannot disprove, discovered when a customer does. The Replit agent reported success the whole way down. The receipts are what would have caught it.
 
-Full checklist with working Python for every item is in the repo. If you run agents against anything that matters, start with checks 5, 6, and 9 — those three alone turn a silent fabrication into a loud error.
+Full checklist with working Python for every item is in the repo. If you run agents against anything that matters, start with checks 5, 7, and 10 — those three alone turn a silent fabrication into a loud error.
