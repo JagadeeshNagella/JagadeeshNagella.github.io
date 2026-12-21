@@ -66,24 +66,30 @@ I built these before running my first agent against production data. They split 
 import hmac, hashlib, json, time, os
 
 SIGNING_KEY = os.environ["TOOL_RECEIPT_KEY"].encode()  # never in the model's context
+RECEIPT_TTL_S = 300
 
 def sign_receipt(tool: str, args: dict, result: dict) -> dict:
     body = {
         "tool": tool,
         "args": args,
         "result": result,
-        "ts": time.time(),
+        "ts": int(time.time() * 1000),  # integer ms — survives float-precision-lossy stores
     }
     payload = json.dumps(body, sort_keys=True, separators=(",", ":")).encode()
     body["sig"] = hmac.new(SIGNING_KEY, payload, hashlib.sha256).hexdigest()
     return body
 
 def verify_receipt(receipt: dict) -> bool:
-    got = receipt.get("sig", "")
+    got = receipt.get("sig") or ""
+    if not isinstance(got, str):        # guard against sig: None after JSON round-trip
+        return False
     body = {k: receipt[k] for k in ("tool", "args", "result", "ts")}
     payload = json.dumps(body, sort_keys=True, separators=(",", ":")).encode()
     want = hmac.new(SIGNING_KEY, payload, hashlib.sha256).hexdigest()
-    return hmac.compare_digest(got, want)
+    if not hmac.compare_digest(got, want):
+        return False
+    age_s = (int(time.time() * 1000) - receipt["ts"]) / 1000
+    return 0 <= age_s <= RECEIPT_TTL_S  # replay protection: reject receipts older than TTL
 ```
 
 Only the tool-execution layer calls `sign_receipt`. Before a run is marked complete, every claimed action must carry a receipt that `verify_receipt` accepts. The agent's own narration is never the record.
@@ -92,11 +98,11 @@ Only the tool-execution layer calls `sign_receipt`. Before a run is marked compl
 
 ```python
 def write_then_confirm(record_id: str, payload: dict) -> None:
-    writer.update(record_id, payload)              # write identity (scoped to this table)
-    seen = reader.get(record_id)                   # separate read-only identity
+    writer.update(record_id, payload)   # write identity (scoped to this table)
+    seen = reader.get(record_id)        # separate read-only identity
     if seen != payload:
         raise WriteVerificationError(
-            f"read-back mismatch on {record_id}: wrote {payload}, read {seen}"
+            f"read-back mismatch on {record_id!r}: keys={sorted(payload)}"  # keys only — not values
         )
 ```
 
