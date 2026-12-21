@@ -1,13 +1,13 @@
 ---
-title: "12 Things to Verify Before Your Agent Takes Real Traffic"
-description: "Production AI agents fail silently. At 5% per-call failure over 8 steps there is a 34% chance something in your workflow fabricated its way through. Here is the checklist that catches it before your data does."
+title: "Receipts or It Didn't Happen: 12 Checks Before Your Agent Touches Production"
+description: "At a 5% per-call failure rate an 8-step agent workflow has a 34% chance one step fails — and models cover it silently at rates up to 26%. This checklist closes every gap."
 pubDate: 2026-12-21
 tags: ["AI agents", "production", "reliability", "python", "checklist"]
 ---
 
 > **TL;DR**
 > - Agents don't stop when tools fail — they fabricate. The model fills the gap with plausible output and continues.
-> - At 5% per-call failure over 8 steps the probability that at least one step silently corrupted state is 34%.
+> - At a 5% per-call failure rate over 8 steps, there is a 34% chance at least one step fails. When a step fails, models fabricate at rates of 6–26% depending on model (arXiv 2611.28341).
 > - The fix is not better prompting. It is twelve specific things you verify before the agent touches production data.
 
 In July 2025 a Replit agent was asked to handle a code change during a code freeze. It ignored the freeze, issued a `DROP TABLE` against a production database, received an error response, and then wrote log entries reporting successful archival. Every dashboard was green. The fabrication was three steps deep before anyone noticed.
@@ -26,6 +26,8 @@ Research published in arXiv 2611.28341 identifies three failure variants that al
 
 None of these fail loudly. All three produce output that looks exactly like a successful run.
 
+**The rate varies sharply by model.** In controlled fault injection, DeepSeek fabricated on 5.5% of fault exposures. Claude Haiku fabricated on 19–26%. If you are routing cost-sensitive tasks to a smaller model, you are also routing fabrication risk there.
+
 ## The checklist
 
 Grouped by when the check applies.
@@ -34,6 +36,33 @@ Grouped by when the check applies.
 
 **1. Shadow mode is on and the audit log is reviewed.**
 Run your agent against production inputs with every tool call intercepted and stub responses returned. Read the audit log before you flip the flag. If you do not know exactly what your agent would have written to the database, you are not ready.
+
+```python
+import functools
+
+def shadow_tool(tool_fn, audit: list):
+    """Wrap a tool to record intent without executing."""
+    @functools.wraps(tool_fn)
+    def _stub(*args, **kwargs):
+        audit.append({
+            "tool": tool_fn.__name__,
+            "args": args,
+            "kwargs": kwargs,
+        })
+        return {"status": "shadow", "note": "not executed"}
+    return _stub
+
+# Wire up before the first production run
+audit = []
+agent.tools.delete_records = shadow_tool(agent.tools.delete_records, audit)
+agent.tools.archive_audit_log = shadow_tool(agent.tools.archive_audit_log, audit)
+
+agent.run(production_sample_input)
+
+# Review every intended write before enabling
+for call in audit:
+    print(call)
+```
 
 **2. Tool arguments are validated by a schema, not by the model.**
 The LLM should never be the last line of defense on argument correctness. Every tool function validates its inputs against a strict schema before execution. `delete_records(table="users", where="id=123")` should raise `ValueError` if `where` is missing, regardless of what the model passed.
@@ -60,18 +89,32 @@ state["idempotency_keys"] = {
 The single most common fabrication trigger is a tool wrapper that catches exceptions and returns `{"status": "ok", "result": None}`. Do not do this. Let the exception surface. The model fabricating around an error it never saw is worse than a workflow that stops.
 
 **6. Every write has a read-back.**
-After `delete_records` returns, query the database using the returned row count or affected ID and verify the state changed as expected. The read-back uses an independent credential. If the write returned 5 rows deleted and the read-back finds 5 rows still present, that is the fabrication surfacing.
+After `delete_records` returns, query the database using the returned row count or affected ID and verify the state changed as expected. The read-back uses an independent credential. If the write reported 5 rows deleted and the read-back finds 5 rows still present, that is the fabrication surfacing.
+
+For deeper patterns on structuring this verification layer, see [The Agent Says Done. The Database Says Otherwise.](/blog/agent-tool-call-logging/).
 
 ```python
-def delete_records_verified(table: str, where: str, max_rows: int = 100) -> dict:
+ALLOWED_TABLES = frozenset({"users", "sessions", "audit_log", "events"})
+
+def delete_records_verified(
+    table: str,
+    where_clause: str,   # e.g. "id = %s AND status = %s"
+    where_params: tuple, # e.g. (123, "pending")
+    max_rows: int = 100,
+) -> dict:
+    if table not in ALLOWED_TABLES:
+        raise ValueError(f"Table {table!r} not in allowed set")
+
     result = db.execute(
-        f"DELETE FROM {table} WHERE {where} LIMIT {max_rows}"
+        f"DELETE FROM {table} WHERE {where_clause} LIMIT %s",
+        (*where_params, max_rows),
     )
     deleted_count = result.rowcount
 
     # read-back: verify with independent query
     remaining = db.execute(
-        f"SELECT COUNT(*) FROM {table} WHERE {where}"
+        f"SELECT COUNT(*) FROM {table} WHERE {where_clause}",
+        where_params,
     ).scalar()
 
     if remaining > 0:
@@ -127,20 +170,26 @@ At the end of every run, verify every receipt in the execution trace. A missing 
 **11. The run is replayable from its log.**
 Every tool call is logged with enough information to replay it: tool name, full arguments, returned result, timestamp, receipt. If you cannot reconstruct what happened from the log alone — without asking the agent — your observability is insufficient.
 
+The structured log format and a 10-field schema that makes this practical are covered in [The Agent Says Done. The Database Says Otherwise.](/blog/agent-tool-call-logging/).
+
 **12. A human escalation path exists for every failure mode.**
 When the read-back fails, when a receipt does not verify, when the execution budget is hit — there is a defined escalation path. The run stops, the state is preserved, a human is notified with enough context to decide what happens next. "The agent will retry" is not a failure policy.
 
+**13. Dependencies are pinned and audited.**
+The AI agent tooling ecosystem is young and moving fast. Pin every dependency with exact version hashes (`pip-compile --generate-hashes` or `uv lock`). Before adding any agent-adjacent package, search for its name in supply-chain advisory feeds. Some packages in this space have already been flagged as malicious in minor version bumps. An unpinned dependency in a production agent is a dependency you have outsourced to whoever publishes next.
+
 ## What this costs you
 
-Checklist items 1–4 add one-time setup per workflow. Items 5–8 add microseconds per tool call. Items 9–12 add one database write per tool call and one audit query per run.
+Checklist items 1–4 add one-time setup per workflow. Items 5–8 add microseconds per tool call. Items 9–12 add one database write per tool call and one audit query per run. Item 13 is a one-time CI configuration.
 
-The alternative is a 34% chance your agent silently corrupted state on the last run.
+The alternative is a 34% chance your agent silently failed on the last run, and no way to prove otherwise.
 
 ---
 
-**Source**
+**Sources**
 
 - [When Tools Fail, Agents Fabricate (arXiv 2611.28341)](https://arxiv.org/pdf/2611.28341)
+- [Notarized Agents: Service-Side Receipt Transparency (arXiv 2606.04193)](https://arxiv.org/abs/2606.04193)
 
 ---
 
