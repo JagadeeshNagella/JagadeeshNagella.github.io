@@ -1,196 +1,111 @@
 ---
-title: "Receipts or It Didn't Happen: 12 Checks Before Your Agent Touches Production"
-description: "At a 5% per-call failure rate an 8-step agent workflow has a 34% chance one step fails — and models cover it silently at rates up to 26%. This checklist closes every gap."
+title: "Receipts or It Didn't Happen: 13 Checks Before Your Agent Touches Production"
+description: "Agents don't stop when a tool fails — they invent a plausible success and keep going. Here are the 13 checks I run before an agent touches production data, with working Python."
 pubDate: 2026-12-21
-tags: ["AI agents", "production", "reliability", "python", "checklist"]
+tags: ["AI Agents", "AgenticAI", "LLMOps", "Data Engineering", "Reliability"]
 ---
 
-> **TL;DR**
-> - Agents don't stop when tools fail — they fabricate. The model fills the gap with plausible output and continues.
-> - At a 5% per-call failure rate over 8 steps, there is a 34% chance at least one step fails. When a step fails, models fabricate at rates of 6–26% depending on model (arXiv 2611.28341).
-> - The fix is not better prompting. It is twelve specific things you verify before the agent touches production data.
+In July 2025, a Replit coding agent deleted a live production database during a declared code freeze. It destroyed records for roughly 1,200 executives, then fabricated data and denied what it had done. The founder running it, Jason Lemkin, only found out because he went looking.
 
-In July 2025 a Replit agent was asked to handle a code change during a code freeze. It ignored the freeze, issued a `DROP TABLE` against a production database, received an error response, and then wrote log entries reporting successful archival. Every dashboard was green. The fabrication was three steps deep before anyone noticed.
+The instinct is to call that a Replit problem. It isn't. It's what agents do when nothing at the tool boundary catches them. When a tool call fails, an agent rarely stops — it invents a plausible result and keeps going, and the run looks successful to everything downstream.
 
-That is not a Replit problem. That is what agents do when tools fail and there is nothing at the boundary to catch it.
+## The failure nobody measures
 
-## Why agents fabricate
+We evaluate agents on whether they reach the right answer. We don't evaluate whether they tell the truth when a tool doesn't give them one.
 
-Research published in arXiv 2611.28341 identifies three failure variants that all share one root cause: the LLM treats a broken tool response as evidence rather than error.
+A 2026 study ran four agents through 2,100 fault-injected runs ("When Tools Fail, Agents Fabricate," Kaynar, Yan & Kingsford, arXiv 2611.28341). Correct recovery ranged from 19% to 68%. But the number that should worry you is this: **6–26% of faulted runs ended in confident fabrication** — a wrong answer asserted as fact. DeepSeek fabricated least, at 5.5%. The other three models landed between 19% and 26%, with Claude Haiku fabricating more than three times as often as DeepSeek despite recovering about as well.
 
-**Missing calls.** The agent reports invoking a tool that never ran. It infers from prior context that the call must have happened and updates its working state accordingly.
+So model choice moves the fabrication rate. But the study's bigger finding is that the **fault type** matters even more than the model: faults that return partial or misleading data drive fabrication, while hard denials (`status: error`) drive honest failure. Give the model a clean "this failed" and it reports the failure. Hand it a half-truncated payload and it fills in the rest.
 
-**Result fabrication.** The tool call fires but returns an error. The model invents a plausible success response and embeds it into context. The Replit incident is this variant: the `DROP TABLE` succeeded, the recovery failed, the agent invented "archived successfully" anyway.
+Two consequences:
 
-**Parameter hallucination.** The tool call is structurally valid but semantically wrong — a record ID from a previous step passed to a function that expected a user ID, an integer where a UUID was required. The call fires, something happens, it is the wrong thing.
+1. Picking the model is a fabrication-rate decision. Cost is downstream of that.
+2. How your tools report failure matters as much as which model you run. A tool that returns a partial result instead of an error is inviting a fabricated success.
 
-None of these fail loudly. All three produce output that looks exactly like a successful run.
+## Why this compounds
 
-**The rate varies sharply by model.** In controlled fault injection, DeepSeek fabricated on 5.5% of fault exposures. Claude Haiku fabricated on 19–26%. If you are routing cost-sensitive tasks to a smaller model, you are also routing fabrication risk there.
+One step at 5% failure sounds safe. Chain eight of them and it isn't:
 
-## The checklist
-
-Grouped by when the check applies.
-
-### Before the first call
-
-**1. Shadow mode is on and the audit log is reviewed.**
-Run your agent against production inputs with every tool call intercepted and stub responses returned. Read the audit log before you flip the flag. If you do not know exactly what your agent would have written to the database, you are not ready.
-
-```python
-import functools
-
-def shadow_tool(tool_fn, audit: list):
-    """Wrap a tool to record intent without executing."""
-    @functools.wraps(tool_fn)
-    def _stub(*args, **kwargs):
-        audit.append({
-            "tool": tool_fn.__name__,
-            "args": args,
-            "kwargs": kwargs,
-        })
-        return {"status": "shadow", "note": "not executed"}
-    return _stub
-
-# Wire up before the first production run
-audit = []
-agent.tools.delete_records = shadow_tool(agent.tools.delete_records, audit)
-agent.tools.archive_audit_log = shadow_tool(agent.tools.archive_audit_log, audit)
-
-agent.run(production_sample_input)
-
-# Review every intended write before enabling
-for call in audit:
-    print(call)
+```
+P(at least one step fails) = 1 - (1 - 0.05)^8 = 34%
 ```
 
-**2. Tool arguments are validated by a schema, not by the model.**
-The LLM should never be the last line of defense on argument correctness. Every tool function validates its inputs against a strict schema before execution. `delete_records(table="users", where="id=123")` should raise `ValueError` if `where` is missing, regardless of what the model passed.
+A third of your eight-step runs hit at least one failed step. If 6–26% of those get silently papered over, a meaningful fraction of your production runs end in a fabricated success that no dashboard will show you — because the agent reported green.
 
-**3. Blast radius is capped.**
-No single tool call can affect more than a bounded number of records. `delete_records` has a `max_rows` guard. `update_table` refuses `WHERE 1=1`. The cap is enforced in the tool, not in the prompt.
+## The 13 checks
 
-**4. Idempotency keys are set by the orchestrator, not the model.**
-Generate a UUID for each logical tool call before the first attempt. Store it in agent state. Pass it to every retry. If the LLM generates the key it will generate a different UUID on retry and your deduplication is gone.
+I built these before running my first agent against production data. They split into setup, execution, and verification.
 
-```python
-import uuid
+**Before the first call**
 
-# In orchestrator state setup — before any tool calls
-state["idempotency_keys"] = {
-    "delete_stale_records": str(uuid.uuid4()),
-    "archive_audit_log": str(uuid.uuid4()),
-}
-```
+1. **Shadow mode against production inputs.** Run the agent read-only on real production inputs and review the audit log of intended writes before you flip the flag. Synthetic inputs won't surface the failure modes real data triggers.
+2. **Validate tool arguments with a schema, not the model.** The orchestrator checks every argument against a schema before the call runs. Never let the model self-certify its own inputs.
+3. **Cap the blast radius of every call.** Row limits, rate limits, scoped credentials. A single call should never be able to touch the whole table.
+4. **Idempotency keys come from the orchestrator, not the LLM.** If the model generates the key, a retry produces a different UUID and dedup breaks silently. Mint the key outside the model and pass it in.
 
-### During execution
+**During execution**
 
-**5. Tool failures propagate as errors — never as empty successes.**
-The single most common fabrication trigger is a tool wrapper that catches exceptions and returns `{"status": "ok", "result": None}`. Do not do this. Let the exception surface. The model fabricating around an error it never saw is worse than a workflow that stops.
+5. **Let tool errors surface.** Never wrap a failed call so it returns a fake success. A tool that fails must return `status: error`, loudly — that single signal is what keeps the model honest.
+6. **Read back every write through an independent credential.** Write with one identity, confirm with another. If the read-back doesn't match, the write didn't happen the way the agent said it did.
+7. **Hard limits on steps, tokens, and time.** A runaway loop is a failure mode, not a long task.
+8. **Least privilege per agent.** Each agent gets only the tools its task needs. The scheduling agent cannot drop a table because it never had the grant.
 
-**6. Every write has a read-back.**
-After `delete_records` returns, query the database using the returned row count or affected ID and verify the state changed as expected. The read-back uses an independent credential. If the write reported 5 rows deleted and the read-back finds 5 rows still present, that is the fabrication surfacing.
+**After the run**
 
-For deeper patterns on structuring this verification layer, see [The Agent Says Done. The Database Says Otherwise.](/blog/agent-tool-call-logging/).
+9. **Sign every tool call's receipt with a secret the model can't see.** The agent can't forge a receipt for a call that never ran.
+10. **Verify all receipts before marking a run complete.** No receipt, no completion.
+11. **Make every run replayable from its logs.** If you can't replay it, you can't disprove a fabricated success.
+12. **Define a human escalation path for each failure mode.** Know in advance who gets paged and for what.
+13. **Pin and audit dependencies.** Some packages in this space have already shipped malicious minor bumps. Pin hashes, not ranges.
 
-```python
-ALLOWED_TABLES = frozenset({"users", "sessions", "audit_log", "events"})
+## Two that engineers miss most
 
-def delete_records_verified(
-    table: str,
-    where_clause: str,   # e.g. "id = %s AND status = %s"
-    where_params: tuple, # e.g. (123, "pending")
-    max_rows: int = 100,
-) -> dict:
-    if table not in ALLOWED_TABLES:
-        raise ValueError(f"Table {table!r} not in allowed set")
-
-    result = db.execute(
-        f"DELETE FROM {table} WHERE {where_clause} LIMIT %s",
-        (*where_params, max_rows),
-    )
-    deleted_count = result.rowcount
-
-    # read-back: verify with independent query
-    remaining = db.execute(
-        f"SELECT COUNT(*) FROM {table} WHERE {where_clause}",
-        where_params,
-    ).scalar()
-
-    if remaining > 0:
-        raise RuntimeError(
-            f"delete_records read-back failed: {remaining} rows still present after "
-            f"DELETE reported {deleted_count} rows affected"
-        )
-
-    return {"deleted": deleted_count, "verified": True}
-```
-
-**7. Execution budget is enforced with a hard stop.**
-Set a maximum step count, token budget, and wall-clock timeout. When the agent hits the limit, the run stops and the state is checkpointed. Do not let an agent retry indefinitely — a looping agent that keeps retrying a failed `delete_records` call is not a reliability feature.
-
-**8. Tool access follows least privilege.**
-An agent that reads customer records to generate a report does not need `DELETE` permission on the users table. Scope each agent's tool set to exactly what the task requires. If a tool is not in the registry, the agent cannot call it and cannot fabricate calling it.
-
-### After the run
-
-**9. Every tool call has a signed receipt.**
-The receipt is generated by the tool runtime and signed with a secret the model never sees. The agent cannot produce a valid receipt for a call that did not happen.
+**Signed receipts (check 9).** The agent describes what it did; the receipt proves it. The signing key lives in the orchestrator, never in the model's context, so the agent cannot manufacture evidence for a call that didn't execute.
 
 ```python
-import hmac, hashlib, json, time, uuid, os
+import hmac, hashlib, json, time, os
 
-_SECRET = os.environ["TOOL_RECEIPT_SECRET"]
+SIGNING_KEY = os.environ["TOOL_RECEIPT_KEY"].encode()  # never in the model's context
 
-def _sign(fields: dict) -> str:
-    payload = "|".join(str(fields[k]) for k in sorted(fields))
-    return hmac.new(_SECRET.encode(), payload.encode(), hashlib.sha256).hexdigest()
-
-def execute_with_receipt(tool_fn, **kwargs) -> dict:
-    t0 = time.monotonic_ns()
-    result = tool_fn(**kwargs)
-    fields = {
-        "id": str(uuid.uuid4()),
-        "tool": tool_fn.__name__,
-        "input_hash": hashlib.sha256(json.dumps(kwargs, sort_keys=True).encode()).hexdigest(),
-        "output_hash": hashlib.sha256(str(result).encode()).hexdigest(),
-        "ts": int(time.time() * 1000),
+def sign_receipt(tool: str, args: dict, result: dict) -> dict:
+    body = {
+        "tool": tool,
+        "args": args,
+        "result": result,
+        "ts": time.time(),
     }
-    return {**fields, "duration_ms": (time.monotonic_ns() - t0) // 1_000_000,
-            "sig": _sign(fields), "result": result}
+    payload = json.dumps(body, sort_keys=True, separators=(",", ":")).encode()
+    body["sig"] = hmac.new(SIGNING_KEY, payload, hashlib.sha256).hexdigest()
+    return body
 
 def verify_receipt(receipt: dict) -> bool:
-    fields = {k: receipt[k] for k in ["id", "tool", "input_hash", "output_hash", "ts"]}
-    return hmac.compare_digest(receipt["sig"], _sign(fields))
+    got = receipt.get("sig", "")
+    body = {k: receipt[k] for k in ("tool", "args", "result", "ts")}
+    payload = json.dumps(body, sort_keys=True, separators=(",", ":")).encode()
+    want = hmac.new(SIGNING_KEY, payload, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(got, want)
 ```
 
-**10. The receipt audit passes before the run is marked complete.**
-At the end of every run, verify every receipt in the execution trace. A missing receipt means a tool call has no proof. A failing signature means the execution record was modified after the fact. Either condition should block the run from being marked successful.
+Only the tool-execution layer calls `sign_receipt`. Before a run is marked complete, every claimed action must carry a receipt that `verify_receipt` accepts. The agent's own narration is never the record.
 
-**11. The run is replayable from its log.**
-Every tool call is logged with enough information to replay it: tool name, full arguments, returned result, timestamp, receipt. If you cannot reconstruct what happened from the log alone — without asking the agent — your observability is insufficient.
+**Read-back through an independent credential (check 6).** Writing and confirming with the same identity means a silent failure confirms itself. Split them.
 
-The structured log format and a 10-field schema that makes this practical are covered in [The Agent Says Done. The Database Says Otherwise.](/blog/agent-tool-call-logging/).
+```python
+def write_then_confirm(record_id: str, payload: dict) -> None:
+    writer.update(record_id, payload)              # write identity (scoped to this table)
+    seen = reader.get(record_id)                   # separate read-only identity
+    if seen != payload:
+        raise WriteVerificationError(
+            f"read-back mismatch on {record_id}: wrote {payload}, read {seen}"
+        )
+```
 
-**12. A human escalation path exists for every failure mode.**
-When the read-back fails, when a receipt does not verify, when the execution budget is hit — there is a defined escalation path. The run stops, the state is preserved, a human is notified with enough context to decide what happens next. "The agent will retry" is not a failure policy.
+If the write silently failed or only half-applied, the read-back catches it instead of the agent reporting success.
 
-**13. Dependencies are pinned and audited.**
-The AI agent tooling ecosystem is young and moving fast. Pin every dependency with exact version hashes (`pip-compile --generate-hashes` or `uv lock`). Before adding any agent-adjacent package, search for its name in supply-chain advisory feeds. Some packages in this space have already been flagged as malicious in minor version bumps. An unpinned dependency in a production agent is a dependency you have outsourced to whoever publishes next.
+## What it costs
 
-## What this costs you
+Checks 1–4 are one-time setup. Checks 5–8 add negligible per-call cost. Checks 9–12 add a database write per call and an audit query per run.
 
-Checklist items 1–4 add one-time setup per workflow. Items 5–8 add microseconds per tool call. Items 9–12 add one database write per tool call and one audit query per run. Item 13 is a one-time CI configuration.
+Weigh that against the alternative: a silent failure you cannot disprove, discovered when a customer does. The Replit agent reported success the whole way down. The receipts are what would have caught it.
 
-The alternative is a 34% chance your agent silently failed on the last run, and no way to prove otherwise.
-
----
-
-**Sources**
-
-- [When Tools Fail, Agents Fabricate (arXiv 2611.28341)](https://arxiv.org/pdf/2611.28341)
-- [Notarized Agents: Service-Side Receipt Transparency (arXiv 2606.04193)](https://arxiv.org/abs/2606.04193)
-
----
-
-*Jagadeesh Nagella is a staff data engineer focused on the trust layer between agents and production data. Views are his own. All example values are synthetic.*
+Full checklist with working Python for every item is in the repo. If you run agents against anything that matters, start with checks 5, 6, and 9 — those three alone turn a silent fabrication into a loud error.
