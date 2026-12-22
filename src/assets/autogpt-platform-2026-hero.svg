@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="hero-title hero-desc">
+  <title id="hero-title">AutoGPT in 2026: 188K Stars, But Who's Actually Running It in Production?</title>
+  <desc id="hero-desc">A dark terminal-style node graph showing AutoGPT's nine backend services connected as a directed acyclic graph — Scheduler, HTTP Block, AI Model, Output Block, Notify Block, Database, with LangGraph and AutoGPT compared on a stars-vs-downloads axis.</desc>
+
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#080b14"/>
+      <stop offset="100%" style="stop-color:#0d1626"/>
+    </linearGradient>
+    <linearGradient id="nodeGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#4f46e5"/>
+      <stop offset="100%" style="stop-color:#7c3aed"/>
+    </linearGradient>
+    <linearGradient id="nodeGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0891b2"/>
+      <stop offset="100%" style="stop-color:#06b6d4"/>
+    </linearGradient>
+    <linearGradient id="nodeGrad3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#059669"/>
+      <stop offset="100%" style="stop-color:#10b981"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+      <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glow2">
+      <feGaussianBlur stdDeviation="8" result="coloredBlur"/>
+      <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1600" height="900" fill="url(#bg)"/>
+
+  <!-- Subtle grid -->
+  <g stroke="#1e293b" stroke-width="1" opacity="0.4">
+    <line x1="0" y1="150" x2="1600" y2="150"/>
+    <line x1="0" y1="300" x2="1600" y2="300"/>
+    <line x1="0" y1="450" x2="1600" y2="450"/>
+    <line x1="0" y1="600" x2="1600" y2="600"/>
+    <line x1="0" y1="750" x2="1600" y2="750"/>
+    <line x1="200" y1="0" x2="200" y2="900"/>
+    <line x1="400" y1="0" x2="400" y2="900"/>
+    <line x1="600" y1="0" x2="600" y2="900"/>
+    <line x1="800" y1="0" x2="800" y2="900"/>
+    <line x1="1000" y1="0" x2="1000" y2="900"/>
+    <line x1="1200" y1="0" x2="1200" y2="900"/>
+    <line x1="1400" y1="0" x2="1400" y2="900"/>
+  </g>
+
+  <!-- Edge lines (DAG connections) -->
+  <g stroke="#6366f1" stroke-width="2" opacity="0.5" fill="none">
+    <!-- Scheduler → AI Model -->
+    <line x1="310" y1="340" x2="590" y2="410"/>
+    <!-- HTTP → AI Model -->
+    <line x1="310" y1="560" x2="590" y2="470"/>
+    <!-- AI Model → Output -->
+    <line x1="750" y1="420" x2="930" y2="320"/>
+    <!-- AI Model → Notify -->
+    <line x1="750" y1="460" x2="930" y2="580"/>
+    <!-- Output → Postgres -->
+    <line x1="1090" y1="310" x2="1270" y2="390"/>
+    <!-- Notify → Postgres -->
+    <line x1="1090" y1="590" x2="1270" y2="430"/>
+  </g>
+
+  <!-- Glow on edges -->
+  <g stroke="#818cf8" stroke-width="1" opacity="0.25" fill="none" filter="url(#glow)">
+    <line x1="310" y1="340" x2="590" y2="410"/>
+    <line x1="310" y1="560" x2="590" y2="470"/>
+    <line x1="750" y1="420" x2="930" y2="320"/>
+    <line x1="750" y1="460" x2="930" y2="580"/>
+    <line x1="1090" y1="310" x2="1270" y2="390"/>
+    <line x1="1090" y1="590" x2="1270" y2="430"/>
+  </g>
+
+  <!-- Node: Scheduler -->
+  <circle cx="230" cy="340" r="60" fill="url(#nodeGrad1)" opacity="0.15"/>
+  <circle cx="230" cy="340" r="44" fill="url(#nodeGrad1)" filter="url(#glow)"/>
+  <text x="230" y="344" text-anchor="middle" fill="#e0e7ff" font-family="'SF Mono', 'Courier New', monospace" font-size="13" font-weight="600">Scheduler</text>
+  <text x="230" y="360" text-anchor="middle" fill="#a5b4fc" font-family="'SF Mono', 'Courier New', monospace" font-size="10">:8003</text>
+
+  <!-- Node: HTTP Block -->
+  <circle cx="230" cy="560" r="60" fill="url(#nodeGrad1)" opacity="0.15"/>
+  <circle cx="230" cy="560" r="44" fill="url(#nodeGrad1)" filter="url(#glow)"/>
+  <text x="230" y="556" text-anchor="middle" fill="#e0e7ff" font-family="'SF Mono', 'Courier New', monospace" font-size="12" font-weight="600">HTTP</text>
+  <text x="230" y="572" text-anchor="middle" fill="#a5b4fc" font-family="'SF Mono', 'Courier New', monospace" font-size="10">Block</text>
+
+  <!-- Node: AI Model -->
+  <circle cx="670" cy="450" r="80" fill="#7c3aed" opacity="0.12"/>
+  <circle cx="670" cy="450" r="58" fill="url(#nodeGrad1)" filter="url(#glow2)"/>
+  <text x="670" y="445" text-anchor="middle" fill="#f0f0ff" font-family="'SF Mono', 'Courier New', monospace" font-size="13" font-weight="700">AI Model</text>
+  <text x="670" y="462" text-anchor="middle" fill="#c4b5fd" font-family="'SF Mono', 'Courier New', monospace" font-size="10">Claude · GPT</text>
+  <text x="670" y="476" text-anchor="middle" fill="#c4b5fd" font-family="'SF Mono', 'Courier New', monospace" font-size="10">Groq · Ollama</text>
+
+  <!-- Node: Output Block -->
+  <circle cx="1010" cy="300" r="60" fill="url(#nodeGrad2)" opacity="0.15"/>
+  <circle cx="1010" cy="300" r="44" fill="url(#nodeGrad2)" filter="url(#glow)"/>
+  <text x="1010" y="296" text-anchor="middle" fill="#e0f7ff" font-family="'SF Mono', 'Courier New', monospace" font-size="12" font-weight="600">Output</text>
+  <text x="1010" y="312" text-anchor="middle" fill="#7dd3fc" font-family="'SF Mono', 'Courier New', monospace" font-size="10">Block</text>
+
+  <!-- Node: Notify Block -->
+  <circle cx="1010" cy="600" r="60" fill="url(#nodeGrad2)" opacity="0.15"/>
+  <circle cx="1010" cy="600" r="44" fill="url(#nodeGrad2)" filter="url(#glow)"/>
+  <text x="1010" y="596" text-anchor="middle" fill="#e0f7ff" font-family="'SF Mono', 'Courier New', monospace" font-size="12" font-weight="600">Notify</text>
+  <text x="1010" y="612" text-anchor="middle" fill="#7dd3fc" font-family="'SF Mono', 'Courier New', monospace" font-size="10">:8007</text>
+
+  <!-- Node: Postgres/DB -->
+  <circle cx="1360" cy="450" r="70" fill="url(#nodeGrad3)" opacity="0.12"/>
+  <circle cx="1360" cy="450" r="50" fill="url(#nodeGrad3)" filter="url(#glow)"/>
+  <text x="1360" y="445" text-anchor="middle" fill="#d1fae5" font-family="'SF Mono', 'Courier New', monospace" font-size="13" font-weight="600">Postgres</text>
+  <text x="1360" y="462" text-anchor="middle" fill="#6ee7b7" font-family="'SF Mono', 'Courier New', monospace" font-size="10">pgvector</text>
+
+  <!-- Title -->
+  <text x="800" y="80" text-anchor="middle" fill="#f1f5f9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="42" font-weight="700" letter-spacing="-0.5">AutoGPT Platform 2026</text>
+
+  <!-- Subtitle -->
+  <text x="800" y="130" text-anchor="middle" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="22">188,700 Stars · 9 Microservices · Visual Block Builder · Polyform Shield License</text>
+
+  <!-- Stats bar at bottom -->
+  <rect x="0" y="820" width="1600" height="80" fill="#0a0f1e" opacity="0.8"/>
+
+  <!-- Stat 1: Stars -->
+  <text x="200" y="852" text-anchor="middle" fill="#818cf8" font-family="'SF Mono', 'Courier New', monospace" font-size="13">GitHub Stars</text>
+  <text x="200" y="876" text-anchor="middle" fill="#f1f5f9" font-family="'SF Mono', 'Courier New', monospace" font-size="22" font-weight="700">188,700</text>
+
+  <!-- Divider -->
+  <line x1="400" y1="830" x2="400" y2="890" stroke="#1e293b" stroke-width="1"/>
+
+  <!-- Stat 2: LangGraph downloads -->
+  <text x="600" y="852" text-anchor="middle" fill="#818cf8" font-family="'SF Mono', 'Courier New', monospace" font-size="13">LangGraph Downloads/mo</text>
+  <text x="600" y="876" text-anchor="middle" fill="#f1f5f9" font-family="'SF Mono', 'Courier New', monospace" font-size="22" font-weight="700">34.5M</text>
+
+  <!-- Divider -->
+  <line x1="800" y1="830" x2="800" y2="890" stroke="#1e293b" stroke-width="1"/>
+
+  <!-- Stat 3: Version -->
+  <text x="1000" y="852" text-anchor="middle" fill="#818cf8" font-family="'SF Mono', 'Courier New', monospace" font-size="13">Latest Version</text>
+  <text x="1000" y="876" text-anchor="middle" fill="#f1f5f9" font-family="'SF Mono', 'Courier New', monospace" font-size="22" font-weight="700">v0.8.1</text>
+
+  <!-- Divider -->
+  <line x1="1200" y1="830" x2="1200" y2="890" stroke="#1e293b" stroke-width="1"/>
+
+  <!-- Stat 4: License -->
+  <text x="1400" y="852" text-anchor="middle" fill="#f59e0b" font-family="'SF Mono', 'Courier New', monospace" font-size="13">Platform License</text>
+  <text x="1400" y="876" text-anchor="middle" fill="#fbbf24" font-family="'SF Mono', 'Courier New', monospace" font-size="18" font-weight="700">Polyform Shield</text>
+
+  <!-- Execution Manager label (small, background) -->
+  <text x="670" y="590" text-anchor="middle" fill="#334155" font-family="'SF Mono', 'Courier New', monospace" font-size="11">Execution Manager :8002</text>
+  <text x="670" y="605" text-anchor="middle" fill="#334155" font-family="'SF Mono', 'Courier New', monospace" font-size="11">WebSocket :8001 · REST :8006</text>
+  <text x="670" y="620" text-anchor="middle" fill="#334155" font-family="'SF Mono', 'Courier New', monospace" font-size="11">CoPilot :8008 · Analytics :8009</text>
+
+  <!-- buildwithjai.com watermark -->
+  <text x="800" y="810" text-anchor="middle" fill="#1e293b" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13">buildwithjai.com</text>
+</svg>
