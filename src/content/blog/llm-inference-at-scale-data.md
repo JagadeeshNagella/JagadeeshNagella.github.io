@@ -52,6 +52,8 @@ At 22% per-GPU utilization, the fleet has genuine headroom. 4× at that utilizat
 ## Step 3 — Data model
 
 ```sql
+CREATE EXTENSION IF NOT EXISTS vector;
+
 CREATE TABLE embedding_requests (
   request_id   UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   text_hash    TEXT NOT NULL,           -- SHA-256 of input text
