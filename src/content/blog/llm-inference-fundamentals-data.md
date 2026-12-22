@@ -7,143 +7,176 @@ tags: ["data agents", "foundational", "LLM", "inference", "data-agent-system-des
 ---
 
 > **TL;DR**
-> - Prefill = index scan. Decode = streaming cursor. KV cache = query result cache. These three map directly to concepts every data engineer knows.
-> - Context window is stateless per call — not persistent memory. Every request starts fresh.
-> - Quantization (4-bit) is safe for embeddings; use with caution for multi-step reasoning chains.
+> - Prefill (~1ms/100 tokens on A10G) is parallelizable. Decode (~10ms/token) is sequential and is your actual latency bottleneck.
+> - Anthropic prompt caching skips prefill entirely for static context (schema, few-shot examples), cutting input token cost by 90%.
+> - Self-host with vLLM only above ~500 QPS. Below that, the API is cheaper once you factor in GPU cost and ops overhead.
+> - `.split()` undercounts tokens by 30-40%. Use `anthropic.count_tokens()` before budgeting or rate-limiting.
 
-You are optimizing a data agent's response time. The LLM API doc mentions prefill, KV cache, and decode latency. The infra team asks if you want to enable speculative decoding. You have no idea what any of this means — but you do know index scans, result caches, and streaming cursors. Here are 8 inference concepts, each mapped to a data engineering analogy you already use. How do you decide which ones to change, and in what order?
-
-## The short answer
-
-Start by measuring prefill and decode separately. A slow p99 is almost always a prefill problem (long system prompt), not a decode problem. Compress the system prompt below 500 tokens. Then evaluate KV cache hit rate. Only after those two optimizations are exhausted should you look at quantization or speculative decoding.
+You have a data agent in production. The infra team asks whether to self-host vLLM or stay on the API. Your schema context is 2,000 tokens on every call. Response times are inconsistent. This post gives you the numbers and decision logic to answer those questions without guessing.
 
 ## Common mistakes
 
-**Treating the context window as persistent memory.** The LLM has no memory between calls unless you explicitly include prior context in the prompt. Every call is stateless. Agents that "remember" across turns do so because the developer appends history to each prompt. If you do not append it, the agent starts fresh every time.
+**Using `.split()` for token counting.** Word splitting undercounts BPE tokens by 30-40%. A 1,000-word system prompt is not 1,000 tokens. Use `anthropic.count_tokens()` before you build any cost model or rate limiter.
 
-**Assuming quantization is always safe.** 4-bit quantization works well for embeddings and classification. For multi-step SQL generation with chain-of-thought reasoning, it introduces quality degradation that shows up in edge cases: wrong column names, wrong aggregation logic, missing JOINs. Test on your specific eval suite before switching.
+**Not enabling prefix caching.** If your system prompt includes a static schema block, every request pays full prefill cost unless you enable caching. On vLLM, `--enable-prefix-caching` is a free flag. On the Anthropic API, `cache_control` on the message block is a one-line change.
 
-**Ignoring prefill cost on long system prompts.** A 4,000-token system prompt costs as much to process as the user's question on every single call. That cost multiplies with every request. Compress or cache the system prompt. A well-written 400-token prompt is better than a thorough 4,000-token one.
+**Self-hosting below 100 QPS.** GPU instance cost plus on-call burden makes self-hosting more expensive than the API until roughly 500 QPS sustained. Below that threshold the API wins on total cost of ownership.
+
+**Ignoring Anthropic prompt caching for long static context.** A 2,000-token schema block sent on every call with no cache_control set costs 10-20x more than it needs to.
 
 ## Step 1 — Scope
 
-This post covers the 8 inference concepts that affect data agent cost and latency directly. It does not cover training, fine-tuning (except LoRA as a serving concept), or multi-GPU topology. The goal is decision-making confidence for a data engineer operating a production agent.
+This post covers the inference concepts that affect data agent cost and latency in production: prefill vs decode timing, KV cache behavior, token counting, and the API vs self-host tradeoff. It does not cover training, embedding model selection, or multi-GPU topology. The goal is decision-making confidence for a data engineer who already has a running agent and needs to tune it.
 
 ## Step 2 — Numbers
 
-| Concept | Data eng analogy | Why it matters for agents |
-|---|---|---|
-| Prefill | Index scan | Long system prompts = slow index scan on every call |
-| Decode | Streaming cursor | First token latency = time-to-first-row |
-| KV cache | Query result cache | Cache hit = skip prefill re-computation |
-| Context window | Working memory (RAM) | Overflow = silent truncation, not an error |
-| Quantization | Compressed Parquet | 4-bit = 4x smaller, faster, slightly less precise |
-| Continuous batching | Connection pooling | Batching N requests = N× throughput for same GPU |
-| Speculative decoding | Read-ahead buffer | Guess next tokens; verify in parallel; correct if wrong |
-| LoRA | Materialized view on base model | Fine-tune behavior without retraining the full model |
+| Metric | Target |
+|---|---|
+| p95 prefill (2K tokens, cached) | < 5 ms |
+| p95 decode (50 output tokens) | < 600 ms |
+| Throughput (vLLM, 4× A10G) | 793 tok/s |
+| Prompt cache hit rate (static schema) | > 90% |
+| Token count error (`.split()` vs BPE) | 30–40% |
+| Self-host break-even vs API | ~500 QPS |
 
-## Step 3 — Data model
+## Step 3 — Decision table: API vs self-host
 
-```sql
--- Token usage tracking for cost and latency analysis
-CREATE TABLE inference_calls (
-  call_id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  agent_id         TEXT NOT NULL,
-  model_ver        TEXT NOT NULL,
-  system_prompt_tokens INT NOT NULL,  -- prefill cost multiplier
-  user_tokens      INT NOT NULL,
-  output_tokens    INT NOT NULL,
-  prefill_ms       INT,               -- NULL if not instrumented
-  decode_ms        INT,
-  total_ms         INT NOT NULL,
-  kv_cache_hit     BOOLEAN NOT NULL DEFAULT false,
-  quantization     TEXT,              -- '4bit' | '8bit' | 'fp16' | NULL
-  ts               TIMESTAMPTZ NOT NULL DEFAULT now()
-);
+The right deployment choice depends on two inputs: request volume and data sensitivity.
 
-CREATE INDEX inference_calls_agent_ts ON inference_calls (agent_id, ts DESC);
+```
+Is the data PII or PHI?
+├── Yes → Self-host regardless of QPS
+└── No → Check QPS
+    ├── < 50 QPS  → Anthropic API + prompt caching
+    ├── 50–500 QPS → Anthropic API + prompt caching + request batching
+    └── > 500 QPS → Self-host vLLM on 4× A10G
 ```
 
-## Step 4 — Request path
+At > 500 QPS, vLLM delivers ~793 tok/s on 4× A10G. The Anthropic API runs at roughly 100 tok/s at p95. The throughput gap closes the cost gap once you amortize the GPU instance cost across enough requests.
+
+Below 500 QPS, that math reverses. A single `g5.12xlarge` (4× A10G) costs ~$16/hr on-demand. At 100 QPS with 150 output tokens per request, the API at $0.000015/token costs ~$0.0225/req, or $2.25/hr at that QPS. The GPU instance is 7x more expensive before you add engineering hours.
+
+## Step 4 — Request path with code
+
+### Prefill vs decode: where the latency lives
+
+Prefill processes all input tokens in parallel. On a single A10G, that runs at roughly 1ms per 100 tokens. For a 2,000-token system prompt plus a 50-token question, prefill takes about 21ms.
+
+Decode is sequential: each output token depends on the previous one. At ~10ms per token on an A10G, 50 output tokens costs ~500ms. That is your actual latency budget. Prefill is fast and parallelizable. Decode is not.
+
+For a request with a 2,000-token system prompt and a 50-token answer:
+- Prefill: (2,000 + 50) / 100 × 1ms = ~21ms
+- Decode: 50 × 10ms = ~500ms
+- Total: ~521ms
+
+Prompt caching eliminates the prefill cost for the cached portion. On repeat calls with the same schema context, prefill drops from ~20ms to ~1ms.
+
+### Token counting
 
 ```python
-import time
-from anthropic import Anthropic
+import anthropic
 
-client = Anthropic()
+client = anthropic.Anthropic()
 
-def measure_inference(system_prompt: str, user_message: str, model: str = "claude-sonnet-4-6") -> dict:
-    t0 = time.monotonic()
-    resp = client.messages.create(
-        model=model,
-        max_tokens=512,
-        system=system_prompt,
-        messages=[{"role": "user", "content": user_message}],
-    )
-    total_ms = int((time.monotonic() - t0) * 1000)
-
-    usage = resp.usage
-    system_tokens = len(system_prompt.split())   # approximation
-    cost_per_input_token = 0.000003              # claude-sonnet-4-6 input pricing
-
-    return {
-        "model": model,
-        "system_prompt_tokens": system_tokens,
-        "input_tokens": usage.input_tokens,
-        "output_tokens": usage.output_tokens,
-        "total_ms": total_ms,
-        "prefill_cost_usd": usage.input_tokens * cost_per_input_token,
-        "content": resp.content[0].text,
-    }
-
-def compare_prompt_lengths() -> None:
-    short_sys = "Write PostgreSQL SELECT queries only."
-    long_sys = short_sys + " " + " ".join(["Consider table schemas carefully."] * 100)
-
-    r_short = measure_inference(short_sys, "Total revenue last 7 days")
-    r_long = measure_inference(long_sys, "Total revenue last 7 days")
-
-    print(f"Short prompt: {r_short['total_ms']}ms, ${r_short['prefill_cost_usd']:.6f}")
-    print(f"Long prompt:  {r_long['total_ms']}ms, ${r_long['prefill_cost_usd']:.6f}")
-    print(f"Latency delta: {r_long['total_ms'] - r_short['total_ms']}ms")
-
-if __name__ == "__main__":
-    r = measure_inference(
-        "Write PostgreSQL SELECT queries only.",
-        "How many orders came in yesterday?",
-    )
-    assert r["output_tokens"] > 0
-    assert r["total_ms"] < 10_000
-    print(f"OK: {r['total_ms']}ms, {r['output_tokens']} output tokens")
+response = client.messages.count_tokens(
+    model="claude-sonnet-4-6",
+    system=system_prompt,
+    messages=[{"role": "user", "content": question}]
+)
+print(f"Input tokens: {response.input_tokens}")
 ```
+
+Call this before you send the actual request if you need accurate cost estimates or want to gate on context window size. `.split()` will give you a number 30-40% lower than reality.
+
+### Anthropic prompt caching
+
+Static content (schema context, few-shot examples, table descriptions) should be marked for caching. Cached tokens cost 90% less on re-use and skip prefill on cache hits. The cache TTL is 5 minutes.
+
+```python
+messages=[{
+    "role": "user",
+    "content": [
+        {
+            "type": "text",
+            "text": schema_context,
+            "cache_control": {"type": "ephemeral"}
+        },
+        {
+            "type": "text",
+            "text": question
+        }
+    ]
+}]
+```
+
+The schema_context block is cached after the first call. Subsequent calls within 5 minutes skip its prefill entirely. For a data agent hitting the same schema repeatedly, this is the highest-leverage single change available on the API path.
+
+### vLLM key settings for data agents
+
+If you are past the 500 QPS threshold or handling sensitive data:
+
+```bash
+vllm serve BAAI/bge-large-en-v1.5 \
+  --max-model-len 8192 \
+  --gpu-memory-utilization 0.85 \
+  --enable-prefix-caching \
+  --max-num-seqs 256
+```
+
+`--enable-prefix-caching` reuses KV blocks for requests that share an identical prefix (e.g., the same system prompt). This is the vLLM equivalent of Anthropic's prompt caching. It is off by default and costs nothing to enable.
+
+`--max-num-seqs 256` caps concurrent sequences. The KV cache for a 128K context window at bf16 is ~32GB per request. At 200 concurrent requests that is 6.4TB of KV state. That does not fit on four A10Gs (96GB total). vLLM's PagedAttention manages this by paging KV blocks like virtual memory, but you still need a realistic `--max-num-seqs` to avoid OOM at peak load. Start at 64 and raise it after measuring GPU memory at p95 concurrency.
+
+### LoRA adapters per tenant
+
+If you are fine-tuning per tenant rather than per use case:
+
+```bash
+vllm serve base-model --enable-lora --max-loras 8
+```
+
+Then per-request:
+
+```python
+extra_body={
+    "lora_request": {
+        "lora_name": "tenant_acme",
+        "lora_path": "/adapters/acme"
+    }
+}
+```
+
+vLLM hot-swaps the adapter without reloading the base model. `--max-loras 8` keeps 8 adapters in GPU memory simultaneously. Tenants beyond that threshold are loaded from disk on demand, adding a few hundred milliseconds on the first request.
 
 ## Step 5 — Evals
 
 | Test | Setup | Pass threshold |
 |---|---|---|
-| Prefill cost scaling | 10 prompts from 100 to 4,000 tokens | Latency scales linearly with input tokens |
-| KV cache hit detection | Repeat identical system prompt 10x; check latency drop | p50 drops >= 20% on cache hits |
-| Quantization quality | 100 SQL generation tasks, fp16 vs 4-bit | 4-bit accuracy within 5% of fp16 |
-| Context overflow detection | Prompt at 95% of context window; check truncation | No silent truncation; error or warning returned |
+| Prompt cache hit rate | 100 calls with identical schema_context block | > 90% cache hits in `usage.cache_read_input_tokens` |
+| Token count accuracy | 50 prompts: compare `.split()` vs `count_tokens()` | Error < 5% (`.split()` will fail this) |
+| Prefill vs decode latency | Stream responses, record time-to-first-token and time-to-last-token | Prefill < 50ms for 2K cached context |
+| KV cache OOM at concurrency | Ramp to `--max-num-seqs` concurrent requests | No GPU OOM; p95 latency < 2× baseline |
 
 ## Step 6 — Failure modes
 
 | Failure | Effect | Mitigation |
 |---|---|---|
-| Context window overflow | Prompt silently truncated | Count tokens before call; trim history if near limit |
-| KV cache invalidation | Cache miss on every call despite identical prompts | Pin system prompt exactly — any whitespace change misses cache |
-| 4-bit quantization on reasoning tasks | SQL generation quality degrades | A/B test 4-bit vs fp16 on golden eval set before switching |
-| Long decode on complex SQL | p99 latency spikes | Set max_tokens cap; stream response to show progress |
+| `.split()` token count | 30-40% error, wrong cost estimates and rate limits | `anthropic.count_tokens()` or `tiktoken` |
+| No prefix caching | Every request pays full prefill cost | `--enable-prefix-caching` on vLLM; `cache_control` on API |
+| KV cache OOM at high concurrency | GPU OOM crash | PagedAttention (vLLM default); tune `--max-num-seqs` |
+| Self-host at low QPS | 7-10x higher cost than API | Use API below 500 QPS threshold |
+| Cache TTL miss | 5-min Anthropic cache expires between bursts | Structure batches to fit within TTL; monitor `cache_read_input_tokens` |
+| Long decode on complex SQL | p99 latency spikes | Set `max_tokens` cap; stream to show progress |
 
 ## Step 7 — Rollout
 
-**Week 1:** Instrument all LLM calls with `system_prompt_tokens`, `input_tokens`, `output_tokens`, `total_ms`. Establish baseline cost per call. Identify the top 3 longest system prompts by token count.
+**Week 1:** Add `count_tokens()` calls to your instrumentation. Record `input_tokens`, `output_tokens`, and `cache_read_input_tokens` on every call. Establish baseline cost per call and cache hit rate. If cache hit rate on your static schema context is below 90%, that is the first fix.
 
-**Week 2:** Compress each of those prompts below 500 tokens. Measure prefill latency improvement. A 4,000-token prompt cut to 400 tokens cuts prefill time by roughly 10x.
+**Week 2:** Add `cache_control: ephemeral` to your schema context block. Measure cache hit rate. At > 90% hit rate on a 2,000-token schema, you cut input token cost by roughly 85% on cached calls. If you are on vLLM, add `--enable-prefix-caching` to the serve command and restart.
 
-**Week 3:** Evaluate 4-bit quantization on the embedding model only. Keep the reasoning model at fp16. Run your golden eval set before and after the switch to verify no quality regression. If quality holds, ship it.
+**Week 3:** Check your QPS. If you are under 500 QPS, stop. API is cheaper. If you are over 500 QPS or handling PII/PHI data, benchmark vLLM on 4× A10G with `--max-num-seqs 64`, watch GPU memory at p95 concurrency, and raise the limit incrementally.
 
-**One non-negotiable rule:** measure prefill and decode separately. A slow p99 is usually a prefill problem (long prompt), not a decode problem. Chasing decode optimizations when the bottleneck is prefill wastes time.
+One rule that does not change with scale: measure prefill and decode latency separately. Time-to-first-token is your prefill metric. Total response time minus time-to-first-token is your decode metric. A slow p99 on a data agent is almost always a prefill problem (long uncached context), not a decode problem. Fix the prefill path first.
 
 ---
 *Next: when the data the agent reads contains injected instructions, how do you stop a malicious row from hijacking the agent? -> [Data Agent System Design](/tags/data-agent-system-design)*
