@@ -1,27 +1,27 @@
 {
   "sql-smuggling-bench": {
     "id": 5286813,
-    "hash": "179b47104c0a6c9a",
+    "hash": "dfb50556e25216b2",
     "url": "https://dev.to/jagadeeshnagella/do-data-agents-smuggle-answers-into-their-sql-pog"
   },
   "why-im-building-in-public": {
     "id": 5286814,
-    "hash": "dacaf57a219a4c1c",
+    "hash": "1e920807450ba6ee",
     "url": "https://dev.to/jagadeeshnagella/why-im-building-in-public-1om8"
   },
   "agent-tool-call-logging": {
     "id": 5295710,
-    "hash": "aa97820a67c19fa7",
+    "hash": "919693440e10c682",
     "url": "https://dev.to/jagadeeshnagella/the-agent-says-done-the-database-says-otherwise-45fl"
   },
   "error-analysis-evals": {
     "id": 5307167,
-    "hash": "07ab6912120c46dc",
+    "hash": "4e836a6b7752554e",
     "url": "https://dev.to/jagadeeshnagella/read-the-traces-first-error-analysis-for-llm-evals-end-to-end-2ba9"
   },
   "ai-agent-receipts": {
     "id": 5331205,
-    "hash": "1bc39df1a5d16968",
+    "hash": "5d1a680c09158e25",
     "url": "https://dev.to/jagadeeshnagella/receipts-or-it-didnt-happen-verifying-what-your-ai-agent-actually-did-24nk"
   }
 }
