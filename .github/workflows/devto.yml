@@ -23,7 +23,7 @@ jobs:
       - run: node scripts/devto-publish.mjs
         env:
           DEVTO_TOKEN: ${{ secrets.DEVTO_TOKEN }}
-          CANONICAL_BASE: https://jagadeeshnagella.github.io/blog
+          CANONICAL_BASE: https://jagadeeshnagella.is-a.dev/blog
       - name: Commit sync map
         run: |
           if [ -n "$(git status --porcelain .devto-sync.json)" ]; then
