@@ -2,7 +2,7 @@
 title: "Data Agent Inference Fundamentals: Prefill, KV Cache, and 6 Concepts Every Data Engineer Needs | Data Agent System Design"
 description: "Eight LLM inference concepts explained through data engineering analogies: prefill, decode, KV cache, context window, quantization, continuous batching, speculative decoding, and LoRA."
 pubDate: 2027-01-01
-heroImage: ../../assets/llm-inference-fundamentals-data-hero.svg
+heroImage: /assets/llm-inference-fundamentals-data-hero.svg
 tags: ["data agents", "foundational", "LLM", "inference", "data-agent-system-design"]
 ---
 

@@ -2,7 +2,7 @@
 title: "Design a Semantic-Layer Gateway (40 Teams, 3 LLM Providers) | Data Agent System Design"
 description: "How to route 40 teams through one LLM gateway with per-team virtual keys, provider fallback, and async usage logging under 5ms."
 pubDate: 2026-12-30
-heroImage: ../../assets/semantic-layer-gateway-hero.svg
+heroImage: /assets/semantic-layer-gateway-hero.svg
 tags: ["data agents", "semantic layer", "MCP", "LLM", "data-agent-system-design"]
 ---
 

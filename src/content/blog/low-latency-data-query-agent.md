@@ -2,7 +2,7 @@
 title: "Design a Low-Latency Data Query Agent (Under 800ms Answers) | Data Agent System Design"
 description: "How to answer data questions in under 800ms: latency budget, streaming LLM tokens, speculative SQL execution, and pre-warmed DuckDB on Parquet."
 pubDate: 2026-12-28
-heroImage: ../../assets/low-latency-data-query-agent-hero.svg
+heroImage: /assets/low-latency-data-query-agent-hero.svg
 tags: ["data agents", "open lakehouse", "LLM", "latency", "data-agent-system-design"]
 ---
 

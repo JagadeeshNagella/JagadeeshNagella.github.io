@@ -2,7 +2,7 @@
 title: "Cut Data-Agent LLM Costs ($400K Monthly Bill, 5 Caching Layers) | Data Agent System Design"
 description: "How to cut a $400K/month LLM bill to under $115K: exact-match cache, semantic cache, model routing, request batching, and prompt compression — in that order."
 pubDate: 2026-12-27
-heroImage: ../../assets/cut-data-agent-llm-costs-hero.svg
+heroImage: /assets/cut-data-agent-llm-costs-hero.svg
 tags: ["data agents", "platform", "LLM", "cost optimization", "data-agent-system-design"]
 ---
 

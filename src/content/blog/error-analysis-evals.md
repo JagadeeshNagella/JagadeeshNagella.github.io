@@ -2,7 +2,7 @@
 title: "Read the Traces First: Error Analysis for LLM Evals, End to End"
 description: "Error analysis for LLM evals, end to end: the seven-step loop, an architecture, the maths behind ~100 traces, a tested toolkit, and the anti-patterns."
 pubDate: 2026-12-18
-heroImage: ../../assets/error-analysis-hero.svg
+heroImage: /assets/error-analysis-hero.svg
 tags: ["LLM evals", "error analysis", "AI agents", "observability", "trust layer"]
 ---
 

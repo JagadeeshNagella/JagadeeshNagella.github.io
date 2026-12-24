@@ -2,7 +2,7 @@
 title: "Design LLM Observability for Data Agents (Catching Silent SQL Bugs) | Data Agent System Design"
 description: "How to know when your data agent's SQL quietly got worse: traces, version tags, online scoring, and the alert that fires before users notice."
 pubDate: 2026-12-23
-heroImage: ../../assets/llm-observability-data-agents-hero.svg
+heroImage: /assets/llm-observability-data-agents-hero.svg
 tags: ["data agents", "observability", "LLM", "evals", "system design", "data-agent-system-design"]
 ---
 

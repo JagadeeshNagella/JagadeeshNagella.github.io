@@ -2,7 +2,7 @@
 title: "Design an LLM Eval System for Data Agents (Gate Daily Prompt Changes) | Data Agent System Design"
 description: "How to run LLM evals fast enough to gate daily prompt changes: golden sets, judge models, CI gates, and the diff that tells you which change broke the SQL."
 pubDate: 2026-12-24
-heroImage: ../../assets/llm-eval-system-data-agents-hero.svg
+heroImage: /assets/llm-eval-system-data-agents-hero.svg
 tags: ["data agents", "evals", "LLM", "CI/CD", "data-agent-system-design"]
 ---
 

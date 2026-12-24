@@ -2,7 +2,7 @@
 title: "Design Human-in-the-Loop Data Agents (Schema Migrations up to $1M Risk) | Data Agent System Design"
 description: "How to require human sign-off for high-risk agent actions: risk scoring, three approval tiers, undo logs, and a 4-hour SLA for the review queue."
 pubDate: 2026-12-31
-heroImage: ../../assets/human-in-the-loop-data-agents-hero.svg
+heroImage: /assets/human-in-the-loop-data-agents-hero.svg
 tags: ["data agents", "security & payments", "LLM", "human-in-the-loop", "data-agent-system-design"]
 ---
 

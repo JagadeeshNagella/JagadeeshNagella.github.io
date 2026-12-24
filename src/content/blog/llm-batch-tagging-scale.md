@@ -2,7 +2,7 @@
 title: "Design LLM Batch Tagging at Scale (500M Rows of Raw Events) | Data Agent System Design"
 description: "How to tag 500M raw event rows with an LLM without burning $500K: batching, checkpointing, dead-letter queues, and open-weight models on A10G."
 pubDate: 2026-12-26
-heroImage: ../../assets/llm-batch-tagging-scale-hero.svg
+heroImage: /assets/llm-batch-tagging-scale-hero.svg
 tags: ["data agents", "agentic data eng", "LLM", "batch processing", "data-agent-system-design"]
 ---
 

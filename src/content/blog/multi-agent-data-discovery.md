@@ -2,7 +2,7 @@
 title: "Design a Multi-Agent Data Discovery Assistant (Cited Lineage Briefs) | Data Agent System Design"
 description: "How to build a multi-agent system that produces cited lineage briefs: orchestrator dispatches three specialists in parallel, merges results, and validates every citation."
 pubDate: 2027-01-02
-heroImage: ../../assets/multi-agent-data-discovery-hero.svg
+heroImage: /assets/multi-agent-data-discovery-hero.svg
 tags: ["data agents", "multi-agent A2A+MCP", "LLM", "data discovery", "data-agent-system-design"]
 ---
 

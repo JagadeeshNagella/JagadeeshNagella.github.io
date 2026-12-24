@@ -2,7 +2,7 @@
 title: "Design a Prompt Injection-Safe Data Agent (Analyst Assistant) | Data Agent System Design"
 description: "How to defend a data agent against prompt injection from malicious row values: SQL validation, output classification, row caps, and an audit log that catches what the LLM misses."
 pubDate: 2027-01-03
-heroImage: ../../assets/prompt-injection-safe-data-agent-hero.svg
+heroImage: /assets/prompt-injection-safe-data-agent-hero.svg
 tags: ["data agents", "security", "LLM", "prompt injection", "data-agent-system-design"]
 ---
 

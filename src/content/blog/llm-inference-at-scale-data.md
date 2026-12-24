@@ -2,7 +2,7 @@
 title: "Serve an Open-Weight Embedding Model for Semantic Search (2,000 Queries/s) | Data Agent System Design"
 description: "How to serve a 7B embedding model at 2,000 queries/s: GPU sizing, batch tuning, autoscaling on GPU memory, and the cost math for a 4× A10G fleet."
 pubDate: 2026-12-29
-heroImage: ../../assets/llm-inference-at-scale-data-hero.svg
+heroImage: /assets/llm-inference-at-scale-data-hero.svg
 tags: ["data agents", "open lakehouse", "LLM", "inference", "data-agent-system-design"]
 ---
 

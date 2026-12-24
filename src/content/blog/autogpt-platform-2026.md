@@ -2,7 +2,7 @@
 title: "AutoGPT in 2026: 188K Stars, But Who's Actually Running It in Production?"
 description: "AutoGPT has 188K stars. LangGraph has 34.5M monthly downloads. This post explains the gap, what the platform is in 2026, and when to use it in your data stack."
 pubDate: 2026-12-22
-heroImage: ../../assets/autogpt-platform-2026-hero.svg
+heroImage: /assets/autogpt-platform-2026-hero.svg
 tags: ["AI agents", "AutoGPT", "agentic AI", "data engineering", "LLM"]
 ---
 

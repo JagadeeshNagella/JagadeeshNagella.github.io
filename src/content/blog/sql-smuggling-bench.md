@@ -2,7 +2,7 @@
 title: "Do Data Agents Smuggle Answers into Their SQL?"
 description: "A sqlglot detector for HAVING-clause answer smuggling in text-to-SQL agents. 150 runs, 0 detections. The hypothesis lives."
 pubDate: 2026-12-13
-heroImage: ../../assets/sql-smuggling-hero.svg
+heroImage: /assets/sql-smuggling-hero.svg
 tags: ["text-to-SQL", "AI agents", "benchmark", "DuckDB", "security"]
 ---
 

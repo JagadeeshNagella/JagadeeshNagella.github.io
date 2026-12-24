@@ -2,7 +2,7 @@
 title: "Design Multi-Tenant Data AI (1,000 Business Tenants, One Semantic Layer) | Data Agent System Design"
 description: "How to serve 1,000 tenants from one semantic layer without data leaking between them: row-level security, tenant-scoped prompts, and query sandboxing."
 pubDate: 2026-12-25
-heroImage: ../../assets/multi-tenant-data-ai-hero.svg
+heroImage: /assets/multi-tenant-data-ai-hero.svg
 tags: ["data agents", "semantic layer", "multi-tenant", "LLM", "data-agent-system-design"]
 ---
 
