@@ -2,7 +2,7 @@
 title: "The Agent Says Done. The Database Says Otherwise."
 description: "How to verify AI agent tool calls: the read-back pattern, a 10-field log line, an architecture, and the must-dos and don'ts."
 pubDate: 2026-12-17
-heroImage: /assets/agent-tool-call-logging-hero.svg
+heroImage: ../../assets/agent-tool-call-logging-hero.svg
 tags: ["AI agents", "observability", "tool calling", "trust layer"]
 ---
 
