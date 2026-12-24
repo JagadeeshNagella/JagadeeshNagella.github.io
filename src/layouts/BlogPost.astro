@@ -72,7 +72,9 @@ const {
           <span class="cnr-bl" aria-hidden="true"></span>
           <span class="cnr-br" aria-hidden="true"></span>
           <div class="hero-label"><span class="n">fig.00</span> · diagram</div>
-          <Image width={1600} height={900} src={heroImage} alt="" />
+          {String(typeof heroImage === 'object' ? heroImage?.src ?? '' : heroImage).endsWith('.svg')
+            ? <img src={typeof heroImage === 'object' ? heroImage.src : heroImage} alt="" style="width:100%;height:auto" />
+            : <Image width={1600} height={900} src={heroImage} alt="" />}
         </figure>
       )}
 
