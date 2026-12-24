@@ -1,186 +1,234 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,monospace" role="img" aria-label="Two-column diagram: Score First dashboard on the left showing aggregate metrics with unresolved complaints; Read First pipeline on the right showing the 7-component loop from Trace store through Stopping rule">
-  <title>Error Analysis Architecture: Score First vs Read First — 7-Component Pipeline</title>
-
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="ea-title ea-desc">
+  <title id="ea-title">Error Analysis Loop for LLM Evals</title>
+  <desc id="ea-desc">Seven-step pipeline: trace store, sampler, human review, codebook, label matrix, triage, repeat. Only the review step needs a human.</desc>
   <defs>
-    <linearGradient id="barFill" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#2563eb"/>
-      <stop offset="100%" stop-color="#60a5fa"/>
-    </linearGradient>
-    <marker id="arrowPurple" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-      <path d="M0,0 L0,6 L8,3 z" fill="#7c3aed"/>
+    <style>
+      :root {
+        --bg: #f5f1e8;
+        --ink: #221f18;
+        --muted: #4a4538;
+        --accent: #3f3cbb;
+        --accent-tint: rgba(63,60,187,0.10);
+        --border: rgba(34,31,24,0.15);
+        --accent-border: rgba(63,60,187,0.55);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #1a1a1a;
+          --ink: #efefef;
+          --muted: #bfc0c0;
+          --accent: #7a77e0;
+          --accent-tint: rgba(122,119,224,0.12);
+          --border: rgba(239,239,239,0.15);
+          --accent-border: rgba(122,119,224,0.55);
+        }
+      }
+    </style>
+    <marker id="arr" markerWidth="9" markerHeight="9" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L0,7 L9,3.5 z" fill="var(--muted)"/>
     </marker>
-    <marker id="arrowGray" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-      <path d="M0,0 L0,6 L8,3 z" fill="#94a3b8"/>
-    </marker>
-    <marker id="arrowRed" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-      <path d="M0,0 L0,6 L8,3 z" fill="#ef4444"/>
+    <marker id="arr-ac" markerWidth="9" markerHeight="9" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L0,7 L9,3.5 z" fill="var(--accent)"/>
     </marker>
   </defs>
 
-  <!-- Background -->
-  <rect width="1200" height="560" fill="#f8fafc"/>
+  <!-- canvas -->
+  <rect width="1600" height="900" fill="var(--bg)"/>
 
-  <!-- ═══════════════════════════════════════════════════════
-       LEFT PANEL: Score First
-       ═══════════════════════════════════════════════════════ -->
-  <rect x="16" y="16" width="390" height="528" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
-  <rect x="16" y="16" width="390" height="4" rx="2" fill="#94a3b8" opacity="0.6"/>
+  <!-- TITLE -->
+  <text x="800" y="58" text-anchor="middle"
+        font-family="system-ui,-apple-system,sans-serif"
+        font-size="28" font-weight="700" fill="var(--ink)">Read the Traces First: Error Analysis for LLM Evals, End to End</text>
+  <text x="800" y="90" text-anchor="middle"
+        font-family="system-ui,-apple-system,sans-serif"
+        font-size="15" fill="var(--muted)">A seven-step cycle — only Step 3 needs a human</text>
 
-  <!-- Left panel header -->
-  <text x="40" y="48" font-size="9" fill="#94a3b8" letter-spacing="0.22em">SCORE  FIRST</text>
-  <text x="40" y="66" font-size="10" fill="#cbd5e1">aggregate dashboard · 14 days · 1,840 sessions</text>
+  <!-- production traffic entry arrow -->
+  <line x1="190" y1="122" x2="190" y2="248"
+        stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arr)"/>
+  <text x="190" y="114" text-anchor="middle"
+        font-family="system-ui,-apple-system,sans-serif"
+        font-size="12" fill="var(--muted)">production traffic</text>
 
-  <!-- Helpfulness bar -->
-  <text x="40" y="96" font-size="9.5" fill="#94a3b8">helpfulness</text>
-  <rect x="40" y="103" width="260" height="10" rx="3" fill="#f1f5f9"/>
-  <rect x="40" y="103" width="213" height="10" rx="3" fill="url(#barFill)"/>
-  <text x="310" y="114" font-size="12" fill="#2563eb" font-weight="600">4.1</text>
-  <text x="332" y="114" font-size="9" fill="#94a3b8">/5</text>
+  <!-- ══════════════════════════════════════════════════
+       ROW 1  (y-center 320)   Steps 1-4
+       x: 90 346 602 858   width 200 height 120
+  ══════════════════════════════════════════════════ -->
 
-  <!-- Coherence bar -->
-  <text x="40" y="134" font-size="9.5" fill="#94a3b8">coherence</text>
-  <rect x="40" y="141" width="260" height="10" rx="3" fill="#f1f5f9"/>
-  <rect x="40" y="141" width="225" height="10" rx="3" fill="url(#barFill)"/>
-  <text x="310" y="152" font-size="12" fill="#2563eb" font-weight="600">4.3</text>
-  <text x="332" y="152" font-size="9" fill="#94a3b8">/5</text>
+  <!-- STEP 1 Trace Store -->
+  <rect x="90" y="260" width="200" height="120" rx="10"
+        fill="var(--bg)" stroke="var(--border)" stroke-width="1.5"/>
+  <text x="102" y="284"
+        font-family="system-ui,-apple-system,sans-serif"
+        font-size="11" font-weight="600" fill="var(--muted)">STEP 1</text>
+  <text x="190" y="310" text-anchor="middle"
+        font-family="system-ui,-apple-system,sans-serif"
+        font-size="16" font-weight="700" fill="var(--ink)">Trace Store</text>
+  <text x="190" y="332" text-anchor="middle"
+        font-family="system-ui,-apple-system,sans-serif"
+        font-size="13" fill="var(--muted)">Collect ~100 traces</text>
+  <text x="190" y="350" text-anchor="middle"
+        font-family="system-ui,-apple-system,sans-serif"
+        font-size="13" fill="var(--muted)">from production</text>
 
-  <!-- Groundedness bar -->
-  <text x="40" y="172" font-size="9.5" fill="#94a3b8">groundedness</text>
-  <rect x="40" y="179" width="260" height="10" rx="3" fill="#f1f5f9"/>
-  <rect x="40" y="179" width="203" height="10" rx="3" fill="url(#barFill)"/>
-  <text x="310" y="190" font-size="12" fill="#2563eb" font-weight="600">3.9</text>
-  <text x="332" y="190" font-size="9" fill="#94a3b8">/5</text>
+  <!-- 1→2 -->
+  <line x1="290" y1="320" x2="338" y2="320"
+        stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arr)"/>
 
-  <!-- Average box -->
-  <rect x="40" y="208" width="160" height="44" rx="6" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1"/>
-  <text x="56" y="224" font-size="8.5" fill="#93c5fd" letter-spacing="0.1em">AVERAGE</text>
-  <text x="56" y="244" font-size="20" fill="#2563eb" font-weight="700">4.1 / 5.0</text>
+  <!-- STEP 2 Sampler -->
+  <rect x="346" y="260" width="200" height="120" rx="10"
+        fill="var(--bg)" stroke="var(--border)" stroke-width="1.5"/>
+  <text x="358" y="284"
+        font-family="system-ui,-apple-system,sans-serif"
+        font-size="11" font-weight="600" fill="var(--muted)">STEP 2</text>
+  <text x="446" y="310" text-anchor="middle"
+        font-family="system-ui,-apple-system,sans-serif"
+        font-size="16" font-weight="700" fill="var(--ink)">Sampler</text>
+  <text x="446" y="332" text-anchor="middle"
+        font-family="system-ui,-apple-system,sans-serif"
+        font-size="13" fill="var(--muted)">Random / stratified /</text>
+  <text x="446" y="350" text-anchor="middle"
+        font-family="system-ui,-apple-system,sans-serif"
+        font-size="13" fill="var(--muted)">outlier selection</text>
 
-  <!-- Divider -->
-  <line x1="40" y1="268" x2="390" y2="268" stroke="#f1f5f9" stroke-width="1.5"/>
+  <!-- 2→3 -->
+  <line x1="546" y1="320" x2="594" y2="320"
+        stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arr)"/>
 
-  <!-- Warning: complaints -->
-  <text x="40" y="292" font-size="10" fill="#ef4444">⚠  3 complaints open</text>
-  <text x="40" y="312" font-size="9.5" fill="#cbd5e1">no stage named in any complaint</text>
-  <text x="40" y="330" font-size="9.5" fill="#cbd5e1">team argues over judge prompt</text>
-  <text x="40" y="348" font-size="9.5" fill="#cbd5e1">sprint closes Friday — no fix queued</text>
+  <!-- STEP 3 Review UI  ★ accent / focal node -->
+  <rect x="602" y="246" width="200" height="148" rx="10"
+        fill="var(--accent-tint)" stroke="var(--accent-border)" stroke-width="2.5"/>
+  <text x="614" y="270"
+        font-family="system-ui,-apple-system,sans-serif"
+        font-size="11" font-weight="600" fill="var(--accent)">STEP 3</text>
+  <text x="702" y="306" text-anchor="middle"
+        font-family="system-ui,-apple-system,sans-serif"
+        font-size="16" font-weight="700" fill="var(--accent)">Review UI</text>
+  <text x="702" y="328" text-anchor="middle"
+        font-family="system-ui,-apple-system,sans-serif"
+        font-size="13" fill="var(--ink)">Human reads traces</text>
+  <text x="702" y="346" text-anchor="middle"
+        font-family="system-ui,-apple-system,sans-serif"
+        font-size="13" fill="var(--ink)">pass / fail + notes</text>
+  <!-- badge -->
+  <rect x="634" y="362" width="136" height="22" rx="11"
+        fill="var(--accent)" opacity="0.9"/>
+  <text x="702" y="378" text-anchor="middle"
+        font-family="system-ui,-apple-system,sans-serif"
+        font-size="11" font-weight="700" fill="var(--bg)">Only human step</text>
 
-  <!-- Divider 2 -->
-  <line x1="40" y1="368" x2="390" y2="368" stroke="#f1f5f9" stroke-width="1.5"/>
+  <!-- 3→4 -->
+  <line x1="802" y1="320" x2="850" y2="320"
+        stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arr)"/>
 
-  <!-- Demo numbers -->
-  <text x="40" y="390" font-size="8.5" fill="#94a3b8" letter-spacing="0.12em">DEMO  RESULTS  (synthetic)</text>
-  <text x="40" y="410" font-size="9.5" fill="#64748b">fail rate: <tspan fill="#ef4444" font-weight="600">28%</tspan></text>
-  <text x="40" y="428" font-size="9" fill="#64748b">top: missing_query_constraints</text>
-  <text x="40" y="445" font-size="9" fill="#64748b">  <tspan fill="#7c3aed" font-weight="600">15.0%</tspan>  [9.3%, 23.3%]</text>
-  <text x="40" y="462" font-size="9" fill="#64748b">prod estimate: <tspan fill="#7c3aed" font-weight="600">13.4%</tspan></text>
-  <text x="40" y="480" font-size="9" fill="#64748b">first-failure: sql=15 ans=9 fmt=3 sched=1</text>
-  <text x="40" y="497" font-size="9" fill="#64748b">P(saturated by n=100): <tspan fill="#059669" font-weight="600">0.924</tspan></text>
+  <!-- STEP 4 Codebook -->
+  <rect x="858" y="260" width="200" height="120" rx="10"
+        fill="var(--bg)" stroke="var(--border)" stroke-width="1.5"/>
+  <text x="870" y="284"
+        font-family="system-ui,-apple-system,sans-serif"
+        font-size="11" font-weight="600" fill="var(--muted)">STEP 4</text>
+  <text x="958" y="310" text-anchor="middle"
+        font-family="system-ui,-apple-system,sans-serif"
+        font-size="16" font-weight="700" fill="var(--ink)">Codebook</text>
+  <text x="958" y="332" text-anchor="middle"
+        font-family="system-ui,-apple-system,sans-serif"
+        font-size="13" fill="var(--muted)">Name · definition ·</text>
+  <text x="958" y="350" text-anchor="middle"
+        font-family="system-ui,-apple-system,sans-serif"
+        font-size="13" fill="var(--muted)">version-controlled</text>
 
-  <!-- Left footer -->
-  <text x="210" y="530" font-size="8.5" fill="#e2e8f0" text-anchor="middle">scores measure how the answer sounds</text>
-  <text x="210" y="547" font-size="8.5" fill="#e2e8f0" text-anchor="middle">the failure is in the pipeline</text>
+  <!-- elbow: step-4 right edge (1058,320) → down to row-2 y=580 → into step-5 right edge -->
+  <polyline points="1058,320 1058,580 866,580"
+            fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arr)"/>
 
-  <!-- ═══════════════════════════════════════════════════════
-       CENTER DIVIDER
-       ═══════════════════════════════════════════════════════ -->
-  <line x1="424" y1="20" x2="424" y2="540" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="5,8"/>
-  <rect x="407" y="257" width="34" height="22" rx="4" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
-  <text x="424" y="273" font-size="9.5" fill="#94a3b8" text-anchor="middle">vs</text>
+  <!-- ══════════════════════════════════════════════════
+       ROW 2  (y-center 580)   Steps 5-7  right-to-left
+       x: 858 602 346   width 200 height 120
+  ══════════════════════════════════════════════════ -->
 
-  <!-- ═══════════════════════════════════════════════════════
-       RIGHT PANEL: Read First — 7-component pipeline
-       ═══════════════════════════════════════════════════════ -->
-  <rect x="438" y="16" width="746" height="528" rx="10" fill="#faf5ff" stroke="#c4b5fd" stroke-width="1.5"/>
-  <rect x="438" y="16" width="746" height="4" rx="2" fill="#7c3aed" opacity="0.8"/>
+  <!-- STEP 5 Label Matrix -->
+  <rect x="858" y="520" width="200" height="120" rx="10"
+        fill="var(--bg)" stroke="var(--border)" stroke-width="1.5"/>
+  <text x="870" y="544"
+        font-family="system-ui,-apple-system,sans-serif"
+        font-size="11" font-weight="600" fill="var(--muted)">STEP 5</text>
+  <text x="958" y="570" text-anchor="middle"
+        font-family="system-ui,-apple-system,sans-serif"
+        font-size="16" font-weight="700" fill="var(--ink)">Label Matrix</text>
+  <text x="958" y="592" text-anchor="middle"
+        font-family="system-ui,-apple-system,sans-serif"
+        font-size="13" fill="var(--muted)">Binary columns per</text>
+  <text x="958" y="610" text-anchor="middle"
+        font-family="system-ui,-apple-system,sans-serif"
+        font-size="13" fill="var(--muted)">category → rates</text>
 
-  <!-- Right panel header -->
-  <text x="462" y="48" font-size="9" fill="#7c3aed" letter-spacing="0.22em">READ  FIRST  —  7-COMPONENT  LOOP</text>
-  <text x="462" y="66" font-size="10" fill="#c4b5fd">production / synthetic traffic  →  trace store  →  sampler  →  …</text>
+  <!-- 5→6 -->
+  <line x1="858" y1="580" x2="810" y2="580"
+        stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arr)"/>
 
-  <!-- Traffic source -->
-  <text x="750" y="90" font-size="9" fill="#94a3b8" text-anchor="middle">Production / synthetic traffic</text>
-  <line x1="750" y1="93" x2="750" y2="105" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#arrowGray)"/>
+  <!-- STEP 6 Triage -->
+  <rect x="602" y="520" width="200" height="120" rx="10"
+        fill="var(--bg)" stroke="var(--border)" stroke-width="1.5"/>
+  <text x="614" y="544"
+        font-family="system-ui,-apple-system,sans-serif"
+        font-size="11" font-weight="600" fill="var(--muted)">STEP 6</text>
+  <text x="702" y="570" text-anchor="middle"
+        font-family="system-ui,-apple-system,sans-serif"
+        font-size="16" font-weight="700" fill="var(--ink)">Triage</text>
+  <text x="702" y="592" text-anchor="middle"
+        font-family="system-ui,-apple-system,sans-serif"
+        font-size="13" fill="var(--muted)">Fix / code check /</text>
+  <text x="702" y="610" text-anchor="middle"
+        font-family="system-ui,-apple-system,sans-serif"
+        font-size="13" fill="var(--muted)">defer</text>
 
-  <!-- Component boxes: layout
-       x=462, width=710, inner width usable ~694
-       box width ~304, gap 86, two columns: left col x=462 right col x=852
-       but single-column flow here, centered -->
+  <!-- 6→7 -->
+  <line x1="602" y1="580" x2="554" y2="580"
+        stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arr)"/>
 
-  <!-- COMPONENT 1: Trace store -->
-  <rect x="574" y="108" width="352" height="42" rx="6" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5"/>
-  <text x="596" y="127" font-size="9" fill="#c4b5fd" letter-spacing="0.14em">1.  TRACE STORE</text>
-  <text x="596" y="143" font-size="9.5" fill="#7c3aed">input · LLM calls · tools · retrieval · output</text>
-  <!-- right label -->
-  <text x="1162" y="133" font-size="8.5" fill="#94a3b8" text-anchor="end">full trace per run</text>
+  <!-- STEP 7 Repeat -->
+  <rect x="346" y="520" width="200" height="120" rx="10"
+        fill="var(--bg)" stroke="var(--border)" stroke-width="1.5"/>
+  <text x="358" y="544"
+        font-family="system-ui,-apple-system,sans-serif"
+        font-size="11" font-weight="600" fill="var(--muted)">STEP 7</text>
+  <text x="446" y="570" text-anchor="middle"
+        font-family="system-ui,-apple-system,sans-serif"
+        font-size="16" font-weight="700" fill="var(--ink)">Repeat</text>
+  <text x="446" y="592" text-anchor="middle"
+        font-family="system-ui,-apple-system,sans-serif"
+        font-size="13" fill="var(--muted)">Loop back with</text>
+  <text x="446" y="610" text-anchor="middle"
+        font-family="system-ui,-apple-system,sans-serif"
+        font-size="13" fill="var(--muted)">updated codebook</text>
 
-  <!-- Arrow 1→2 -->
-  <line x1="750" y1="150" x2="750" y2="162" stroke="#7c3aed" stroke-width="1.2" marker-end="url(#arrowPurple)"/>
-  <text x="762" y="159" font-size="8" fill="#94a3b8">sampling frame + seed</text>
+  <!-- ══════════════════════════════════════════════════
+       FEEDBACK LOOP  (accent, dashed)
+       step-7 left → left gutter (x=78) → up to row-1 → step-1 left
+  ══════════════════════════════════════════════════ -->
+  <polyline points="346,580 78,580 78,320 90,320"
+            fill="none" stroke="var(--accent)" stroke-width="2"
+            stroke-dasharray="7 4" marker-end="url(#arr-ac)"/>
 
-  <!-- COMPONENT 2: Sampler -->
-  <rect x="574" y="164" width="352" height="42" rx="6" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5"/>
-  <text x="596" y="183" font-size="9" fill="#c4b5fd" letter-spacing="0.14em">2.  SAMPLER</text>
-  <text x="596" y="199" font-size="9.5" fill="#7c3aed">random · stratified · outlier · failure-driven</text>
-  <text x="1162" y="189" font-size="8.5" fill="#94a3b8" text-anchor="end">review queue (~100 trace ids)</text>
+  <!-- feedback loop label pill -->
+  <rect x="34" y="430" width="38" height="52" rx="8"
+        fill="var(--accent-tint)" stroke="var(--accent-border)" stroke-width="1"/>
+  <text x="53" y="452" text-anchor="middle"
+        font-family="system-ui,-apple-system,sans-serif"
+        font-size="10" font-weight="700" fill="var(--accent)">feed</text>
+  <text x="53" y="466" text-anchor="middle"
+        font-family="system-ui,-apple-system,sans-serif"
+        font-size="10" font-weight="700" fill="var(--accent)">back</text>
+  <text x="53" y="478" text-anchor="middle"
+        font-family="system-ui,-apple-system,sans-serif"
+        font-size="10" fill="var(--accent)">loop</text>
 
-  <!-- Arrow 2→3 -->
-  <line x1="750" y1="206" x2="750" y2="218" stroke="#7c3aed" stroke-width="1.2" marker-end="url(#arrowPurple)"/>
-
-  <!-- COMPONENT 3: Review UI — human step -->
-  <rect x="574" y="220" width="352" height="46" rx="6" fill="#fef9c3" stroke="#fbbf24" stroke-width="1.5"/>
-  <text x="596" y="239" font-size="9" fill="#b45309" letter-spacing="0.14em">3.  REVIEW UI  ⬡  HUMAN  STEP</text>
-  <text x="596" y="255" font-size="9.5" fill="#92400e">pass/fail + note + first_failure_stage</text>
-  <text x="596" y="262" font-size="8" fill="#b45309">cannot skip</text>
-  <text x="1162" y="244" font-size="8.5" fill="#94a3b8" text-anchor="end">annotation store</text>
-
-  <!-- Arrow 3→4 -->
-  <line x1="750" y1="266" x2="750" y2="278" stroke="#7c3aed" stroke-width="1.2" marker-end="url(#arrowPurple)"/>
-
-  <!-- COMPONENT 4: Codebook -->
-  <rect x="574" y="280" width="352" height="42" rx="6" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5"/>
-  <text x="596" y="299" font-size="9" fill="#c4b5fd" letter-spacing="0.14em">4.  CODEBOOK</text>
-  <text x="596" y="315" font-size="9.5" fill="#7c3aed">name · definition · include/exclude · versioned</text>
-  <text x="1162" y="305" font-size="8.5" fill="#94a3b8" text-anchor="end">edits: add / merge / split (logged)</text>
-  <!-- Edit arrow back to codebook (left side) -->
-  <path d="M574,301 Q538,301 538,301" stroke="#c4b5fd" stroke-width="1" stroke-dasharray="3,4" fill="none"/>
-
-  <!-- Arrow 4→5 -->
-  <line x1="750" y1="322" x2="750" y2="334" stroke="#7c3aed" stroke-width="1.2" marker-end="url(#arrowPurple)"/>
-
-  <!-- COMPONENT 5: Label matrix -->
-  <rect x="574" y="336" width="352" height="46" rx="6" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5"/>
-  <text x="596" y="355" font-size="9" fill="#c4b5fd" letter-spacing="0.14em">5.  LABEL MATRIX</text>
-  <text x="596" y="371" font-size="9.5" fill="#7c3aed">one binary column per category</text>
-  <text x="596" y="378" font-size="8.5" fill="#94a3b8">rates + Wilson intervals + first-failure stage counts</text>
-  <text x="1162" y="360" font-size="8.5" fill="#94a3b8" text-anchor="end">ranked report</text>
-
-  <!-- Arrow 5→6 -->
-  <line x1="750" y1="382" x2="750" y2="394" stroke="#7c3aed" stroke-width="1.2" marker-end="url(#arrowPurple)"/>
-
-  <!-- COMPONENT 6: Triage -->
-  <rect x="574" y="396" width="352" height="46" rx="6" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5"/>
-  <text x="596" y="415" font-size="9" fill="#c4b5fd" letter-spacing="0.14em">6.  TRIAGE</text>
-  <text x="596" y="431" font-size="9.5" fill="#7c3aed">fix → code check → LLM judge → defer</text>
-  <text x="596" y="438" font-size="8.5" fill="#94a3b8">register: category, decision, owner, ticket</text>
-  <text x="1162" y="420" font-size="8.5" fill="#94a3b8" text-anchor="end">pipeline fixes + CI evaluators + judges</text>
-
-  <!-- Arrow 6→7 -->
-  <line x1="750" y1="442" x2="750" y2="454" stroke="#7c3aed" stroke-width="1.2" marker-end="url(#arrowPurple)"/>
-
-  <!-- COMPONENT 7: Stopping rule -->
-  <rect x="574" y="456" width="352" height="42" rx="6" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5"/>
-  <text x="596" y="475" font-size="9" fill="#c4b5fd" letter-spacing="0.14em">7.  STOPPING RULE</text>
-  <text x="596" y="491" font-size="9.5" fill="#7c3aed">~100 traces · nothing new in last 20</text>
-  <text x="1162" y="475" font-size="8.5" fill="#94a3b8" text-anchor="end">not saturated? → back to 2</text>
-
-  <!-- Loop arrow: 7 back to 2 (right side of boxes) -->
-  <path d="M926,477 Q970,477 970,284 Q970,185 926,185" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="5,4" fill="none" marker-end="url(#arrowPurple)"/>
-  <text x="975" y="334" font-size="8" fill="#7c3aed" writing-mode="tb-rl" text-anchor="middle">iterate</text>
-
-  <!-- Right footer -->
-  <text x="811" y="530" font-size="8.5" fill="#ddd6fe" text-anchor="middle">reading traces tells you what to fix · measuring first leaves you asking why</text>
-
-  <!-- Global footer -->
-  <text x="604" y="549" font-size="8.5" fill="#e2e8f0" text-anchor="middle">all values synthetic · error-analysis · read-traces-first</text>
+  <!-- ══════════════════════════════════════════════════
+       FOOTER
+  ══════════════════════════════════════════════════ -->
+  <text x="800" y="790" text-anchor="middle"
+        font-family="system-ui,-apple-system,sans-serif"
+        font-size="13" fill="var(--muted)">
+    Each iteration tightens the codebook, raises label quality, and surfaces the next tier of failures.
+  </text>
 </svg>

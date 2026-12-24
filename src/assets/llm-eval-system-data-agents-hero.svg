@@ -1,0 +1,181 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="les-title les-desc">
+  <title id="les-title">LLM Eval System for Data Agents</title>
+  <desc id="les-desc">CI pipeline: a PR triggers evaluation of 300 golden pairs through 10 parallel workers and a judge model; a gate blocks merge if pass rate falls below 92% or any critical query fails.</desc>
+  <defs>
+    <style>
+      :root {
+        --bg: #f5f1e8;
+        --ink: #221f18;
+        --muted: #4a4538;
+        --accent: #3f3cbb;
+        --accent-tint: rgba(63,60,187,0.10);
+        --border: rgba(34,31,24,0.15);
+        --ok: #1a7a3c;
+        --fail: #c0392b;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #1a1a1a;
+          --ink: #efefef;
+          --muted: #bfc0c0;
+          --accent: #7a77e0;
+          --accent-tint: rgba(122,119,224,0.12);
+          --border: rgba(239,239,239,0.15);
+          --ok: #2ecc71;
+          --fail: #e74c3c;
+        }
+      }
+      .node-box { fill: var(--bg); stroke: var(--border); stroke-width: 1.5; }
+      .node-label { font-family: system-ui, -apple-system, sans-serif; font-size: 16px; font-weight: 700; fill: var(--ink); text-anchor: middle; dominant-baseline: middle; }
+      .node-sub { font-family: system-ui, -apple-system, sans-serif; font-size: 13px; fill: var(--muted); text-anchor: middle; dominant-baseline: middle; }
+      .connector { fill: none; stroke: var(--muted); stroke-width: 1.5; marker-end: url(#arrow); }
+      .gate-box { fill: var(--accent-tint); stroke: var(--accent); stroke-width: 2.5; }
+      .pass-box { fill: var(--bg); stroke: var(--ok); stroke-width: 2; }
+      .fail-box { fill: var(--bg); stroke: var(--fail); stroke-width: 2; }
+      .section-title { font-family: system-ui, -apple-system, sans-serif; font-size: 11px; font-weight: 500; fill: var(--muted); text-anchor: middle; letter-spacing: 0.08em; }
+      .fan-label { font-family: system-ui, -apple-system, sans-serif; font-size: 11px; fill: var(--muted); text-anchor: middle; dominant-baseline: middle; }
+      .badge { font-family: system-ui, -apple-system, sans-serif; font-size: 11px; font-weight: 600; text-anchor: middle; dominant-baseline: middle; }
+    </style>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="var(--muted)"/>
+    </marker>
+    <marker id="arrow-ok" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="var(--ok)"/>
+    </marker>
+    <marker id="arrow-fail" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="var(--fail)"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1600" height="900" fill="var(--bg)"/>
+
+  <!-- Page title -->
+  <text x="800" y="52" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="700" fill="var(--ink)" text-anchor="middle">LLM Eval System for Data Agents</text>
+  <text x="800" y="76" font-family="system-ui, -apple-system, sans-serif" font-size="14" fill="var(--muted)" text-anchor="middle">Gate daily prompt changes with a golden-set CI pipeline</text>
+
+  <!-- ── Phase labels ── -->
+  <text x="99"  y="386" class="section-title">TRIGGER</text>
+  <text x="282" y="378" class="section-title">INPUT</text>
+  <text x="480" y="392" class="section-title">FAN-OUT</text>
+  <text x="680" y="384" class="section-title">SCORING</text>
+  <text x="880" y="392" class="section-title">COLLECT</text>
+  <text x="1095" y="378" class="section-title">DECISION</text>
+  <text x="1317" y="372" class="section-title">OUTCOME</text>
+
+  <!-- ══ NODE 1: PR Trigger ══ -->
+  <rect x="34" y="398" width="130" height="104" rx="10" class="node-box"/>
+  <!-- CI badge -->
+  <rect x="49" y="410" width="38" height="17" rx="4" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1"/>
+  <text x="68" y="419" class="badge" fill="var(--accent)">CI</text>
+  <text x="99" y="445" class="node-label">PR</text>
+  <text x="99" y="464" class="node-sub">touches</text>
+  <text x="99" y="480" class="node-sub">system prompt</text>
+
+  <!-- ══ NODE 2: Golden Set ══ -->
+  <rect x="208" y="390" width="148" height="142" rx="10" class="node-box"/>
+  <text x="282" y="434" class="node-label">Golden Set</text>
+  <text x="282" y="454" class="node-sub">300 Q/SQL pairs</text>
+  <text x="282" y="470" class="node-sub">versioned</text>
+  <!-- tag pills -->
+  <rect x="216" y="484" width="52" height="16" rx="4" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1"/>
+  <text x="242" y="492" class="fan-label" fill="var(--accent)">critical</text>
+  <rect x="274" y="484" width="38" height="16" rx="4" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1"/>
+  <text x="293" y="492" class="fan-label" fill="var(--accent)">filter</text>
+  <rect x="216" y="504" width="54" height="16" rx="4" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1"/>
+  <text x="243" y="512" class="fan-label" fill="var(--accent)">aggr</text>
+  <rect x="276" y="504" width="34" height="16" rx="4" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1"/>
+  <text x="293" y="512" class="fan-label" fill="var(--accent)">join</text>
+
+  <!-- ══ NODE 3: Workers ══ -->
+  <rect x="406" y="400" width="148" height="104" rx="10" class="node-box"/>
+  <text x="480" y="440" class="node-label">10 Workers</text>
+  <text x="480" y="460" class="node-sub">parallel fan-out</text>
+  <text x="480" y="476" class="node-sub">1 pair / worker</text>
+  <!-- fan strokes -->
+  <line x1="455" y1="504" x2="444" y2="522" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3,2"/>
+  <line x1="466" y1="504" x2="466" y2="524" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3,2"/>
+  <line x1="477" y1="504" x2="488" y2="522" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3,2"/>
+  <text x="480" y="536" class="fan-label">x10 concurrent</text>
+
+  <!-- ══ NODE 4: Judge Model ══ -->
+  <rect x="606" y="390" width="148" height="124" rx="10" class="node-box"/>
+  <text x="680" y="430" class="node-label">Judge Model</text>
+  <text x="680" y="450" class="node-sub">Claude Haiku</text>
+  <text x="680" y="467" class="node-sub">200 tokens</text>
+  <text x="680" y="484" class="node-sub">1.2 s / pair</text>
+  <text x="680" y="501" class="node-sub">score 0-1</text>
+
+  <!-- ══ NODE 5: Aggregator ══ -->
+  <rect x="806" y="400" width="148" height="104" rx="10" class="node-box"/>
+  <text x="880" y="438" class="node-label">Aggregator</text>
+  <text x="880" y="458" class="node-sub">collects scores</text>
+  <text x="880" y="474" class="node-sub">judge_reason stored</text>
+
+  <!-- ══ NODE 6: GATE (accented focal node) ══ -->
+  <rect x="1014" y="386" width="162" height="136" rx="12" class="gate-box"/>
+  <text x="1095" y="420" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="700" fill="var(--accent)" text-anchor="middle" dominant-baseline="middle">GATE</text>
+  <line x1="1030" y1="432" x2="1160" y2="432" stroke="var(--accent)" stroke-width="1" opacity="0.35"/>
+  <text x="1095" y="450" class="node-sub" fill="var(--accent)" font-weight="600">≥ 92% overall</text>
+  <text x="1095" y="468" class="node-sub" fill="var(--accent)" font-weight="600">AND 100% critical</text>
+  <line x1="1030" y1="482" x2="1160" y2="482" stroke="var(--accent)" stroke-width="1" opacity="0.35"/>
+  <text x="1095" y="500" class="node-sub">decision point</text>
+
+  <!-- ══ NODE 7: PASS ══ -->
+  <rect x="1252" y="382" width="130" height="80" rx="10" class="pass-box"/>
+  <text x="1317" y="413" class="node-label" fill="var(--ok)">PASS</text>
+  <text x="1317" y="433" class="node-sub" fill="var(--ok)" font-weight="600">Merge PR</text>
+  <text x="1317" y="450" class="node-sub" fill="var(--ok)">unblocked</text>
+
+  <!-- ══ NODE 8: FAIL ══ -->
+  <rect x="1252" y="526" width="130" height="100" rx="10" class="fail-box"/>
+  <text x="1317" y="556" class="node-label" fill="var(--fail)">FAIL</text>
+  <text x="1317" y="577" class="node-sub" fill="var(--fail)" font-weight="600">Block PR</text>
+  <text x="1317" y="594" class="node-sub" fill="var(--fail)">diff shown</text>
+  <text x="1317" y="611" class="node-sub" fill="var(--fail)">regressions listed</text>
+
+  <!-- ══ CONNECTORS ══ -->
+
+  <!-- PR → Golden Set -->
+  <path d="M164,450 L208,450" class="connector"/>
+
+  <!-- Golden Set → Workers -->
+  <path d="M356,461 L406,461" class="connector"/>
+
+  <!-- Workers → Judge -->
+  <path d="M554,452 L606,452" class="connector"/>
+
+  <!-- Judge → Aggregator -->
+  <path d="M754,452 L806,452" class="connector"/>
+
+  <!-- Aggregator → Gate -->
+  <path d="M954,452 L1014,454" class="connector"/>
+
+  <!-- Gate → Pass: elbow right then right -->
+  <path d="M1176,422 L1214,422 L1214,422 L1252,422"
+        fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#arrow-ok)"/>
+  <text x="1210" y="410" font-family="system-ui" font-size="11" fill="var(--ok)" text-anchor="middle" font-weight="600">pass</text>
+
+  <!-- Gate → Fail: elbow right, down, right -->
+  <path d="M1176,484 L1214,484 L1214,576 L1252,576"
+        fill="none" stroke="var(--fail)" stroke-width="2" marker-end="url(#arrow-fail)"/>
+  <text x="1210" y="536" font-family="system-ui" font-size="11" fill="var(--fail)" text-anchor="middle" font-weight="600">fail</text>
+
+  <!-- ══ BOTTOM ANNOTATION BAND ══ -->
+  <rect x="206" y="690" width="1188" height="60" rx="8" fill="var(--accent-tint)" stroke="var(--border)" stroke-width="1"/>
+  <text x="800" y="714" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="700" fill="var(--ink)" text-anchor="middle">On failure:</text>
+  <text x="800" y="734" font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="var(--muted)" text-anchor="middle">CI diff surfaces regressed query IDs  ·  judge_reason stored per pair  ·  critical-tagged failures always block regardless of overall score</text>
+
+  <!-- ══ LEGEND ══ -->
+  <rect x="34"  y="818" width="14" height="14" rx="3" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="56"  y="825" font-family="system-ui" font-size="12" fill="var(--muted)" dominant-baseline="middle">Gate / decision</text>
+  <rect x="210" y="818" width="14" height="14" rx="3" fill="var(--bg)" stroke="var(--ok)" stroke-width="2"/>
+  <text x="232" y="825" font-family="system-ui" font-size="12" fill="var(--muted)" dominant-baseline="middle">Pass path</text>
+  <rect x="344" y="818" width="14" height="14" rx="3" fill="var(--bg)" stroke="var(--fail)" stroke-width="2"/>
+  <text x="366" y="825" font-family="system-ui" font-size="12" fill="var(--muted)" dominant-baseline="middle">Fail path</text>
+  <rect x="460" y="818" width="14" height="14" rx="3" fill="var(--bg)" stroke="var(--border)" stroke-width="1.5"/>
+  <text x="482" y="825" font-family="system-ui" font-size="12" fill="var(--muted)" dominant-baseline="middle">Pipeline node</text>
+
+  <text x="1566" y="878" font-family="system-ui" font-size="11" fill="var(--muted)" text-anchor="end">promptfoo · claude haiku · golden-set v1</text>
+
+</svg>
