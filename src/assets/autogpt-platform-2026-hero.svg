@@ -1,155 +1,322 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="hero-title hero-desc">
-  <title id="hero-title">AutoGPT in 2026: 188K Stars, But Who's Actually Running It in Production?</title>
-  <desc id="hero-desc">A dark terminal-style node graph showing AutoGPT's nine backend services connected as a directed acyclic graph — Scheduler, HTTP Block, AI Model, Output Block, Notify Block, Database, with LangGraph and AutoGPT compared on a stars-vs-downloads axis.</desc>
-
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="agpt-title agpt-desc">
+  <title id="agpt-title">AutoGPT vs LangGraph in 2026</title>
+  <desc id="agpt-desc">Side-by-side: AutoGPT Platform (188K stars, Polyform Shield, visual SaaS) vs LangGraph (34.5M downloads, MIT, code-first). The gap is a category story, not a failure story.</desc>
   <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#080b14"/>
-      <stop offset="100%" style="stop-color:#0d1626"/>
-    </linearGradient>
-    <linearGradient id="nodeGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#4f46e5"/>
-      <stop offset="100%" style="stop-color:#7c3aed"/>
-    </linearGradient>
-    <linearGradient id="nodeGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#0891b2"/>
-      <stop offset="100%" style="stop-color:#06b6d4"/>
-    </linearGradient>
-    <linearGradient id="nodeGrad3" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#059669"/>
-      <stop offset="100%" style="stop-color:#10b981"/>
-    </linearGradient>
-    <filter id="glow">
-      <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
-      <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
-    <filter id="glow2">
-      <feGaussianBlur stdDeviation="8" result="coloredBlur"/>
-      <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
+    <style>
+      :root {
+        --bg: #f5f1e8;
+        --ink: #221f18;
+        --muted: #4a4538;
+        --accent: #3f3cbb;
+        --accent-tint: rgba(63,60,187,0.10);
+        --border: rgba(34,31,24,0.15);
+        --panel: rgba(34,31,24,0.04);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #1a1a1a;
+          --ink: #efefef;
+          --muted: #bfc0c0;
+          --accent: #7a77e0;
+          --accent-tint: rgba(122,119,224,0.12);
+          --border: rgba(239,239,239,0.15);
+          --panel: rgba(239,239,239,0.04);
+        }
+      }
+    </style>
+    <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="var(--muted)"/>
+    </marker>
   </defs>
 
   <!-- Background -->
-  <rect width="1600" height="900" fill="url(#bg)"/>
+  <rect width="1600" height="900" fill="var(--bg)"/>
 
-  <!-- Subtle grid -->
-  <g stroke="#1e293b" stroke-width="1" opacity="0.4">
-    <line x1="0" y1="150" x2="1600" y2="150"/>
-    <line x1="0" y1="300" x2="1600" y2="300"/>
-    <line x1="0" y1="450" x2="1600" y2="450"/>
-    <line x1="0" y1="600" x2="1600" y2="600"/>
-    <line x1="0" y1="750" x2="1600" y2="750"/>
-    <line x1="200" y1="0" x2="200" y2="900"/>
-    <line x1="400" y1="0" x2="400" y2="900"/>
-    <line x1="600" y1="0" x2="600" y2="900"/>
-    <line x1="800" y1="0" x2="800" y2="900"/>
-    <line x1="1000" y1="0" x2="1000" y2="900"/>
-    <line x1="1200" y1="0" x2="1200" y2="900"/>
-    <line x1="1400" y1="0" x2="1400" y2="900"/>
-  </g>
+  <!-- ── TITLE ── -->
+  <text x="800" y="50" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="22" font-weight="700" fill="var(--ink)">AutoGPT in 2026: 188K Stars, But Who&#x2019;s Actually Running It in Production?</text>
+  <text x="800" y="76" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="14" fill="var(--muted)">A category story, not a failure story</text>
 
-  <!-- Edge lines (DAG connections) -->
-  <g stroke="#6366f1" stroke-width="2" opacity="0.5" fill="none">
-    <!-- Scheduler → AI Model -->
-    <line x1="310" y1="340" x2="590" y2="410"/>
-    <!-- HTTP → AI Model -->
-    <line x1="310" y1="560" x2="590" y2="470"/>
-    <!-- AI Model → Output -->
-    <line x1="750" y1="420" x2="930" y2="320"/>
-    <!-- AI Model → Notify -->
-    <line x1="750" y1="460" x2="930" y2="580"/>
-    <!-- Output → Postgres -->
-    <line x1="1090" y1="310" x2="1270" y2="390"/>
-    <!-- Notify → Postgres -->
-    <line x1="1090" y1="590" x2="1270" y2="430"/>
-  </g>
+  <!-- ══════════════════════════════════════════════
+       LEFT PANEL &#x2014; AutoGPT Platform v0.8.1
+  ══════════════════════════════════════════════ -->
+  <rect x="32" y="98" width="680" height="724" rx="12" fill="var(--panel)" stroke="var(--border)" stroke-width="1.5"/>
 
-  <!-- Glow on edges -->
-  <g stroke="#818cf8" stroke-width="1" opacity="0.25" fill="none" filter="url(#glow)">
-    <line x1="310" y1="340" x2="590" y2="410"/>
-    <line x1="310" y1="560" x2="590" y2="470"/>
-    <line x1="750" y1="420" x2="930" y2="320"/>
-    <line x1="750" y1="460" x2="930" y2="580"/>
-    <line x1="1090" y1="310" x2="1270" y2="390"/>
-    <line x1="1090" y1="590" x2="1270" y2="430"/>
-  </g>
+  <!-- header -->
+  <text x="372" y="132" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="18" font-weight="700" fill="var(--ink)">AutoGPT Platform</text>
+  <text x="372" y="153" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="13" fill="var(--muted)">v0.8.1 &#x00B7; Hosted SaaS / microservices</text>
+  <line x1="52" y1="168" x2="692" y2="168" stroke="var(--border)" stroke-width="1"/>
 
-  <!-- Node: Scheduler -->
-  <circle cx="230" cy="340" r="60" fill="url(#nodeGrad1)" opacity="0.15"/>
-  <circle cx="230" cy="340" r="44" fill="url(#nodeGrad1)" filter="url(#glow)"/>
-  <text x="230" y="344" text-anchor="middle" fill="#e0e7ff" font-family="'SF Mono', 'Courier New', monospace" font-size="13" font-weight="600">Scheduler</text>
-  <text x="230" y="360" text-anchor="middle" fill="#a5b4fc" font-family="'SF Mono', 'Courier New', monospace" font-size="10">:8003</text>
+  <!-- box 1: Visual Block Builder -->
+  <rect x="186" y="186" width="372" height="66" rx="8" fill="var(--panel)" stroke="var(--border)" stroke-width="1.5"/>
+  <text x="372" y="216" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="16" font-weight="700" fill="var(--ink)">Visual Block Builder</text>
+  <text x="372" y="237" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="13" fill="var(--muted)">Drag-and-drop workflow editor &#x00B7; no-code UI</text>
 
-  <!-- Node: HTTP Block -->
-  <circle cx="230" cy="560" r="60" fill="url(#nodeGrad1)" opacity="0.15"/>
-  <circle cx="230" cy="560" r="44" fill="url(#nodeGrad1)" filter="url(#glow)"/>
-  <text x="230" y="556" text-anchor="middle" fill="#e0e7ff" font-family="'SF Mono', 'Courier New', monospace" font-size="12" font-weight="600">HTTP</text>
-  <text x="230" y="572" text-anchor="middle" fill="#a5b4fc" font-family="'SF Mono', 'Courier New', monospace" font-size="10">Block</text>
+  <!-- connector -->
+  <line x1="372" y1="252" x2="372" y2="280" stroke="var(--muted)" stroke-width="2" marker-end="url(#arr)"/>
 
-  <!-- Node: AI Model -->
-  <circle cx="670" cy="450" r="80" fill="#7c3aed" opacity="0.12"/>
-  <circle cx="670" cy="450" r="58" fill="url(#nodeGrad1)" filter="url(#glow2)"/>
-  <text x="670" y="445" text-anchor="middle" fill="#f0f0ff" font-family="'SF Mono', 'Courier New', monospace" font-size="13" font-weight="700">AI Model</text>
-  <text x="670" y="462" text-anchor="middle" fill="#c4b5fd" font-family="'SF Mono', 'Courier New', monospace" font-size="10">Claude · GPT</text>
-  <text x="670" y="476" text-anchor="middle" fill="#c4b5fd" font-family="'SF Mono', 'Courier New', monospace" font-size="10">Groq · Ollama</text>
+  <!-- box 2: AI Expert Agents -->
+  <rect x="102" y="284" width="540" height="96" rx="8" fill="var(--panel)" stroke="var(--border)" stroke-width="1.5"/>
+  <text x="372" y="308" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="16" font-weight="700" fill="var(--ink)">AI Expert Agents</text>
+  <!-- agent pills -->
+  <rect x="122" y="318" width="148" height="46" rx="20" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.2"/>
+  <text x="196" y="338" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="13" font-weight="700" fill="var(--accent)">Otto</text>
+  <text x="196" y="355" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="11" fill="var(--muted)">Research</text>
 
-  <!-- Node: Output Block -->
-  <circle cx="1010" cy="300" r="60" fill="url(#nodeGrad2)" opacity="0.15"/>
-  <circle cx="1010" cy="300" r="44" fill="url(#nodeGrad2)" filter="url(#glow)"/>
-  <text x="1010" y="296" text-anchor="middle" fill="#e0f7ff" font-family="'SF Mono', 'Courier New', monospace" font-size="12" font-weight="600">Output</text>
-  <text x="1010" y="312" text-anchor="middle" fill="#7dd3fc" font-family="'SF Mono', 'Courier New', monospace" font-size="10">Block</text>
+  <rect x="298" y="318" width="148" height="46" rx="20" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.2"/>
+  <text x="372" y="338" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="13" font-weight="700" fill="var(--accent)">Maria</text>
+  <text x="372" y="355" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="11" fill="var(--muted)">Marketing</text>
 
-  <!-- Node: Notify Block -->
-  <circle cx="1010" cy="600" r="60" fill="url(#nodeGrad2)" opacity="0.15"/>
-  <circle cx="1010" cy="600" r="44" fill="url(#nodeGrad2)" filter="url(#glow)"/>
-  <text x="1010" y="596" text-anchor="middle" fill="#e0f7ff" font-family="'SF Mono', 'Courier New', monospace" font-size="12" font-weight="600">Notify</text>
-  <text x="1010" y="612" text-anchor="middle" fill="#7dd3fc" font-family="'SF Mono', 'Courier New', monospace" font-size="10">:8007</text>
+  <rect x="474" y="318" width="148" height="46" rx="20" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.2"/>
+  <text x="548" y="338" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="13" font-weight="700" fill="var(--accent)">Max</text>
+  <text x="548" y="355" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="11" fill="var(--muted)">Sales</text>
 
-  <!-- Node: Postgres/DB -->
-  <circle cx="1360" cy="450" r="70" fill="url(#nodeGrad3)" opacity="0.12"/>
-  <circle cx="1360" cy="450" r="50" fill="url(#nodeGrad3)" filter="url(#glow)"/>
-  <text x="1360" y="445" text-anchor="middle" fill="#d1fae5" font-family="'SF Mono', 'Courier New', monospace" font-size="13" font-weight="600">Postgres</text>
-  <text x="1360" y="462" text-anchor="middle" fill="#6ee7b7" font-family="'SF Mono', 'Courier New', monospace" font-size="10">pgvector</text>
+  <!-- connector -->
+  <line x1="372" y1="380" x2="372" y2="408" stroke="var(--muted)" stroke-width="2" marker-end="url(#arr)"/>
 
-  <!-- Title -->
-  <text x="800" y="80" text-anchor="middle" fill="#f1f5f9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="42" font-weight="700" letter-spacing="-0.5">AutoGPT Platform 2026</text>
+  <!-- box 3: Skills Marketplace -->
+  <rect x="186" y="412" width="372" height="66" rx="8" fill="var(--panel)" stroke="var(--border)" stroke-width="1.5"/>
+  <text x="372" y="443" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="16" font-weight="700" fill="var(--ink)">Skills Marketplace</text>
+  <text x="372" y="463" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="13" fill="var(--muted)">Pre-built actions &#x00B7; integrations &#x00B7; plugins</text>
 
-  <!-- Subtitle -->
-  <text x="800" y="130" text-anchor="middle" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="22">188,700 Stars · 9 Microservices · Visual Block Builder · Polyform Shield License</text>
+  <!-- metadata divider -->
+  <line x1="52" y1="502" x2="692" y2="502" stroke="var(--border)" stroke-width="1" stroke-dasharray="4,4"/>
 
-  <!-- Stats bar at bottom -->
-  <rect x="0" y="820" width="1600" height="80" fill="#0a0f1e" opacity="0.8"/>
+  <!-- license -->
+  <rect x="80" y="518" width="186" height="40" rx="6" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.2"/>
+  <text x="173" y="535" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="12" font-weight="700" fill="var(--accent)">Polyform Shield</text>
+  <text x="173" y="551" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="11" fill="var(--muted)">Not OSS &#x00B7; commercial restricted</text>
 
-  <!-- Stat 1: Stars -->
-  <text x="200" y="852" text-anchor="middle" fill="#818cf8" font-family="'SF Mono', 'Courier New', monospace" font-size="13">GitHub Stars</text>
-  <text x="200" y="876" text-anchor="middle" fill="#f1f5f9" font-family="'SF Mono', 'Courier New', monospace" font-size="22" font-weight="700">188,700</text>
+  <!-- best-for -->
+  <rect x="284" y="518" width="368" height="40" rx="6" fill="var(--panel)" stroke="var(--border)" stroke-width="1"/>
+  <text x="468" y="535" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="12" font-weight="700" fill="var(--ink)">Best for</text>
+  <text x="468" y="551" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="11" fill="var(--muted)">Bounded &#x00B7; repetitive &#x00B7; non-critical tasks</text>
 
-  <!-- Divider -->
-  <line x1="400" y1="830" x2="400" y2="890" stroke="#1e293b" stroke-width="1"/>
+  <!-- stat divider -->
+  <line x1="52" y1="574" x2="692" y2="574" stroke="var(--border)" stroke-width="1" stroke-dasharray="4,4"/>
 
-  <!-- Stat 2: LangGraph downloads -->
-  <text x="600" y="852" text-anchor="middle" fill="#818cf8" font-family="'SF Mono', 'Courier New', monospace" font-size="13">LangGraph Downloads/mo</text>
-  <text x="600" y="876" text-anchor="middle" fill="#f1f5f9" font-family="'SF Mono', 'Courier New', monospace" font-size="22" font-weight="700">34.5M</text>
+  <!-- star stat -->
+  <text x="372" y="626" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="13" fill="var(--muted)">GitHub stars</text>
+  <text x="372" y="686" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="56" font-weight="700" fill="var(--accent)">188K</text>
+  <text x="372" y="714" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="13" fill="var(--muted)">&#x2605; stars on GitHub</text>
 
-  <!-- Divider -->
-  <line x1="800" y1="830" x2="800" y2="890" stroke="#1e293b" stroke-width="1"/>
+  <!-- bottom badges -->
+  <rect x="102" y="736" width="156" height="40" rx="6" fill="var(--panel)" stroke="var(--border)" stroke-width="1"/>
+  <text x="180" y="753" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="11" font-weight="700" fill="var(--ink)">Discord</text>
+  <text x="180" y="768" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="11" fill="var(--muted)">large community</text>
 
-  <!-- Stat 3: Version -->
-  <text x="1000" y="852" text-anchor="middle" fill="#818cf8" font-family="'SF Mono', 'Courier New', monospace" font-size="13">Latest Version</text>
-  <text x="1000" y="876" text-anchor="middle" fill="#f1f5f9" font-family="'SF Mono', 'Courier New', monospace" font-size="22" font-weight="700">v0.8.1</text>
+  <rect x="274" y="736" width="196" height="40" rx="6" fill="var(--panel)" stroke="var(--border)" stroke-width="1"/>
+  <text x="372" y="753" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="11" font-weight="700" fill="var(--ink)">Platform</text>
+  <text x="372" y="768" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="11" fill="var(--muted)">autogpt.net hosted</text>
 
-  <!-- Divider -->
-  <line x1="1200" y1="830" x2="1200" y2="890" stroke="#1e293b" stroke-width="1"/>
+  <rect x="486" y="736" width="156" height="40" rx="6" fill="var(--panel)" stroke="var(--border)" stroke-width="1"/>
+  <text x="564" y="753" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="11" font-weight="700" fill="var(--ink)">Self-host</text>
+  <text x="564" y="768" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="11" fill="var(--muted)">Docker Compose</text>
 
-  <!-- Stat 4: License -->
-  <text x="1400" y="852" text-anchor="middle" fill="#f59e0b" font-family="'SF Mono', 'Courier New', monospace" font-size="13">Platform License</text>
-  <text x="1400" y="876" text-anchor="middle" fill="#fbbf24" font-family="'SF Mono', 'Courier New', monospace" font-size="18" font-weight="700">Polyform Shield</text>
+  <!-- ══════════════════════════════════════════════
+       CENTER DIVIDER
+  ══════════════════════════════════════════════ -->
+  <rect x="728" y="98" width="144" height="724" rx="8" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1"/>
 
-  <!-- Execution Manager label (small, background) -->
-  <text x="670" y="590" text-anchor="middle" fill="#334155" font-family="'SF Mono', 'Courier New', monospace" font-size="11">Execution Manager :8002</text>
-  <text x="670" y="605" text-anchor="middle" fill="#334155" font-family="'SF Mono', 'Courier New', monospace" font-size="11">WebSocket :8001 · REST :8006</text>
-  <text x="670" y="620" text-anchor="middle" fill="#334155" font-family="'SF Mono', 'Courier New', monospace" font-size="11">CoPilot :8008 · Analytics :8009</text>
+  <!-- top metric: stars -->
+  <text x="800" y="184" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="12" font-weight="700" fill="var(--muted)">STARS</text>
+  <text x="800" y="230" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="34" font-weight="700" fill="var(--accent)">188K</text>
+  <line x1="748" y1="244" x2="852" y2="244" stroke="var(--accent)" stroke-width="1" stroke-dasharray="3,3" opacity="0.5"/>
 
-  <!-- buildwithjai.com watermark -->
-  <text x="800" y="810" text-anchor="middle" fill="#1e293b" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13">buildwithjai.com</text>
+  <!-- VS -->
+  <text x="800" y="288" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="24" font-weight="700" fill="var(--accent)">vs</text>
+
+  <line x1="748" y1="304" x2="852" y2="304" stroke="var(--accent)" stroke-width="1" stroke-dasharray="3,3" opacity="0.5"/>
+
+  <!-- bottom metric: downloads -->
+  <text x="800" y="344" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="34" font-weight="700" fill="var(--accent)">34.5M</text>
+  <text x="800" y="367" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="12" font-weight="700" fill="var(--muted)">DL/MO</text>
+
+  <line x1="748" y1="386" x2="852" y2="386" stroke="var(--accent)" stroke-width="1.5" opacity="0.4"/>
+
+  <!-- gap label -->
+  <text x="800" y="420" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="11" fill="var(--muted)">Stars &#x2260;</text>
+  <text x="800" y="436" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="11" fill="var(--muted)">Production</text>
+  <text x="800" y="452" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="11" fill="var(--muted)">Usage</text>
+
+  <line x1="748" y1="470" x2="852" y2="470" stroke="var(--accent)" stroke-width="1" stroke-dasharray="3,3" opacity="0.5"/>
+
+  <!-- license compare -->
+  <text x="800" y="504" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="11" font-weight="700" fill="var(--muted)">Polyform</text>
+  <text x="800" y="518" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="11" fill="var(--muted)">Shield</text>
+  <line x1="762" y1="530" x2="838" y2="530" stroke="var(--accent)" stroke-width="1" opacity="0.5"/>
+  <text x="800" y="550" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="14" font-weight="700" fill="var(--accent)">MIT</text>
+
+  <line x1="748" y1="568" x2="852" y2="568" stroke="var(--accent)" stroke-width="1" stroke-dasharray="3,3" opacity="0.5"/>
+
+  <!-- category compare -->
+  <text x="800" y="602" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="10" fill="var(--muted)">No-code</text>
+  <text x="800" y="616" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="10" fill="var(--muted)">SaaS</text>
+  <line x1="762" y1="628" x2="838" y2="628" stroke="var(--accent)" stroke-width="1" opacity="0.5"/>
+  <text x="800" y="646" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="10" fill="var(--muted)">Code-first</text>
+  <text x="800" y="660" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="10" fill="var(--muted)">Library</text>
+
+  <!-- ══════════════════════════════════════════════
+       RIGHT PANEL &#x2014; LangGraph
+  ══════════════════════════════════════════════ -->
+  <rect x="888" y="98" width="680" height="724" rx="12" fill="var(--panel)" stroke="var(--border)" stroke-width="1.5"/>
+
+  <!-- header -->
+  <text x="1228" y="132" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="18" font-weight="700" fill="var(--ink)">LangGraph</text>
+  <text x="1228" y="153" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="13" fill="var(--muted)">Production-grade &#x00B7; code-first agent framework</text>
+  <line x1="908" y1="168" x2="1548" y2="168" stroke="var(--border)" stroke-width="1"/>
+
+  <!-- box 1: Python Code -->
+  <rect x="1042" y="186" width="372" height="66" rx="8" fill="var(--panel)" stroke="var(--border)" stroke-width="1.5"/>
+  <text x="1228" y="210" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="16" font-weight="700" fill="var(--ink)">Python Code</text>
+  <text x="1228" y="228" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="13" fill="var(--muted)">Directed graph &#x00B7; nodes + edges &#x00B7; typed state</text>
+  <text x="1228" y="246" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="11" fill="var(--muted)" font-style="italic">graph.add_node() &#x00B7; graph.add_edge()</text>
+
+  <!-- connector -->
+  <line x1="1228" y1="252" x2="1228" y2="280" stroke="var(--muted)" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- box 2: LangGraph Executor -->
+  <rect x="958" y="284" width="540" height="96" rx="8" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="1228" y="310" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="16" font-weight="700" fill="var(--ink)">LangGraph Executor</text>
+  <!-- feature pills -->
+  <rect x="978" y="322" width="140" height="46" rx="8" fill="var(--bg)" stroke="var(--accent)" stroke-width="1"/>
+  <text x="1048" y="342" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="12" font-weight="700" fill="var(--accent)">Checkpoints</text>
+  <text x="1048" y="358" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="11" fill="var(--muted)">state snapshots</text>
+
+  <rect x="1158" y="322" width="140" height="46" rx="8" fill="var(--bg)" stroke="var(--accent)" stroke-width="1"/>
+  <text x="1228" y="342" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="12" font-weight="700" fill="var(--accent)">Interrupts</text>
+  <text x="1228" y="358" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="11" fill="var(--muted)">human-in-loop</text>
+
+  <rect x="1338" y="322" width="140" height="46" rx="8" fill="var(--bg)" stroke="var(--accent)" stroke-width="1"/>
+  <text x="1408" y="342" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="12" font-weight="700" fill="var(--accent)">Streaming</text>
+  <text x="1408" y="358" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="11" fill="var(--muted)">token + event</text>
+
+  <!-- connector -->
+  <line x1="1228" y1="380" x2="1228" y2="408" stroke="var(--muted)" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- box 3: Stateful Agent Loops -->
+  <rect x="1042" y="412" width="372" height="66" rx="8" fill="var(--panel)" stroke="var(--border)" stroke-width="1.5"/>
+  <text x="1228" y="443" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="16" font-weight="700" fill="var(--ink)">Stateful Agent Loops</text>
+  <text x="1228" y="463" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="13" fill="var(--muted)">Deterministic &#x00B7; auditable &#x00B7; cost-controllable</text>
+
+  <!-- metadata divider -->
+  <line x1="908" y1="502" x2="1548" y2="502" stroke="var(--border)" stroke-width="1" stroke-dasharray="4,4"/>
+
+  <!-- license -->
+  <rect x="936" y="518" width="142" height="40" rx="6" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.2"/>
+  <text x="1007" y="535" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="14" font-weight="700" fill="var(--accent)">MIT</text>
+  <text x="1007" y="551" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="11" fill="var(--muted)">fully open source</text>
+
+  <!-- companies -->
+  <rect x="1096" y="518" width="168" height="40" rx="6" fill="var(--panel)" stroke="var(--border)" stroke-width="1"/>
+  <text x="1180" y="535" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="12" font-weight="700" fill="var(--ink)">400+ companies</text>
+  <text x="1180" y="551" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="11" fill="var(--muted)">in production</text>
+
+  <!-- best-for -->
+  <rect x="1282" y="518" width="238" height="40" rx="6" fill="var(--panel)" stroke="var(--border)" stroke-width="1"/>
+  <text x="1401" y="535" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="12" font-weight="700" fill="var(--ink)">Best for</text>
+  <text x="1401" y="551" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="11" fill="var(--muted)">Determinism &#x00B7; audit &#x00B7; cost control</text>
+
+  <!-- stat divider -->
+  <line x1="908" y1="574" x2="1548" y2="574" stroke="var(--border)" stroke-width="1" stroke-dasharray="4,4"/>
+
+  <!-- download stat -->
+  <text x="1228" y="626" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="13" fill="var(--muted)">PyPI monthly downloads</text>
+  <text x="1228" y="686" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="56" font-weight="700" fill="var(--accent)">34.5M</text>
+  <text x="1228" y="714" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="13" fill="var(--muted)">downloads / month</text>
+
+  <!-- bottom badges -->
+  <rect x="958" y="736" width="156" height="40" rx="6" fill="var(--panel)" stroke="var(--border)" stroke-width="1"/>
+  <text x="1036" y="753" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="11" font-weight="700" fill="var(--ink)">LangSmith</text>
+  <text x="1036" y="768" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="11" fill="var(--muted)">observability</text>
+
+  <rect x="1130" y="736" width="196" height="40" rx="6" fill="var(--panel)" stroke="var(--border)" stroke-width="1"/>
+  <text x="1228" y="753" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="11" font-weight="700" fill="var(--ink)">LangGraph Cloud</text>
+  <text x="1228" y="768" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="11" fill="var(--muted)">managed deploy</text>
+
+  <rect x="1342" y="736" width="156" height="40" rx="6" fill="var(--panel)" stroke="var(--border)" stroke-width="1"/>
+  <text x="1420" y="753" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="11" font-weight="700" fill="var(--ink)">Self-host</text>
+  <text x="1420" y="768" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="11" fill="var(--muted)">pip install</text>
+
+  <!-- ══════════════════════════════════════════════
+       BOTTOM PROTOCOL FOOTNOTE
+  ══════════════════════════════════════════════ -->
+  <rect x="32" y="836" width="1536" height="48" rx="8" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1"/>
+  <text x="460" y="855" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="13" font-weight="700" fill="var(--ink)">Four interop protocols shipped in 2025</text>
+  <text x="800" y="876" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="15" font-weight="700" fill="var(--accent)">MCP  &#x00B7;  A2A  &#x00B7;  ACP  &#x00B7;  ANP</text>
+  <text x="1200" y="855" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif"
+        font-size="13" fill="var(--muted)">your framework choice is a protocol bet</text>
 </svg>

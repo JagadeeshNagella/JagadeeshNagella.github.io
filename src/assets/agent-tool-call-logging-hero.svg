@@ -1,79 +1,229 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="hero-title hero-desc">
-  <title id="hero-title">The agent says done. The database says otherwise.</title>
-  <desc id="hero-desc">Two panels. Left: the agent calls a refund tool, gets HTTP 200, and reports success. Right: a read-back from the system of record for the same id returns zero rows.</desc>
-
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="atcl-title atcl-desc">
+  <title id="atcl-title">The Agent Says Done. The Database Says Otherwise.</title>
+  <desc id="atcl-desc">Architecture of the verified-write loop: agent calls a tool, a verifier reads back from the system of record, and produces one of four outcomes.</desc>
   <defs>
     <style>
-      .bg { fill: transparent; }
-      .ink { fill: currentColor; }
-      .rule { stroke: currentColor; stroke-width: 1.5; fill: none; opacity: 0.35; }
-      .frame { stroke: currentColor; stroke-width: 1.5; fill: none; opacity: 0.5; }
-      .accent { stroke: #3f3cbb; fill: #3f3cbb; }
-      .accentStroke { stroke: #3f3cbb; fill: none; stroke-width: 2.2; }
-      .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 24px; fill: currentColor; }
-      .mono-s { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 18px; fill: currentColor; opacity: 0.7; }
-      .mono-xs { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 14px; fill: currentColor; opacity: 0.55; letter-spacing: 0.1em; }
-      .display { font-family: "Instrument Serif", Georgia, serif; font-size: 44px; font-style: italic; fill: currentColor; }
-      .display-s { font-family: "Instrument Serif", Georgia, serif; font-size: 28px; fill: currentColor; opacity: 0.75; }
-      .caption { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 20px; fill: currentColor; opacity: 0.8; }
-      .accent-ink { fill: #3f3cbb; }
-      .big-no { fill: none; stroke: #3f3cbb; stroke-width: 3; }
+      :root {
+        --bg: #f5f1e8;
+        --ink: #221f18;
+        --muted: #4a4538;
+        --accent: #3f3cbb;
+        --accent-tint: rgba(63,60,187,0.10);
+        --border: rgba(34,31,24,0.15);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #1a1a1a;
+          --ink: #efefef;
+          --muted: #bfc0c0;
+          --accent: #7a77e0;
+          --accent-tint: rgba(122,119,224,0.12);
+          --border: rgba(239,239,239,0.15);
+        }
+      }
+      text { font-family: system-ui, sans-serif; }
+      .node-label  { font-size: 16px; font-weight: 700; fill: var(--ink); }
+      .node-sub    { font-size: 13px; fill: var(--muted); }
+      .arrow-label { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; fill: var(--muted); text-transform: uppercase; }
+      .title-main  { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: 28px; fill: var(--ink); }
+      .title-sub   { font-size: 18px; fill: var(--muted); }
+      .phase-label { font-size: 11px; font-weight: 600; letter-spacing: 0.10em; fill: var(--muted); text-transform: uppercase; }
+      .outcome-label { font-size: 15px; font-weight: 700; fill: var(--ink); }
+      .outcome-sub   { font-size: 12px; fill: var(--muted); }
+      .footer-note   { font-size: 12px; fill: var(--muted); }
     </style>
+
+    <!-- Default arrow -->
+    <marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="var(--muted)"/>
+    </marker>
+    <!-- Accent arrow for read-back -->
+    <marker id="arr-accent" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="var(--accent)"/>
+    </marker>
   </defs>
 
-  <rect class="bg" width="1600" height="900"/>
+  <!-- ── Background ── -->
+  <rect width="1600" height="900" fill="var(--bg)"/>
 
-  <!-- Masthead -->
-  <text x="80" y="90" class="mono-xs">FIG. 01 · CLAIM VS READ-BACK · illustrative</text>
-  <line x1="80" y1="110" x2="1520" y2="110" class="rule"/>
+  <!-- ── Title ── -->
+  <text x="800" y="58" text-anchor="middle" class="title-main">The Agent Says Done.</text>
+  <text x="800" y="90" text-anchor="middle" class="title-sub">The Database Says Otherwise.</text>
 
-  <!-- Left panel: what the agent says -->
-  <g id="left-panel">
-    <text x="80" y="170" class="mono-xs" fill="#3f3cbb">AGENT_CLAIM</text>
-    <text x="80" y="235" class="display">"Refund created</text>
-    <text x="80" y="285" class="display">for A123."</text>
+  <!-- Divider under title -->
+  <line x1="60" y1="112" x2="1540" y2="112" stroke="var(--border)" stroke-width="1"/>
 
-    <rect x="80" y="340" width="640" height="200" class="frame"/>
-    <text x="100" y="375" class="mono-xs">POST /refunds</text>
-    <text x="100" y="420" class="mono">{</text>
-    <text x="130" y="450" class="mono">  "order_id": "A123",</text>
-    <text x="130" y="480" class="mono">  "amount": 49.99</text>
-    <text x="100" y="510" class="mono">}</text>
+  <!-- ════════════════════════════════════════════════
+       WRITE PATH — Row 1 (y=180..260)
+       Agent(140) Guard(370) Tool(610) SoR(880)
+       ════════════════════════════════════════════════ -->
+  <text x="68" y="145" class="phase-label">Write Path</text>
 
-    <rect x="80" y="560" width="640" height="54" class="accent" opacity="0.18"/>
-    <text x="100" y="595" class="mono accent-ink">HTTP 200 · {"id": "rf_abc", "status": "created"} ✓</text>
+  <!-- Node: Agent -->
+  <rect x="60" y="158" width="162" height="76" rx="8"
+        fill="var(--bg)" stroke="var(--border)" stroke-width="1.5"/>
+  <text x="141" y="192" text-anchor="middle" class="node-label">Agent</text>
+  <text x="141" y="213" text-anchor="middle" class="node-sub">LLM + orchestrator</text>
 
-    <text x="80" y="680" class="mono-s">Every log line is green.</text>
-    <text x="80" y="710" class="mono-s">Dashboards are green.</text>
-    <text x="80" y="740" class="mono-s">The agent moves on.</text>
-  </g>
+  <!-- Node: Guard -->
+  <rect x="285" y="158" width="168" height="76" rx="8"
+        fill="var(--bg)" stroke="var(--border)" stroke-width="1.5"/>
+  <text x="369" y="192" text-anchor="middle" class="node-label">Guard</text>
+  <text x="369" y="210" text-anchor="middle" class="node-sub">Auth · Budget</text>
+  <text x="369" y="226" text-anchor="middle" class="node-sub">Policy check</text>
 
-  <!-- Divider -->
-  <line x1="800" y1="140" x2="800" y2="820" class="rule"/>
+  <!-- Node: Tool -->
+  <rect x="516" y="158" width="162" height="76" rx="8"
+        fill="var(--bg)" stroke="var(--border)" stroke-width="1.5"/>
+  <text x="597" y="192" text-anchor="middle" class="node-label">Tool</text>
+  <text x="597" y="213" text-anchor="middle" class="node-sub">write_record()</text>
 
-  <!-- Right panel: what the record says -->
-  <g id="right-panel">
-    <text x="880" y="170" class="mono-xs" fill="#3f3cbb">VERIFICATION_READ · system of record</text>
+  <!-- Node: System of Record -->
+  <rect x="748" y="158" width="200" height="76" rx="8"
+        fill="var(--bg)" stroke="var(--border)" stroke-width="1.5"/>
+  <text x="848" y="192" text-anchor="middle" class="node-label">System of Record</text>
+  <text x="848" y="210" text-anchor="middle" class="node-sub">DB · API</text>
+  <text x="848" y="226" text-anchor="middle" class="node-sub">Ledger</text>
 
-    <rect x="880" y="200" width="640" height="130" class="frame"/>
-    <text x="900" y="235" class="mono-xs">query</text>
-    <text x="900" y="275" class="mono">SELECT * FROM refunds</text>
-    <text x="900" y="305" class="mono">WHERE id = 'rf_abc';</text>
+  <!-- ── Write-path connectors ── -->
 
-    <g transform="translate(880 400)">
-      <circle cx="90" cy="90" r="78" class="big-no"/>
-      <line x1="40" y1="140" x2="140" y2="40" class="big-no"/>
-    </g>
+  <!-- Agent → Guard -->
+  <line x1="222" y1="196" x2="283" y2="196"
+        stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arr)"/>
+  <rect x="231" y="184" width="40" height="14" fill="var(--bg)"/>
+  <text x="251" y="195" text-anchor="middle" class="arrow-label">Call</text>
 
-    <text x="1060" y="470" class="display">0 rows.</text>
+  <!-- Guard → Tool -->
+  <line x1="453" y1="196" x2="514" y2="196"
+        stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arr)"/>
+  <rect x="454" y="184" width="58" height="14" fill="var(--bg)"/>
+  <text x="483" y="195" text-anchor="middle" class="arrow-label">Approve</text>
 
-    <text x="880" y="560" class="caption">The tool said yes.</text>
-    <text x="880" y="595" class="caption">The database said no.</text>
+  <!-- Tool → System of Record -->
+  <line x1="678" y1="196" x2="746" y2="196"
+        stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arr)"/>
+  <rect x="683" y="184" width="40" height="14" fill="var(--bg)"/>
+  <text x="703" y="195" text-anchor="middle" class="arrow-label">Write</text>
 
-    <text x="880" y="700" class="mono-xs">outcome: unverifiable</text>
-    <text x="880" y="725" class="mono-xs">fail closed · do not report "done"</text>
-  </g>
+  <!-- Guard block path (dashed elbow — Guard rejected → skips to Blocked outcome)
+       Goes: Guard bottom → down → right far → into Blocked node row -->
+  <polyline points="369,234 369,310 220,310 220,660 1115,660 1115,615"
+            fill="none" stroke="var(--muted)" stroke-width="1.5"
+            stroke-dasharray="5 4" marker-end="url(#arr)"/>
+  <rect x="275" y="296" width="44" height="14" fill="var(--bg)"/>
+  <text x="297" y="307" text-anchor="middle" class="arrow-label">Block</text>
 
-  <line x1="80" y1="820" x2="1520" y2="820" class="rule"/>
-  <text x="80" y="865" class="mono-xs">JUDGE AN AGENT BY WHAT CHANGED IN THE WORLD, NOT BY WHAT THE AGENT SAID.</text>
+  <!-- ════════════════════════════════════════════════
+       VERIFY PATH — Verifier node below SoR
+       cx=848, top=360
+       ════════════════════════════════════════════════ -->
+  <text x="750" y="346" class="phase-label" fill="var(--accent)">Verify Path</text>
+
+  <!-- Verifier — accent focal node -->
+  <rect x="748" y="358" width="200" height="88" rx="8"
+        fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="2"/>
+  <text x="848" y="393" text-anchor="middle" class="node-label" fill="var(--accent)">Verifier</text>
+  <text x="848" y="413" text-anchor="middle" class="node-sub">read-only credential</text>
+  <text x="848" y="431" text-anchor="middle" class="node-sub">SELECT by write_id</text>
+
+  <!-- SoR → Verifier (down, dashed accent) -->
+  <line x1="848" y1="234" x2="848" y2="356"
+        stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="6 3"
+        marker-end="url(#arr-accent)"/>
+  <rect x="790" y="280" width="116" height="14" fill="var(--bg)"/>
+  <text x="848" y="291" text-anchor="middle" class="arrow-label" fill="var(--accent)">Read Back by ID</text>
+
+  <!-- ════════════════════════════════════════════════
+       OUTCOMES — right of Verifier, x=1020..1240
+       4 nodes, evenly spaced from y=330 to y=640
+       ════════════════════════════════════════════════ -->
+
+  <!-- 1. Verified  top=330 -->
+  <rect x="1020" y="330" width="200" height="68" rx="8"
+        fill="var(--bg)" stroke="var(--border)" stroke-width="1.5"/>
+  <text x="1120" y="361" text-anchor="middle" class="outcome-label">Verified</text>
+  <text x="1120" y="381" text-anchor="middle" class="outcome-sub">row matches expectation</text>
+
+  <!-- 2. Mismatch  top=420 -->
+  <rect x="1020" y="420" width="200" height="68" rx="8"
+        fill="var(--bg)" stroke="var(--border)" stroke-width="1.5"/>
+  <text x="1120" y="451" text-anchor="middle" class="outcome-label">Mismatch</text>
+  <text x="1120" y="471" text-anchor="middle" class="outcome-sub">data differs from intent</text>
+
+  <!-- 3. Unverifiable  top=510 -->
+  <rect x="1020" y="510" width="200" height="68" rx="8"
+        fill="var(--bg)" stroke="var(--border)" stroke-width="1.5"/>
+  <text x="1120" y="541" text-anchor="middle" class="outcome-label">Unverifiable</text>
+  <text x="1120" y="561" text-anchor="middle" class="outcome-sub">row not found</text>
+
+  <!-- 4. Blocked  top=600 -->
+  <rect x="1020" y="600" width="200" height="68" rx="8"
+        fill="var(--bg)" stroke="var(--border)" stroke-width="1.5"/>
+  <text x="1120" y="631" text-anchor="middle" class="outcome-label">Blocked</text>
+  <text x="1120" y="651" text-anchor="middle" class="outcome-sub">guard denied write</text>
+
+  <!-- Verifier → outcome connectors (orthogonal) -->
+  <!-- Verifier right edge: x=948, cy≈402 -->
+
+  <!-- → Verified (up-right elbow) -->
+  <polyline points="948,390 985,390 985,364 1018,364"
+            fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- → Mismatch (straight right) -->
+  <line x1="948" y1="402" x2="1018" y2="454"
+        stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- → Unverifiable (down-right elbow) -->
+  <polyline points="948,420 985,420 985,544 1018,544"
+            fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- → Blocked (down-right elbow, sharper) -->
+  <polyline points="948,436 1000,436 1000,634 1018,634"
+            fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- Outcome arrow labels -->
+  <rect x="952" y="382" width="22" height="13" fill="var(--bg)"/>
+  <text x="963" y="392" text-anchor="middle" class="arrow-label">OK</text>
+
+  <!-- ════════════════════════════════════════════════
+       CONSEQUENCE NODES
+       Log Success (from Verified)  x=1300, top=330
+       Block/Retry/Escalate (from Mismatch+Unverifiable+Blocked) x=1300, top=460
+       ════════════════════════════════════════════════ -->
+
+  <!-- Log Success -->
+  <rect x="1290" y="330" width="200" height="68" rx="8"
+        fill="var(--bg)" stroke="var(--border)" stroke-width="1.5"/>
+  <text x="1390" y="361" text-anchor="middle" class="outcome-label">Log Success</text>
+  <text x="1390" y="381" text-anchor="middle" class="outcome-sub">audit trail written</text>
+
+  <!-- Verified → Log Success -->
+  <line x1="1220" y1="364" x2="1288" y2="364"
+        stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- Block / Retry / Escalate -->
+  <rect x="1290" y="460" width="200" height="88" rx="8"
+        fill="var(--bg)" stroke="var(--border)" stroke-width="1.5"/>
+  <text x="1390" y="492" text-anchor="middle" class="outcome-label">Block / Retry</text>
+  <text x="1390" y="512" text-anchor="middle" class="outcome-label">/ Escalate</text>
+  <text x="1390" y="534" text-anchor="middle" class="outcome-sub">human-in-the-loop</text>
+
+  <!-- Mismatch → Block/Retry/Escalate -->
+  <polyline points="1220,454 1255,454 1255,500 1288,500"
+            fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- Unverifiable → Block/Retry/Escalate -->
+  <line x1="1220" y1="544" x2="1288" y2="516"
+        stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- Blocked → Block/Retry/Escalate -->
+  <polyline points="1220,634 1260,634 1260,534 1288,528"
+            fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- ── Bottom rule + footer ── -->
+  <line x1="60" y1="800" x2="1540" y2="800" stroke="var(--border)" stroke-width="1"/>
+  <text x="800" y="830" text-anchor="middle" class="footer-note">
+    Verifier uses a separate read-only credential — isolation ensures the same failure that broke the write cannot hide the mismatch.
+  </text>
+
 </svg>

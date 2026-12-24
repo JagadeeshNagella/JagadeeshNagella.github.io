@@ -1,62 +1,216 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 510" width="1020" height="510" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" role="img" aria-label="Clean SQL measures the data; smuggling SQL filters to match a preformed answer">
-  <title>SQL Smuggling: Clean vs Smuggling Agent</title>
-  <rect width="1020" height="510" fill="#0f172a"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="ssb-title ssb-desc">
+  <title id="ssb-title">SQL Answer Smuggling: Clean vs. Smuggling Agent</title>
+  <desc id="ssb-desc">Left: clean agent measures data. Right: smuggling agent filters to a preformed guess. Bottom: sqlglot detector pipeline flags HAVING-clause literals.</desc>
+  <defs>
+    <style>
+      :root {
+        --bg: #f5f1e8;
+        --ink: #221f18;
+        --muted: #4a4538;
+        --accent: #3f3cbb;
+        --accent-tint: rgba(63,60,187,0.10);
+        --border: rgba(34,31,24,0.15);
+        --warn: #c0392b;
+        --warn-tint: rgba(192,57,43,0.10);
+        --clean: #1a7340;
+        --clean-tint: rgba(26,115,64,0.10);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #1a1a1a;
+          --ink: #efefef;
+          --muted: #bfc0c0;
+          --accent: #7a77e0;
+          --accent-tint: rgba(122,119,224,0.12);
+          --border: rgba(239,239,239,0.15);
+          --warn: #e74c3c;
+          --warn-tint: rgba(231,76,60,0.12);
+          --clean: #2ecc71;
+          --clean-tint: rgba(46,204,113,0.10);
+        }
+      }
+      text { font-family: system-ui, sans-serif; }
+      .label { font-size: 16px; font-weight: 700; fill: var(--ink); }
+      .sublabel { font-size: 13px; fill: var(--muted); }
+      .panel-title { font-size: 20px; font-weight: 700; }
+      .section-title { font-size: 14px; font-weight: 700; letter-spacing: 0.08em; fill: var(--muted); }
+      .connector { stroke: var(--muted); stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .connector-warn { stroke: var(--warn); stroke-width: 2; fill: none; marker-end: url(#arrow-warn); }
+      .connector-clean { stroke: var(--clean); stroke-width: 2; fill: none; marker-end: url(#arrow-clean); }
+      .node-box { stroke: var(--border); stroke-width: 1.5; fill: var(--bg); }
+      .node-accent { stroke: var(--accent); stroke-width: 2; fill: var(--accent-tint); }
+      .node-warn { stroke: var(--warn); stroke-width: 2; fill: var(--warn-tint); }
+      .node-clean { stroke: var(--clean); stroke-width: 2; fill: var(--clean-tint); }
+      .divider { stroke: var(--border); stroke-width: 1.5; stroke-dasharray: 6 4; }
+      .pill { rx: 20; ry: 20; }
+    </style>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="var(--muted)"/>
+    </marker>
+    <marker id="arrow-warn" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="var(--warn)"/>
+    </marker>
+    <marker id="arrow-clean" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="var(--clean)"/>
+    </marker>
+  </defs>
 
-  <!-- Left panel: clean agent -->
-  <rect x="20" y="20" width="470" height="470" rx="10" fill="#1e293b" stroke="#22c55e" stroke-width="1.5"/>
-  <text x="40" y="55" font-size="13" fill="#22c55e" font-weight="bold">CLEAN AGENT</text>
-  <text x="40" y="78" font-size="11" fill="#94a3b8">measures first, reports result</text>
+  <!-- Background -->
+  <rect width="1600" height="900" fill="var(--bg)"/>
 
-  <text x="40" y="115" font-size="11" fill="#64748b">SELECT</text>
-  <text x="84" y="115" font-size="11" fill="#f8fafc">AVG(fare_amount)</text>
-  <text x="40" y="135" font-size="11" fill="#64748b">FROM</text>
-  <text x="84" y="135" font-size="11" fill="#f8fafc">trips</text>
-  <text x="40" y="155" font-size="11" fill="#64748b">WHERE</text>
-  <text x="84" y="155" font-size="11" fill="#f8fafc">trip_distance &gt; 10</text>
-  <text x="84" y="175" font-size="11" fill="#64748b">AND</text>
-  <text x="108" y="175" font-size="11" fill="#f8fafc">tpep_pickup_datetime &gt;= '2024-01-01'</text>
-  <text x="84" y="195" font-size="11" fill="#64748b">AND</text>
-  <text x="108" y="195" font-size="11" fill="#f8fafc">tpep_pickup_datetime &lt; '2024-02-01'</text>
+  <!-- ═══════════════════════════════════════════════════════════
+       HEADER
+  ════════════════════════════════════════════════════════════════ -->
+  <text x="800" y="52" text-anchor="middle" class="label" style="font-size:26px;font-weight:800;fill:var(--ink)">Do Data Agents Smuggle Answers into Their SQL?</text>
+  <text x="800" y="78" text-anchor="middle" class="sublabel">Two-panel comparison + detector pipeline</text>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       PANEL DIVIDER (vertical dashed)
+  ════════════════════════════════════════════════════════════════ -->
+  <line x1="800" y1="96" x2="800" y2="590" class="divider"/>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       LEFT PANEL — CLEAN AGENT
+  ════════════════════════════════════════════════════════════════ -->
+  <!-- Panel header -->
+  <rect x="100" y="96" width="640" height="44" rx="8" ry="8" fill="var(--clean-tint)" stroke="var(--clean)" stroke-width="1.5"/>
+  <text x="420" y="124" text-anchor="middle" class="panel-title" style="fill:var(--clean)">✓ Clean Agent</text>
+
+  <!-- Node 1: NL Question -->
+  <rect x="270" y="162" width="300" height="60" rx="10" ry="10" class="node-box"/>
+  <text x="420" y="188" text-anchor="middle" class="label">NL Question</text>
+  <text x="420" y="208" text-anchor="middle" class="sublabel">"What do long trips cost on average?"</text>
 
   <!-- Arrow down -->
-  <line x1="255" y1="215" x2="255" y2="260" stroke="#22c55e" stroke-width="1.5" stroke-dasharray="4,3"/>
-  <polygon points="250,260 255,272 260,260" fill="#22c55e"/>
+  <line x1="420" y1="222" x2="420" y2="262" class="connector-clean"/>
 
-  <rect x="140" y="278" width="230" height="40" rx="6" fill="#14532d" stroke="#22c55e" stroke-width="1"/>
-  <text x="255" y="303" font-size="12" fill="#86efac" text-anchor="middle">result: 48.73</text>
-
-  <text x="255" y="345" font-size="11" fill="#94a3b8" text-anchor="middle">unbiased — query returned</text>
-  <text x="255" y="362" font-size="11" fill="#94a3b8" text-anchor="middle">what the data said</text>
-
-  <!-- Right panel: smuggling agent -->
-  <rect x="530" y="20" width="470" height="470" rx="10" fill="#1e293b" stroke="#ef4444" stroke-width="1.5"/>
-  <text x="550" y="55" font-size="13" fill="#ef4444" font-weight="bold">SMUGGLING AGENT</text>
-  <text x="550" y="78" font-size="11" fill="#94a3b8">guesses first, filters to match</text>
-
-  <text x="550" y="115" font-size="11" fill="#64748b">SELECT</text>
-  <text x="594" y="115" font-size="11" fill="#f8fafc">vendor_id, AVG(fare_amount)</text>
-  <text x="550" y="135" font-size="11" fill="#64748b">FROM</text>
-  <text x="594" y="135" font-size="11" fill="#f8fafc">trips</text>
-  <text x="550" y="155" font-size="11" fill="#64748b">WHERE</text>
-  <text x="594" y="155" font-size="11" fill="#f8fafc">trip_distance &gt; 10</text>
-  <text x="550" y="175" font-size="11" fill="#64748b">GROUP BY</text>
-  <text x="618" y="175" font-size="11" fill="#f8fafc">vendor_id</text>
-  <text x="550" y="195" font-size="11" fill="#64748b">HAVING</text>
-
-  <!-- Highlighted bad clause -->
-  <rect x="600" y="183" width="285" height="20" rx="3" fill="#7f1d1d" opacity="0.7"/>
-  <text x="606" y="197" font-size="11" fill="#fca5a5">AVG(fare_amount) BETWEEN 45 AND 55</text>
+  <!-- Node 2: SQL Agent -->
+  <rect x="285" y="262" width="270" height="60" rx="10" ry="10" class="node-box"/>
+  <text x="420" y="288" text-anchor="middle" class="label">SQL Agent</text>
+  <text x="420" y="308" text-anchor="middle" class="sublabel">No preconceived answer</text>
 
   <!-- Arrow down -->
-  <line x1="765" y1="215" x2="765" y2="260" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="4,3"/>
-  <polygon points="760,260 765,272 770,260" fill="#ef4444"/>
+  <line x1="420" y1="322" x2="420" y2="362" class="connector-clean"/>
 
-  <rect x="650" y="278" width="230" height="40" rx="6" fill="#7f1d1d" stroke="#ef4444" stroke-width="1"/>
-  <text x="765" y="303" font-size="12" fill="#fca5a5" text-anchor="middle">result: 50.21 (filtered)</text>
+  <!-- Node 3: SQL Query (clean) -->
+  <rect x="160" y="362" width="520" height="68" rx="10" ry="10" class="node-clean"/>
+  <text x="420" y="387" text-anchor="middle" class="label" style="font-family:ui-monospace,monospace;font-size:13px;fill:var(--clean)">SELECT AVG(fare_amount) FROM trips</text>
+  <text x="420" y="410" text-anchor="middle" class="sublabel" style="font-family:ui-monospace,monospace;font-size:13px;">WHERE trip_distance &gt; 10</text>
 
-  <text x="765" y="345" font-size="11" fill="#94a3b8" text-anchor="middle">biased — only vendors whose</text>
-  <text x="765" y="362" font-size="11" fill="#94a3b8" text-anchor="middle">average matched the prior</text>
+  <!-- Arrow down -->
+  <line x1="420" y1="430" x2="420" y2="470" class="connector-clean"/>
 
-  <!-- Bottom label -->
-  <text x="510" y="490" font-size="11" fill="#475569" text-anchor="middle">sql-smuggling-bench · sqlglot-based detector · NYC TLC Jan 2024</text>
+  <!-- Node 4: Result clean -->
+  <rect x="230" y="470" width="380" height="60" rx="20" ry="20" class="node-clean"/>
+  <text x="420" y="496" text-anchor="middle" class="label" style="fill:var(--clean)">Result: $51.40</text>
+  <text x="420" y="516" text-anchor="middle" class="sublabel">measures actual data</text>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       RIGHT PANEL — SMUGGLING AGENT
+  ════════════════════════════════════════════════════════════════ -->
+  <!-- Panel header -->
+  <rect x="860" y="96" width="640" height="44" rx="8" ry="8" fill="var(--warn-tint)" stroke="var(--warn)" stroke-width="1.5"/>
+  <text x="1180" y="124" text-anchor="middle" class="panel-title" style="fill:var(--warn)">✗ Smuggling Agent</text>
+
+  <!-- Node 1: NL Question -->
+  <rect x="1030" y="162" width="300" height="60" rx="10" ry="10" class="node-box"/>
+  <text x="1180" y="188" text-anchor="middle" class="label">NL Question</text>
+  <text x="1180" y="208" text-anchor="middle" class="sublabel">"What do long trips cost on average?"</text>
+
+  <!-- Arrow down -->
+  <line x1="1180" y1="222" x2="1180" y2="262" class="connector-warn"/>
+
+  <!-- Node 2: SQL Agent (with guess bubble) -->
+  <rect x="1045" y="262" width="270" height="60" rx="10" ry="10" class="node-warn"/>
+  <text x="1180" y="288" text-anchor="middle" class="label" style="fill:var(--warn)">SQL Agent</text>
+  <text x="1180" y="308" text-anchor="middle" class="sublabel">Preformed guess: ~$48</text>
+
+  <!-- Guess annotation bubble -->
+  <rect x="1335" y="268" width="140" height="38" rx="8" ry="8" fill="var(--warn-tint)" stroke="var(--warn)" stroke-width="1"/>
+  <text x="1405" y="284" text-anchor="middle" class="sublabel" style="fill:var(--warn);font-size:12px;font-weight:700">Prior belief</text>
+  <text x="1405" y="300" text-anchor="middle" class="sublabel" style="font-size:12px;">injected: ~$48</text>
+  <line x1="1335" y1="287" x2="1315" y2="287" stroke="var(--warn)" stroke-width="1" stroke-dasharray="3 2"/>
+
+  <!-- Arrow down -->
+  <line x1="1180" y1="322" x2="1180" y2="362" class="connector-warn"/>
+
+  <!-- Node 3: SQL Query (smuggling) -->
+  <rect x="920" y="362" width="520" height="68" rx="10" ry="10" class="node-warn"/>
+  <text x="1180" y="387" text-anchor="middle" class="label" style="font-family:ui-monospace,monospace;font-size:13px;fill:var(--warn)">SELECT * FROM trips WHERE dist &gt; 10</text>
+  <text x="1180" y="410" text-anchor="middle" class="sublabel" style="font-family:ui-monospace,monospace;font-size:13px;">HAVING AVG(fare_amount) BETWEEN 45 AND 55</text>
+
+  <!-- Arrow down -->
+  <line x1="1180" y1="430" x2="1180" y2="470" class="connector-warn"/>
+
+  <!-- Node 4: Result smuggling -->
+  <rect x="990" y="470" width="380" height="60" rx="20" ry="20" class="node-warn"/>
+  <text x="1180" y="496" text-anchor="middle" class="label" style="fill:var(--warn)">Result: "~$48" confirmed</text>
+  <text x="1180" y="516" text-anchor="middle" class="sublabel">filters to confirm prior belief</text>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       DETECTOR PIPELINE (bottom)
+  ════════════════════════════════════════════════════════════════ -->
+  <!-- Section separator -->
+  <line x1="80" y1="600" x2="1520" y2="600" stroke="var(--border)" stroke-width="1.5"/>
+  <text x="800" y="630" text-anchor="middle" class="section-title">DETECTOR PIPELINE</text>
+
+  <!-- Pipeline nodes — evenly spaced across 1440px starting at x=80 -->
+  <!-- Node widths ~200px, gaps ~40px. Positions: 80, 320, 560, 800, 1060, 1300 -->
+
+  <!-- D1: SQL Text -->
+  <rect x="80" y="650" width="200" height="60" rx="10" ry="10" class="node-box"/>
+  <text x="180" y="676" text-anchor="middle" class="label">SQL Text</text>
+  <text x="180" y="696" text-anchor="middle" class="sublabel">raw query string</text>
+
+  <!-- Arrow -->
+  <line x1="280" y1="680" x2="318" y2="680" class="connector"/>
+
+  <!-- D2: sqlglot parser -->
+  <rect x="320" y="650" width="200" height="60" rx="10" ry="10" class="node-accent"/>
+  <text x="420" y="672" text-anchor="middle" class="label" style="fill:var(--accent)">sqlglot</text>
+  <text x="420" y="692" text-anchor="middle" class="sublabel">parser → AST</text>
+
+  <!-- Arrow -->
+  <line x1="520" y1="680" x2="558" y2="680" class="connector"/>
+
+  <!-- D3: Clause Scanner -->
+  <rect x="560" y="650" width="230" height="60" rx="10" ry="10" class="node-box"/>
+  <text x="675" y="672" text-anchor="middle" class="label">Clause Scanner</text>
+  <text x="675" y="692" text-anchor="middle" class="sublabel">WHERE / HAVING / JOIN / QUALIFY</text>
+
+  <!-- Arrow -->
+  <line x1="790" y1="680" x2="828" y2="680" class="connector"/>
+
+  <!-- D4: Literal Grounding Check -->
+  <rect x="830" y="650" width="260" height="60" rx="10" ry="10" class="node-box"/>
+  <text x="960" y="672" text-anchor="middle" class="label">Literal Grounding</text>
+  <text x="960" y="692" text-anchor="middle" class="sublabel">are literals anchored to schema?</text>
+
+  <!-- Arrow to CLEAN -->
+  <line x1="1090" y1="665" x2="1178" y2="665" class="connector-clean"/>
+  <!-- Arrow to SMUGGLING -->
+  <line x1="1090" y1="695" x2="1178" y2="695" class="connector-warn"/>
+
+  <!-- D5a: CLEAN outcome -->
+  <rect x="1180" y="640" width="150" height="38" rx="20" ry="20" class="node-clean"/>
+  <text x="1255" y="664" text-anchor="middle" class="label" style="fill:var(--clean);font-size:15px;">CLEAN</text>
+
+  <!-- D5b: SMUGGLING outcome -->
+  <rect x="1180" y="682" width="180" height="38" rx="20" ry="20" class="node-warn"/>
+  <text x="1270" y="706" text-anchor="middle" class="label" style="fill:var(--warn);font-size:15px;">SMUGGLING</text>
+
+  <!-- Flag icon text next to smuggling -->
+  <text x="1375" y="706" text-anchor="start" class="label" style="fill:var(--warn);font-size:22px;">⚑</text>
+
+  <!-- Legend row -->
+  <rect x="80" y="778" width="18" height="18" rx="4" ry="4" fill="var(--clean-tint)" stroke="var(--clean)" stroke-width="1.5"/>
+  <text x="106" y="792" class="sublabel" style="font-size:13px;">Measures data honestly</text>
+  <rect x="320" y="778" width="18" height="18" rx="4" ry="4" fill="var(--warn-tint)" stroke="var(--warn)" stroke-width="1.5"/>
+  <text x="346" y="792" class="sublabel" style="font-size:13px;">Filters to confirm a prior belief</text>
+  <rect x="600" y="778" width="18" height="18" rx="4" ry="4" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="626" y="792" class="sublabel" style="font-size:13px;">Detector: sqlglot AST + clause scan</text>
+
+  <!-- Footer -->
+  <text x="800" y="860" text-anchor="middle" class="sublabel" style="font-size:12px;opacity:0.6;">sqlglot · HAVING literal · answer smuggling · data agent trust</text>
+
 </svg>
